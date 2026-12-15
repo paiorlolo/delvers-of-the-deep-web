@@ -8,3 +8,5 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Contenido de prueba**: lo propone Claude, marcado PROVISIONAL; no se implementa sin aprobación.
 - **Entidades únicas**: ninguna entidad se repite en todo el juego. No puede haber dos instancias de la misma definición (por ejemplo, dos Skeletons). Aplica a Heroes, Monsters, Attachments, Traps, Curses y Treasures. Interpretación de trabajo: la unicidad es por Game Session; confirmar si se extiende más allá. Consecuencia técnica: cada definición tiene a lo sumo una instancia viva por Session, y los Decks y pools no tienen duplicados.
 - **Contenido de prueba de Etapa 1 aprobado** (CONTENT_DESIGN), con el Encounter corregido para respetar la unicidad.
+- **Habilidad pasiva propia** (Rodrigo, 2026-12-15): cada Hero y cada Monster tiene su propia habilidad pasiva. **Reemplaza** "Traits únicos no obligatorios". Las pasivas de cada entidad se definen como contenido y requieren aprobación.
+- **Monsters en gris** (Rodrigo, 2026-12-15): el hue de todos los Monsters es siempre gris, así como cada clase de Hero tiene el suyo. Alcance exacto (marco o también figura): ver ART_DIRECTION.

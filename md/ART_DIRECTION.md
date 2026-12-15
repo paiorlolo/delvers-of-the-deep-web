@@ -26,3 +26,21 @@ La UI sigue las mismas reglas que los personajes:
 - Botones de acción: masa plana con una franja lateral del color del tipo de Attachment; la acción elegida se rellena con ese color.
 - Fichas de tirada: éxito en el color del atributo; fallo en masa gris.
 - Iconos planos (decisión de Rodrigo, 2026-12-15): masas de una sola gama sin contorno; el detalle se marca con otro tono de la misma gama (hoja pálida de la espada, caña y suela de la bota, núcleo de la llama, centro del sol). Reemplaza la regla de iconos con contorno oscuro.
+
+## Blockout de cartas por tipo de entidad (referencias de Rodrigo, 2026-12-15)
+Rodrigo aportó 9 cartas de referencia (no adjuntas). Son la guía de layout y de acabado gráfico para UI e ilustraciones. **Los textos de las cartas son de referencia y no son reglas**: mencionan dados, "CM", "tomb" y otros conceptos del juego de mesa original.
+Estructura común: marco grueso del color del tipo con doble filete y muescas, base crema tipo papel, título grande condensado en negro, etiqueta de tipo en una píldora gris ("MONSTER", "TACTIC · ATTACHMENT"), cintas negras con texto crema como encabezados ("EFFECT", nombre de la habilidad) y caja de texto con filete negro.
+- **Hero** (ejemplo: Warrior Orc): ilustración arriba a la izquierda y nombre arriba a la derecha; etiqueta de subtipo; caja con el nombre de la habilidad en una cinta, icono y texto; fila de 4 atributos (icono circular, etiqueta, `N | Accuracy`); sección ATTACHMENTS con slots. Marco del color de la clase.
+- **Monster** (ejemplo: Callow Scorpion): igual que el Hero, más una fila de HP con barra segmentada y "actual/máx." y un XP con estrella. **Marco gris**.
+- **Curse** (marrón): ilustración, EFFECT con Target de Holiness; pie con Holiness y XP.
+- **Trap** (violeta): EFFECT; pie con cantidad de personajes, atributos de desarme y XP.
+- **Treasure** (dorado): ilustración arriba, título centrado, EFFECT, pie con XP.
+- **Attachments** (Prayer azul, Tactic verde, Spell rojo, Item amarillo): ilustración, título, "TIPO · ATTACHMENT", EFFECT. El Item muestra además una fila de modificadores por atributo (`+N | +Accuracy`).
+Elementos de las referencias que **no** son reglas vigentes y no se implementan sin decisión: raza o subtipo del Hero ("ORC · DELVER"), slots tipados de Attachments (arma, armadura, anillo, bolsa), Attachments que se descartan al usarse.
+
+## Decisiones sobre las referencias de cartas (Rodrigo, 2026-12-15)
+- **Monsters**: el gris aplica solo al marco y a la UI de su carta; la ilustración de cada Monster usa sus propios colores.
+- **Colores de atributo**: se mantienen los actuales (Attack amarillo, Skill verde, Magic rojo, Holiness azul) y sus iconos; no se adoptan los de las referencias.
+- **Ilustración**: cartoon plano tipo Orc, con formas grandes, sombra plana de 1 o 2 tonos, línea oscura en los rasgos y textura de papel. Se mantiene la prohibición de lo facetado (el estilo del Scorpion y de Coward no se usa).
+- **Tablero de combate**: Heroes y Monsters se muestran como carta completa reducida. La habilidad pasiva y los Attachments se muestran como **iconos**; al pasar el mouse sobre un Attachment se ve su carta completa, y sobre la habilidad, su explicación.
+- **Iconos únicos**: cada Attachment y cada habilidad tiene su propio icono, distinto de todos los demás; el icono es una simplificación de la ilustración de la entidad.

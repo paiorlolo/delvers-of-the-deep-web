@@ -39,3 +39,16 @@ Asignación inicial: cada Hero lleva su Starting Attachment; Focus Amulet en el 
 4. Los Attachments activables se pueden usar en cada activación, sin cooldown.
 5. Accuracy derivada con clamp 0–100 %.
 6. Victoria: todos los Monsters muertos (el XP se suma al morir cada uno). Derrota: toda la Party muerta.
+
+## Propuesta: habilidades pasivas del contenido de prueba (2026-12-15) — PENDIENTE DE APROBACIÓN
+Cada Hero y Monster tiene su pasiva (DESIGN_DECISIONS). Propuesta provisional, pensada para probar sinergias y piezas nuevas del motor sin inventar mecánicas fuera de las reglas vigentes:
+
+| Entidad | Pasiva | Efecto | Qué prueba del motor |
+|---|---|---|---|
+| Warrior | Shield Wall | Los Attack Checks dirigidos a este Hero tienen −10 % Accuracy. | Interceptor de Checks entrantes |
+| Rogue | Opportunist | +1 N en sus Checks contra Monsters que ya perdieron HP. | Modifier condicional (estado del objetivo) |
+| Mage | Arcane Sight | +1 N en sus Checks de Magic contra objetivos con algún estado (p. ej. Marked). | Sinergia con Mark Prey |
+| Cleric | Shepherd | Al empezar cada ronda, cura 1 HP al Hero vivo con menos HP (empate: al azar). | Trigger por Event `roundStarted` |
+| Ghoul | Ravenous | Cada vez que muere un Hero, el Ghoul cura 2 HP. | Trigger de Monster por muerte de Hero |
+| Skeleton | Bone Rattle | Mientras esté vivo, los demás Monsters tienen +10 % Accuracy en Attack. | Aura: Modifier de una unidad sobre aliados |
+| Crypt Rat | Skitter | Los Checks dirigidos a la Crypt Rat tienen −1 N (mínimo 0). | Interceptor sobre N |
