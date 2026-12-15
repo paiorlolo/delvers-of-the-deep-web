@@ -245,7 +245,7 @@ html, body, #root {
   opacity: 0;
   animation: pop 260ms ease-out forwards;
 }
-.token--miss { text-decoration: line-through; }
+.token { cursor: help; }
 .check__total {
   margin-left: 18px;
   font-family: var(--font-display);

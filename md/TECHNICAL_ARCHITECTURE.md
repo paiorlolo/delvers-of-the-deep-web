@@ -35,7 +35,7 @@ Motor de efectos (composición, datos antes que herencia):
 ## Implementación de Etapa 1 (2026-12-15)
 Mapa de código: `src/content/provisional.ts` (definiciones), `src/domain/` (`rng`, `checks`, `combat`), `src/engine/` (`modifiers`: Stats derivados con desglose; `resolver`: registry de Actions, cola de Events y Triggers, límite de 256 Events por comando), `src/art/` (kit UPA), `src/ui/` (React).
 Decisiones técnicas (no de diseño):
-- Cada intento de un Check tira un d100; éxito si la tirada ≤ Accuracy. La UI muestra cada tirada.
+- Cada intento de un Check tira un d100; éxito si la tirada ≤ Accuracy. La UI muestra cada intento como ✓/✗ dibujado a pincel; el número de la tirada queda solo en el tooltip (decisión de Rodrigo, 2026-12-15).
 - El estado de combate es inmutable hacia afuera: cada comando clona el estado (`structuredClone`) y devuelve uno nuevo. El RNG vive dentro del estado.
 - Escenario fijo de 1920×1080 escalado con letterbox a la ventana (resolución mínima: pendiente).
 - Textura de papel: ruido SVG (`feTurbulence`) en multiply sobre todo el escenario; bordes gouache con `feDisplacementMap` en los retratos.

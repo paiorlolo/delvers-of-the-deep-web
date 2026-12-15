@@ -5,6 +5,19 @@ import { ATTRIBUTE_HUE, HUES } from '../art/palette';
 import type { CombatState } from '../domain/combat';
 import { ATTR_LABEL, num } from './format';
 
+/** Marca dibujada a pincel: tilde para éxito, cruz para fallo. La tirada queda en el tooltip. */
+function TokenMark({ ok }: { ok: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width={26} height={26} aria-label={ok ? 'Éxito' : 'Fallo'}>
+      {ok ? (
+        <path d="M4.5 12.8 Q7.5 15.2 9.6 18.6 Q13.8 10.4 19.8 5.2" fill="none" stroke="currentColor" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+      ) : (
+        <path d="M6 6.4 Q12 11.6 18.2 17.8 M17.6 6 Q11.8 12.4 6.2 18.2" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
 export function CheckDisplay({ state }: { state: CombatState }) {
   let idx = -1;
   for (let i = state.log.length - 1; i >= 0; i--) {
@@ -38,7 +51,7 @@ export function CheckDisplay({ state }: { state: CombatState }) {
               style={{ animationDelay: `${i * 140}ms`, ...(ok ? { background: h.fill, borderColor: h.ink, color: h.ink } : {}) }}
               title={`Tirada ${r} ${ok ? '≤' : '>'} ${c.accuracy}`}
             >
-              {r}
+              <TokenMark ok={ok} />
             </div>
           );
         })}
