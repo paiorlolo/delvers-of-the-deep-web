@@ -153,7 +153,6 @@ export function EmblemIcon({ icon, size, bg, fg, hl, shape = 'tile', title }: {
   const parts = EMBLEMS[icon] ?? [];
   return (
     <svg viewBox="-6 -6 60 60" width={size} height={size} className="emblem-icon" role="img" aria-label={title}>
-      {title && <title>{title}</title>}
       {shape === 'circle' ? (
         <circle cx={24} cy={24} r={29} fill={bg} />
       ) : (

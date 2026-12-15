@@ -2,7 +2,7 @@
 // La pasiva y los Attachments se muestran como iconos; su carta aparece al pasar el mouse.
 
 import { useState } from 'react';
-import { getAttachment, getPassive } from '../content/provisional';
+import { getPassive } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
@@ -169,11 +169,11 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
               <div className="card__name">{unit.name}</div>
               {hp}
               <div className="card__mini">
-                <span className="mini-passive" title={`${passive.name}: ${passive.text}`}>
+                <span className="mini-passive" {...popAt('passive')}>
                   <PassiveIcon id={unit.passive} hue={hue} size={26} />
                 </span>
                 {unit.attachments.map((id) => (
-                  <span key={id} className="mini-att" title={getAttachment(id).name}>
+                  <span key={id} className="mini-att" {...popAt(id)}>
                     <AttachmentIcon id={id} size={24} />
                   </span>
                 ))}
@@ -184,7 +184,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
           {stats}
         </CardShell>
       )}
-      {pop && expanded && (
+      {pop && (
         <div className="pop">
           {pop === 'passive' ? <PassiveCard id={unit.passive} hue={hue} /> : <AttachmentCard id={pop} />}
         </div>

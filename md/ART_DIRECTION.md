@@ -67,3 +67,4 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Columna de control** (360 px, a la derecha del tablero): panel de resolución arriba y panel de acciones debajo.
 - **Registro**: cajón en el borde derecho (340 px abierto, pestaña vertical de 56 px cerrado). Cerrado, las cartas pasan de ~0,95× a ~1,2×.
 - **Resolución**: carteles "Actúa" (negro) sobre quien actúa y "Objetivo" (rojo) sobre el objetivo, que además se sacude; las fichas de la tirada aparecen de a una (380 ms) y después los pasos del resultado como líneas (daño en rojo, curación en verde, caídas en mayúsculas).
+- **Popovers en cartas colapsadas** (Rodrigo, 2026-12-15): los iconos de pasiva y de Attachments de una carta colapsada muestran la misma carta completa que en la expandida. Los iconos no usan tooltip nativo, para que no se superponga con la carta.
