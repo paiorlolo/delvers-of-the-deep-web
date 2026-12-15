@@ -1,8 +1,14 @@
 // Stats derivados: nunca se mutan los Stats base. Se calculan como base + Modifiers,
 // con un desglose (breakdown) que la UI muestra para explicar cada número.
+//
+// Fuentes de Modifiers, en orden:
+//  1. Pasivos de Attachments del portador.
+//  2. Auras de pasivas de aliados vivos (p. ej. Bone Rattle).
+//  3. (solo en un Check concreto) pasivas condicionales del actor según el objetivo.
+//  4. (solo en un Check concreto) modifiers entrantes del objetivo: pasiva y estados.
 
-import { getAttachment } from '../content/provisional';
-import type { Attribute, Stat, Unit } from '../domain/types';
+import { getAttachment, getPassive } from '../content/provisional';
+import type { Attribute, Stat, TargetCondition, Unit } from '../domain/types';
 
 export interface ModifierLine {
   source: string;
@@ -31,8 +37,10 @@ function finalize(base: Stat, lines: ModifierLine[]): DerivedStat {
   };
 }
 
-/** Modifiers propios de la unidad: pasivos de sus Attachments. */
-function ownModifiers(unit: Unit, attribute: Attribute): ModifierLine[] {
+const appliesTo = (m: { attribute?: Attribute }, attribute: Attribute) => !m.attribute || m.attribute === attribute;
+
+/** Modifiers que no dependen del objetivo: Attachments propios y auras de aliados vivos. */
+function standingModifiers(units: readonly Unit[], unit: Unit, attribute: Attribute): ModifierLine[] {
   const lines: ModifierLine[] = [];
   for (const attId of unit.attachments) {
     const def = getAttachment(attId);
@@ -40,20 +48,43 @@ function ownModifiers(unit: Unit, attribute: Attribute): ModifierLine[] {
       if (p.attribute === attribute) lines.push({ source: def.name, field: p.field, value: p.value });
     }
   }
+  for (const ally of units) {
+    if (ally.uid === unit.uid || ally.side !== unit.side || ally.hp <= 0) continue;
+    const passive = getPassive(ally.passive);
+    for (const a of passive.aura ?? []) {
+      if (appliesTo(a, attribute)) lines.push({ source: `${passive.name} (${ally.name})`, field: a.field, value: a.value });
+    }
+  }
   return lines;
 }
 
-export function derivedStat(unit: Unit, attribute: Attribute): DerivedStat {
-  return finalize(unit.base[attribute], ownModifiers(unit, attribute));
+export function derivedStat(units: readonly Unit[], unit: Unit, attribute: Attribute): DerivedStat {
+  return finalize(unit.base[attribute], standingModifiers(units, unit, attribute));
 }
 
-/**
- * Stat efectivo de un Check concreto: Modifiers del actor + interceptores del objetivo
- * (estados como Marked que modifican los Checks dirigidos a él).
- */
-export function checkStat(actor: Unit, attribute: Attribute, target?: Unit): DerivedStat {
-  const lines = ownModifiers(actor, attribute);
+export function meetsCondition(target: Unit, condition: TargetCondition): boolean {
+  switch (condition) {
+    case 'damaged':
+      return target.hp < target.maxHp;
+    case 'hasStatus':
+      return target.statuses.length > 0;
+  }
+}
+
+/** Stat efectivo de un Check concreto contra un objetivo. */
+export function checkStat(units: readonly Unit[], actor: Unit, attribute: Attribute, target?: Unit): DerivedStat {
+  const lines = standingModifiers(units, actor, attribute);
   if (target) {
+    const own = getPassive(actor.passive);
+    for (const m of own.outgoing ?? []) {
+      if (appliesTo(m, attribute) && meetsCondition(target, m.condition)) {
+        lines.push({ source: own.name, field: m.field, value: m.value });
+      }
+    }
+    const theirs = getPassive(target.passive);
+    for (const m of theirs.incoming ?? []) {
+      if (appliesTo(m, attribute)) lines.push({ source: `${theirs.name} (${target.name})`, field: m.field, value: m.value });
+    }
     for (const st of target.statuses) {
       const m = st.def.incomingCheckModifier;
       if (m) lines.push({ source: `${st.def.name} (${target.name})`, field: m.field, value: m.value });

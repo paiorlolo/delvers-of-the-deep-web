@@ -44,3 +44,17 @@ Decisiones técnicas (no de diseño):
 Comportamientos provisionales que dependen de preguntas abiertas (revisar al decidirlas):
 - Un estado con el mismo ID no se acumula en la misma unidad (Marked no se apila). Ver "duración/stacking de efectos".
 - Los requisitos de Attachments (Spell/Prayer) no se validan durante el combate porque no hay equipamiento; un test verifica que el loadout inicial los cumple con Stats base.
+
+
+## Habilidades pasivas en el motor (2026-12-15)
+- `PassiveDef` (en `domain/types.ts`) combina piezas declarativas, todas opcionales:
+  - `incoming`: Modifiers sobre los Checks dirigidos a la unidad (Shield Wall, Skitter).
+  - `outgoing`: Modifiers sobre los Checks propios si el objetivo cumple una condición (`damaged`, `hasStatus`).
+  - `aura`: Modifiers sobre los Stats de los demás aliados vivos (Bone Rattle).
+  - `triggers`: los mismos Triggers que los Attachments (Shepherd con `roundStarted`, Ravenous con `unitDied` filtrado por side).
+- Los Stats derivados reciben la lista de unidades (`derivedStat(units, unit, attr)`, `checkStat(units, actor, attr, target)`) para poder calcular auras.
+- Orden de Modifiers en un Check: Attachments propios → auras de aliados → pasiva condicional del actor → pasiva entrante del objetivo → estados del objetivo. N tiene piso en 0 y Accuracy clamp 0–100 %.
+- Orden de Triggers por Event: unidades en orden de estado; en cada una, primero la pasiva y después los Attachments en orden de equipamiento. Las unidades muertas no disparan.
+- `roundStarted` ahora dispara Triggers (antes se descartaba), incluso el de la ronda 1.
+- Nueva Action `healLowestAlly` (empate al azar con el RNG del estado).
+- Tests: un test por pasiva, más unicidad de iconos y de pasivas por entidad.

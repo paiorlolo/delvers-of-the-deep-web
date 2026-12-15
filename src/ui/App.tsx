@@ -109,12 +109,13 @@ export function App() {
   };
 
   const badgeFor = (u: Unit) =>
-    hero && spec && hoverTarget?.uid === u.uid ? previewAction(hero, spec, u).outcome?.badge : undefined;
+    hero && spec && hoverTarget?.uid === u.uid ? previewAction(state.units, hero, spec, u).outcome?.badge : undefined;
 
   const renderCard = (u: Unit) => (
     <UnitCard
       key={u.uid}
       unit={u}
+      units={state.units}
       state={cardState(u)}
       targetable={targets.includes(u.uid)}
       hovered={hoverUid === u.uid}
@@ -151,6 +152,7 @@ export function App() {
 
         <aside className="side">
           <ActionPanel
+            units={state.units}
             phase={phase}
             actingMonster={acting}
             pendingHeroes={pendingUnits(state, 'hero')}

@@ -47,7 +47,7 @@ export function createCombat(seed: number, heroIds: string[], monsterIds: string
       uid: id, defId: id, side: 'hero', name: def.name, art: def.heroClass,
       maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
       attachments: [def.startingAttachment, ...(EXTRA_LOADOUT[id] ?? [])],
-      statuses: [], xp: 0,
+      passive: def.passive, statuses: [], xp: 0,
     });
   }
   for (const id of monsterIds) {
@@ -56,7 +56,7 @@ export function createCombat(seed: number, heroIds: string[], monsterIds: string
     units.push({
       uid: id, defId: id, side: 'monster', name: def.name, art: def.art,
       maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
-      attachments: [], statuses: [], xp: def.xp,
+      attachments: [], passive: def.passive, statuses: [], xp: def.xp,
     });
   }
   assertUnique(units.flatMap((u) => u.attachments), 'Attachments');
@@ -65,7 +65,7 @@ export function createCombat(seed: number, heroIds: string[], monsterIds: string
     outcome: null, log: [], pending: [],
   };
   emit(state, { type: 'roundStarted', round: 1 });
-  state.pending = [];
+  flushEvents(state);
   return state;
 }
 
@@ -167,7 +167,7 @@ function requireTarget(s: CombatState, actor: Unit, kind: TargetKind, uid?: stri
 }
 
 function doCheck(s: CombatState, actor: Unit, attribute: Attribute, target: Unit | undefined, source: string) {
-  const stat = checkStat(actor, attribute, target);
+  const stat = checkStat(s.units, actor, attribute, target);
   const check = rollCheck(s.rng, actor.uid, attribute, stat.n, stat.accuracy);
   emit(s, { type: 'checkRolled', check, targetUid: target?.uid, source });
   return check;
@@ -198,7 +198,7 @@ function endActivation(s: CombatState, actor: Unit): void {
     s.acted = [];
     s.turn = 'monster';
     emit(s, { type: 'roundStarted', round: s.round });
-    s.pending = [];
+    flushEvents(s);
   }
 }
 

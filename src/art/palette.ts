@@ -18,6 +18,8 @@ export const HUES = {
   rat: { fill: '#8c6f5a', shade: '#6a5040', light: '#c9ad97', ink: '#2e1f15' },
   skin: { fill: '#f0c9a0', shade: '#d9a77a', light: '#fae2c8', ink: '#4a2c14' },
   steel: { fill: '#c9cfd4', shade: '#9aa3ab', light: '#eef1f3', ink: '#2c3338' },
+  /** Marco de todas las cartas de Monster (DESIGN_DECISIONS 2026-12-15). */
+  grey: { fill: '#8f969b', shade: '#6b7277', light: '#c9cdd0', ink: '#2a2f33' },
   slate: { fill: '#2e4047', shade: '#22323a', light: '#456068', ink: '#11191d' },
 } satisfies Record<string, Hue>;
 

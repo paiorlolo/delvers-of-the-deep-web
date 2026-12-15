@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACHMENTS, HEROES, TEST_ENCOUNTER } from '../content/provisional';
+import { ATTACHMENTS, HEROES, MONSTERS, PASSIVES, TEST_ENCOUNTER } from '../content/provisional';
 import { checkStat, derivedStat } from '../engine/modifiers';
 import { apply, chooseMonsterTarget, createCombat, getUnit, living, type CombatState } from './combat';
 import { createRng } from './rng';
@@ -34,16 +34,17 @@ describe('Contenido provisional', () => {
 
 describe('Modifiers', () => {
   it('Broadsword suma +1 Attack N sin mutar el base', () => {
-    const w = getUnit(fresh(), W);
-    expect(derivedStat(w, 'attack').n).toBe(4);
+    const s = fresh();
+    const w = getUnit(s, W);
+    expect(derivedStat(s.units, w, 'attack').n).toBe(4);
     expect(w.base.attack.n).toBe(3);
   });
 
   it('Focus Amulet suma +10% Magic y la Accuracy se limita a 100', () => {
     const s = fresh();
-    expect(derivedStat(getUnit(s, M), 'magic').accuracy).toBe(80);
+    expect(derivedStat(s.units, getUnit(s, M), 'magic').accuracy).toBe(80);
     setStat(s, M, 'magic', 3, 95);
-    expect(derivedStat(getUnit(s, M), 'magic').accuracy).toBe(100);
+    expect(derivedStat(s.units, getUnit(s, M), 'magic').accuracy).toBe(100);
   });
 });
 
@@ -160,8 +161,8 @@ describe('Attachments activables y sinergias', () => {
     s = apply(s, { type: 'heroActivate', heroUid: R, attachmentId: 'att.test.mark_prey', targetUid: GHOUL });
     const ghoul = getUnit(s, GHOUL);
     expect(ghoul.statuses.map((x) => x.def.id)).toEqual(['marked']);
-    expect(checkStat(getUnit(s, W), 'attack', ghoul).accuracy).toBe(80);
-    expect(checkStat(getUnit(s, W), 'attack', getUnit(s, SKEL)).accuracy).toBe(70);
+    expect(checkStat(s.units, getUnit(s, W), 'attack', ghoul).accuracy).toBe(80);
+    expect(checkStat(s.units, getUnit(s, W), 'attack', getUnit(s, SKEL)).accuracy).toBe(70);
   });
 
   it('Mark Prey con 0 éxitos no marca', () => {
@@ -212,5 +213,97 @@ describe('Attachments activables y sinergias', () => {
       }
       expect(s.outcome).not.toBeNull();
     }
+  });
+});
+
+describe('Habilidades pasivas', () => {
+  it('Shield Wall: los Attack Checks contra el Warrior tienen −10% Accuracy', () => {
+    const s = fresh();
+    // Ghoul: base 65 + Bone Rattle 10; contra el Warrior, −10 de Shield Wall.
+    expect(checkStat(s.units, getUnit(s, GHOUL), 'attack', getUnit(s, W)).accuracy).toBe(65);
+    expect(checkStat(s.units, getUnit(s, GHOUL), 'attack', getUnit(s, M)).accuracy).toBe(75);
+    expect(checkStat(s.units, getUnit(s, GHOUL), 'skill', getUnit(s, W)).accuracy).toBe(50);
+  });
+
+  it('Opportunist: +1 N del Rogue solo contra Monsters heridos', () => {
+    const s = fresh();
+    const rogue = getUnit(s, R);
+    expect(checkStat(s.units, rogue, 'skill', getUnit(s, GHOUL)).n).toBe(3);
+    getUnit(s, GHOUL).hp = 4;
+    expect(checkStat(s.units, rogue, 'skill', getUnit(s, GHOUL)).n).toBe(4);
+  });
+
+  it('Arcane Sight: +1 N de Magic solo contra objetivos con estado', () => {
+    let s = fresh();
+    setStat(s, GHOUL, 'attack', 0, 0);
+    setStat(s, R, 'skill', 1, 100);
+    expect(checkStat(s.units, getUnit(s, M), 'magic', getUnit(s, GHOUL)).n).toBe(3);
+    s = apply(s, { type: 'monsterAct' });
+    s = apply(s, { type: 'heroActivate', heroUid: R, attachmentId: 'att.test.mark_prey', targetUid: GHOUL });
+    const vsMarked = checkStat(s.units, getUnit(s, M), 'magic', getUnit(s, GHOUL));
+    expect(vsMarked.n).toBe(4);
+    expect(vsMarked.accuracy).toBe(90); // 70 + Focus Amulet 10 + Marked 10
+    expect(checkStat(s.units, getUnit(s, M), 'attack', getUnit(s, GHOUL)).n).toBe(1);
+  });
+
+  it('Shepherd: al empezar cada ronda cura 1 HP al Hero vivo con menos HP', () => {
+    let s = createCombat(1, [W, C], [GHOUL]);
+    setStat(s, GHOUL, 'attack', 0, 0);
+    for (const h of [W, C]) setStat(s, h, 'attack', 0, 0);
+    getUnit(s, W).hp = 3;
+    s = apply(s, { type: 'monsterAct' });
+    s = apply(s, { type: 'heroAttack', heroUid: W, targetUid: GHOUL });
+    s = apply(s, { type: 'heroAttack', heroUid: C, targetUid: GHOUL });
+    expect(s.round).toBe(2);
+    expect(getUnit(s, W).hp).toBe(4);
+  });
+
+  it('Shepherd no actúa si el Cleric está muerto', () => {
+    let s = createCombat(1, [W, C], [GHOUL]);
+    setStat(s, GHOUL, 'attack', 0, 0);
+    for (const h of [W, C]) setStat(s, h, 'attack', 0, 0);
+    getUnit(s, W).hp = 3;
+    getUnit(s, C).hp = 0;
+    s = apply(s, { type: 'monsterAct' });
+    s = apply(s, { type: 'heroAttack', heroUid: W, targetUid: GHOUL });
+    expect(s.round).toBe(2);
+    expect(getUnit(s, W).hp).toBe(3);
+  });
+
+  it('Ravenous: el Ghoul cura 2 HP cuando muere un Hero', () => {
+    let s = fresh();
+    getUnit(s, GHOUL).hp = 1;
+    getUnit(s, M).hp = 1;
+    setStat(s, GHOUL, 'attack', 5, 100);
+    s = apply(s, { type: 'monsterAct' });
+    expect(getUnit(s, M).hp).toBe(0);
+    expect(getUnit(s, GHOUL).hp).toBe(3);
+  });
+
+  it('Bone Rattle: aura de +10% Attack a los demás Monsters mientras el Skeleton viva', () => {
+    const s = fresh();
+    expect(derivedStat(s.units, getUnit(s, GHOUL), 'attack').accuracy).toBe(75);
+    expect(derivedStat(s.units, getUnit(s, RAT), 'attack').accuracy).toBe(50);
+    expect(derivedStat(s.units, getUnit(s, SKEL), 'attack').accuracy).toBe(50);
+    expect(derivedStat(s.units, getUnit(s, W), 'attack').accuracy).toBe(70);
+    getUnit(s, SKEL).hp = 0;
+    expect(derivedStat(s.units, getUnit(s, GHOUL), 'attack').accuracy).toBe(65);
+  });
+
+  it('Skitter: los Checks contra la Crypt Rat tienen −1 N con piso en 0', () => {
+    const s = fresh();
+    expect(checkStat(s.units, getUnit(s, W), 'attack', getUnit(s, RAT)).n).toBe(3);
+    expect(checkStat(s.units, getUnit(s, M), 'skill', getUnit(s, RAT)).n).toBe(0);
+  });
+
+  it('cada Attachment y cada pasiva tiene un icono único', () => {
+    const icons = [...ATTACHMENTS.map((a) => a.icon), ...PASSIVES.map((p) => p.icon)];
+    expect(new Set(icons).size).toBe(icons.length);
+  });
+
+  it('cada Hero y Monster tiene una pasiva existente y propia', () => {
+    const ids = [...HEROES.map((h) => h.passive), ...MONSTERS.map((m) => m.passive)];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) expect(PASSIVES.some((p) => p.id === id)).toBe(true);
   });
 });

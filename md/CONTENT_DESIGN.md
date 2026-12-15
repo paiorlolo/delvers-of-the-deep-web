@@ -40,8 +40,8 @@ Asignación inicial: cada Hero lleva su Starting Attachment; Focus Amulet en el 
 5. Accuracy derivada con clamp 0–100 %.
 6. Victoria: todos los Monsters muertos (el XP se suma al morir cada uno). Derrota: toda la Party muerta.
 
-## Propuesta: habilidades pasivas del contenido de prueba (2026-12-15) — PENDIENTE DE APROBACIÓN
-Cada Hero y Monster tiene su pasiva (DESIGN_DECISIONS). Propuesta provisional, pensada para probar sinergias y piezas nuevas del motor sin inventar mecánicas fuera de las reglas vigentes:
+## Habilidades pasivas del contenido de prueba (aprobadas por Rodrigo, 2026-12-15)
+Cada Hero y Monster tiene su pasiva (DESIGN_DECISIONS). Contenido provisional aprobado e implementado, pensada para probar sinergias y piezas nuevas del motor sin inventar mecánicas fuera de las reglas vigentes:
 
 | Entidad | Pasiva | Efecto | Qué prueba del motor |
 |---|---|---|---|
@@ -52,3 +52,5 @@ Cada Hero y Monster tiene su pasiva (DESIGN_DECISIONS). Propuesta provisional, p
 | Ghoul | Ravenous | Cada vez que muere un Hero, el Ghoul cura 2 HP. | Trigger de Monster por muerte de Hero |
 | Skeleton | Bone Rattle | Mientras esté vivo, los demás Monsters tienen +10 % Accuracy en Attack. | Aura: Modifier de una unidad sobre aliados |
 | Crypt Rat | Skitter | Los Checks dirigidos a la Crypt Rat tienen −1 N (mínimo 0). | Interceptor sobre N |
+
+Iconos únicos (ART_DIRECTION): Shield Wall = escudo, Opportunist = gota de sangre, Arcane Sight = ojo con estrella, Shepherd = cayado, Ravenous = fauces, Bone Rattle = huesos cruzados, Skitter = huellas. Attachments: Broadsword = espada, Low Blow = puño, Spark = chispa, Mend = corazón cosido, Focus Amulet = amuleto, Mark Prey = mira, Vengeful Blessing = espada con halo.

@@ -44,3 +44,12 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Ilustración**: cartoon plano tipo Orc, con formas grandes, sombra plana de 1 o 2 tonos, línea oscura en los rasgos y textura de papel. Se mantiene la prohibición de lo facetado (el estilo del Scorpion y de Coward no se usa).
 - **Tablero de combate**: Heroes y Monsters se muestran como carta completa reducida. La habilidad pasiva y los Attachments se muestran como **iconos**; al pasar el mouse sobre un Attachment se ve su carta completa, y sobre la habilidad, su explicación.
 - **Iconos únicos**: cada Attachment y cada habilidad tiene su propio icono, distinto de todos los demás; el icono es una simplificación de la ilustración de la entidad.
+
+## Implementación de las cartas (2026-12-15)
+- **Carta de Hero o Monster** (`ui/UnitCard.tsx`, 330 px de ancho en el escenario de 1920×1080): ilustración de 158 px arriba a la izquierda; nombre en Impact mayúscula; píldora con la clase o "MONSTER"; icono circular de la pasiva (y XP con estrella en los Monsters); barra de HP segmentada con "actual/máx."; fila de 4 atributos (icono sobre disco oscuro, etiqueta, `N | Accuracy`); en los Heroes, cinta ATTACHMENTS con 5 slots (vacíos con borde punteado).
+- **Marco** (`ui/CardShell.tsx`): borde grueso del color del tipo, esquinas recortadas, filete oscuro interior y papel crema `#efe3c8`. Monsters: gris `#8f969b`.
+- **Iconos únicos** (`art/emblems.tsx`): cada emblema se define una vez y se dibuja en dos niveles: ilustración de carta (materiales con contorno de la misma gama sobre papel y formas geométricas planas) e icono (silueta en dos tonos). Attachments: icono sobre baldosa del color de su tipo. Pasivas: icono sobre disco oscuro con realce del color del marco.
+- **Popovers**: al pasar el mouse por un Attachment aparece su carta completa (ilustración, título, "TIPO · ATTACHMENT", cinta EFFECT, Check si es activable y fila de modificadores si los tiene); por la pasiva, su carta de explicación. Aparecen arriba de los Heroes y debajo de los Monsters.
+- **Ilustraciones** (`art/portraits.tsx`): cartoon plano tipo Orc con sombra plana, contorno de la misma gama y fondo de papel con formas planas del color de la clase. Los Monsters conservan sus colores propios.
+- **Paneles, tirada y pantalla final**: papel crema con filete negro y sombra plana desplazada; títulos como cintas negras en Impact; texto descriptivo en serif.
+- **Tipografía**: títulos en Impact (fuente de sistema, sin descargas); texto de efecto en Georgia.

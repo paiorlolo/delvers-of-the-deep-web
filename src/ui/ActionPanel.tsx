@@ -7,6 +7,7 @@ import { ATTR_LABEL, num, pct } from './format';
 import { actionSpec, previewAction, type PlannedAction } from './preview';
 
 interface Props {
+  units: readonly Unit[];
   phase: 'monster' | 'hero' | 'over';
   actingMonster?: Unit;
   pendingHeroes: Unit[];
@@ -17,7 +18,7 @@ interface Props {
   onCancel: () => void;
 }
 
-export function ActionPanel({ phase, actingMonster, pendingHeroes, hero, action, target, onChooseAction, onCancel }: Props) {
+export function ActionPanel({ units, phase, actingMonster, pendingHeroes, hero, action, target, onChooseAction, onCancel }: Props) {
   if (phase === 'over') return <div className="panel"><h2>Combate terminado</h2></div>;
 
   if (phase === 'monster') {
@@ -43,7 +44,7 @@ export function ActionPanel({ phase, actingMonster, pendingHeroes, hero, action,
   const activables = hero.attachments.map(getAttachment).filter((d) => d.activation);
   const passives = hero.attachments.map(getAttachment).filter((d) => !d.activation);
   const spec = action ? actionSpec(action) : undefined;
-  const preview = spec ? previewAction(hero, spec, target) : undefined;
+  const preview = spec ? previewAction(units, hero, spec, target) : undefined;
   const isChosen = (a: PlannedAction) =>
     action?.kind === a.kind && (a.kind === 'attack' || (action.kind === 'activate' && action.attachmentId === a.attachmentId));
 
@@ -55,12 +56,12 @@ export function ActionPanel({ phase, actingMonster, pendingHeroes, hero, action,
         <button className={`action ${isChosen({ kind: 'attack' }) ? 'is-chosen' : ''}`} onClick={() => onChooseAction({ kind: 'attack' })}>
           <AttributeIcon attribute="attack" size={30} />
           <span className="action__name">Attack</span>
-          <span className="action__stat">{derivedStat(hero, 'attack').n} × {derivedStat(hero, 'attack').accuracy}%</span>
+          <span className="action__stat">{derivedStat(units, hero, 'attack').n} × {derivedStat(units, hero, 'attack').accuracy}%</span>
         </button>
         {activables.map((def) => {
           const a: PlannedAction = { kind: 'activate', attachmentId: def.id };
           const attr = def.activation!.check;
-          const d = derivedStat(hero, attr);
+          const d = derivedStat(units, hero, attr);
           const h = HUES[ATTACHMENT_HUE[def.type]!];
           return (
             <button key={def.id} className={`action ${isChosen(a) ? 'is-chosen' : ''}`} onClick={() => onChooseAction(a)} title={def.text} style={{ ['--accent' as string]: h.fill }}>

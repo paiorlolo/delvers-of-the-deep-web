@@ -24,6 +24,8 @@ export interface HeroDef {
   maxHp: number;
   stats: StatBlock;
   startingAttachment: string;
+  /** ID de su habilidad pasiva propia. */
+  passive: string;
   provisional: boolean;
 }
 
@@ -35,6 +37,37 @@ export interface MonsterDef {
   maxHp: number;
   stats: StatBlock;
   xp: number;
+  passive: string;
+  provisional: boolean;
+}
+
+/** Condición sobre el objetivo de un Check. */
+export type TargetCondition = 'damaged' | 'hasStatus';
+
+/** Modifier de Check. `attribute` ausente = cualquier atributo. */
+export interface CheckModifierDef {
+  attribute?: Attribute;
+  field: keyof Stat;
+  value: number;
+}
+
+/**
+ * Habilidad pasiva propia de un Hero o Monster (DESIGN_DECISIONS 2026-12-15).
+ * Se compone de piezas declarativas del motor; ninguna es obligatoria.
+ */
+export interface PassiveDef {
+  id: string;
+  name: string;
+  text: string;
+  /** Clave del icono único (ART_DIRECTION: iconos únicos). */
+  icon: string;
+  /** Modifica los Checks dirigidos a esta unidad. */
+  incoming?: CheckModifierDef[];
+  /** Modifica los Checks propios si el objetivo cumple la condición. */
+  outgoing?: (CheckModifierDef & { condition: TargetCondition })[];
+  /** Modifica los Stats de los demás aliados vivos mientras esta unidad viva. */
+  aura?: (CheckModifierDef & { attribute: Attribute })[];
+  triggers?: TriggerDef[];
   provisional: boolean;
 }
 
@@ -56,7 +89,8 @@ export type ActionDef =
   | { kind: 'damagePerHit'; perHit: number }
   | { kind: 'healPerHit'; perHit: number }
   | { kind: 'applyStatus'; minHits: number; status: StatusDef }
-  | { kind: 'healBearer'; amount: number };
+  | { kind: 'healBearer'; amount: number }
+  | { kind: 'healLowestAlly'; amount: number };
 
 /** Estado aplicado a una unidad (p. ej. Marked). Duración: por ahora solo el combate. */
 export interface StatusDef {
@@ -86,6 +120,8 @@ export interface AttachmentDef {
   name: string;
   type: AttachmentType;
   text: string;
+  /** Clave del icono único; también define su ilustración. */
+  icon: string;
   /** Requisito por tipo (Spell: Magic N ≥ 1; Prayer: Holiness N ≥ 1). */
   requirement?: { attribute: Attribute; minN: number };
   passives?: StatModifierDef[];
@@ -113,6 +149,7 @@ export interface Unit {
   hp: number;
   base: StatBlock;
   attachments: string[];
+  passive: string;
   statuses: StatusInstance[];
   xp: number;
 }

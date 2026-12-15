@@ -1,7 +1,7 @@
 // Contenido PROVISIONAL de Etapa 1 (aprobado 2026-12-15, ver md/CONTENT_DESIGN.md).
 // Solo para validar combate y motor de efectos: no es roster ni balance final.
 
-import type { AttachmentDef, HeroDef, MonsterDef, StatBlock } from '../domain/types';
+import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '../domain/types';
 
 const s = (
   attack: [number, number],
@@ -16,48 +16,48 @@ const s = (
 });
 
 export const HEROES: HeroDef[] = [
-  { id: 'hero.test.warrior', name: 'Warrior', heroClass: 'warrior', maxHp: 8, stats: s([3, 70], [1, 50], [0, 0], [1, 50]), startingAttachment: 'att.test.broadsword', provisional: true },
-  { id: 'hero.test.rogue', name: 'Rogue', heroClass: 'rogue', maxHp: 6, stats: s([2, 70], [3, 75], [0, 0], [1, 40]), startingAttachment: 'att.test.low_blow', provisional: true },
-  { id: 'hero.test.mage', name: 'Mage', heroClass: 'mage', maxHp: 5, stats: s([1, 50], [1, 50], [3, 70], [0, 0]), startingAttachment: 'att.test.spark', provisional: true },
-  { id: 'hero.test.cleric', name: 'Cleric', heroClass: 'cleric', maxHp: 7, stats: s([2, 60], [0, 0], [0, 0], [3, 70]), startingAttachment: 'att.test.mend', provisional: true },
+  { id: 'hero.test.warrior', name: 'Warrior', heroClass: 'warrior', maxHp: 8, stats: s([3, 70], [1, 50], [0, 0], [1, 50]), startingAttachment: 'att.test.broadsword', passive: 'pas.test.shield_wall', provisional: true },
+  { id: 'hero.test.rogue', name: 'Rogue', heroClass: 'rogue', maxHp: 6, stats: s([2, 70], [3, 75], [0, 0], [1, 40]), startingAttachment: 'att.test.low_blow', passive: 'pas.test.opportunist', provisional: true },
+  { id: 'hero.test.mage', name: 'Mage', heroClass: 'mage', maxHp: 5, stats: s([1, 50], [1, 50], [3, 70], [0, 0]), startingAttachment: 'att.test.spark', passive: 'pas.test.arcane_sight', provisional: true },
+  { id: 'hero.test.cleric', name: 'Cleric', heroClass: 'cleric', maxHp: 7, stats: s([2, 60], [0, 0], [0, 0], [3, 70]), startingAttachment: 'att.test.mend', passive: 'pas.test.shepherd', provisional: true },
 ];
 
 export const MONSTERS: MonsterDef[] = [
-  { id: 'mon.test.ghoul', name: 'Ghoul', art: 'ghoul', maxHp: 5, stats: s([2, 65], [1, 50], [0, 0], [0, 0]), xp: 2, provisional: true },
-  { id: 'mon.test.skeleton', name: 'Skeleton', art: 'skeleton', maxHp: 3, stats: s([2, 50], [0, 0], [0, 0], [0, 0]), xp: 1, provisional: true },
-  { id: 'mon.test.crypt_rat', name: 'Crypt Rat', art: 'rat', maxHp: 2, stats: s([3, 40], [2, 60], [0, 0], [0, 0]), xp: 1, provisional: true },
+  { id: 'mon.test.ghoul', name: 'Ghoul', art: 'ghoul', maxHp: 5, stats: s([2, 65], [1, 50], [0, 0], [0, 0]), xp: 2, passive: 'pas.test.ravenous', provisional: true },
+  { id: 'mon.test.skeleton', name: 'Skeleton', art: 'skeleton', maxHp: 3, stats: s([2, 50], [0, 0], [0, 0], [0, 0]), xp: 1, passive: 'pas.test.bone_rattle', provisional: true },
+  { id: 'mon.test.crypt_rat', name: 'Crypt Rat', art: 'rat', maxHp: 2, stats: s([3, 40], [2, 60], [0, 0], [0, 0]), xp: 1, passive: 'pas.test.skitter', provisional: true },
 ];
 
 export const ATTACHMENTS: AttachmentDef[] = [
   {
-    id: 'att.test.broadsword', name: 'Broadsword', type: 'item', provisional: true,
+    id: 'att.test.broadsword', name: 'Broadsword', type: 'item', icon: 'sword', provisional: true,
     text: '+1 Attack N.',
     passives: [{ attribute: 'attack', field: 'n', value: 1 }],
   },
   {
-    id: 'att.test.low_blow', name: 'Low Blow', type: 'tactic', provisional: true,
+    id: 'att.test.low_blow', name: 'Low Blow', type: 'tactic', icon: 'fist', provisional: true,
     text: 'Skill Check contra un Monster: cada éxito inflige 1 daño.',
     activation: { check: 'skill', target: 'enemy', actions: [{ kind: 'damagePerHit', perHit: 1 }] },
   },
   {
-    id: 'att.test.spark', name: 'Spark', type: 'spell', provisional: true,
+    id: 'att.test.spark', name: 'Spark', type: 'spell', icon: 'spark', provisional: true,
     text: 'Magic Check contra un Monster: cada éxito inflige 1 daño.',
     requirement: { attribute: 'magic', minN: 1 },
     activation: { check: 'magic', target: 'enemy', actions: [{ kind: 'damagePerHit', perHit: 1 }] },
   },
   {
-    id: 'att.test.mend', name: 'Mend', type: 'prayer', provisional: true,
+    id: 'att.test.mend', name: 'Mend', type: 'prayer', icon: 'stitched_heart', provisional: true,
     text: 'Holiness Check: cada éxito cura 1 HP a un Hero elegido.',
     requirement: { attribute: 'holiness', minN: 1 },
     activation: { check: 'holiness', target: 'ally', actions: [{ kind: 'healPerHit', perHit: 1 }] },
   },
   {
-    id: 'att.test.focus_amulet', name: 'Focus Amulet', type: 'item', provisional: true,
+    id: 'att.test.focus_amulet', name: 'Focus Amulet', type: 'item', icon: 'amulet', provisional: true,
     text: '+10% Accuracy de Magic.',
     passives: [{ attribute: 'magic', field: 'accuracy', value: 10 }],
   },
   {
-    id: 'att.test.mark_prey', name: 'Mark Prey', type: 'tactic', provisional: true,
+    id: 'att.test.mark_prey', name: 'Mark Prey', type: 'tactic', icon: 'reticle', provisional: true,
     text: 'Skill Check contra un Monster: con 1+ éxito queda Marked. Todo Check contra él gana +10% Accuracy.',
     activation: {
       check: 'skill', target: 'enemy',
@@ -68,10 +68,49 @@ export const ATTACHMENTS: AttachmentDef[] = [
     },
   },
   {
-    id: 'att.test.vengeful_blessing', name: 'Vengeful Blessing', type: 'prayer', provisional: true,
+    id: 'att.test.vengeful_blessing', name: 'Vengeful Blessing', type: 'prayer', icon: 'halo_blade', provisional: true,
     text: 'Cada vez que muere un Monster, el portador cura 1 HP.',
     requirement: { attribute: 'holiness', minN: 1 },
     triggers: [{ on: 'unitDied', filter: { side: 'monster' }, actions: [{ kind: 'healBearer', amount: 1 }] }],
+  },
+];
+
+/** Habilidades pasivas (aprobadas 2026-12-15, md/CONTENT_DESIGN.md). */
+export const PASSIVES: PassiveDef[] = [
+  {
+    id: 'pas.test.shield_wall', name: 'Shield Wall', icon: 'shield', provisional: true,
+    text: 'Los Attack Checks dirigidos a este Hero tienen −10% Accuracy.',
+    incoming: [{ attribute: 'attack', field: 'accuracy', value: -10 }],
+  },
+  {
+    id: 'pas.test.opportunist', name: 'Opportunist', icon: 'blood_drop', provisional: true,
+    text: '+1 N en sus Checks contra Monsters que ya perdieron HP.',
+    outgoing: [{ field: 'n', value: 1, condition: 'damaged' }],
+  },
+  {
+    id: 'pas.test.arcane_sight', name: 'Arcane Sight', icon: 'star_eye', provisional: true,
+    text: '+1 N en sus Checks de Magic contra objetivos con algún estado.',
+    outgoing: [{ attribute: 'magic', field: 'n', value: 1, condition: 'hasStatus' }],
+  },
+  {
+    id: 'pas.test.shepherd', name: 'Shepherd', icon: 'crook', provisional: true,
+    text: 'Al empezar cada ronda, cura 1 HP al Hero vivo con menos HP (empate: al azar).',
+    triggers: [{ on: 'roundStarted', actions: [{ kind: 'healLowestAlly', amount: 1 }] }],
+  },
+  {
+    id: 'pas.test.ravenous', name: 'Ravenous', icon: 'jaws', provisional: true,
+    text: 'Cada vez que muere un Hero, el Ghoul cura 2 HP.',
+    triggers: [{ on: 'unitDied', filter: { side: 'hero' }, actions: [{ kind: 'healBearer', amount: 2 }] }],
+  },
+  {
+    id: 'pas.test.bone_rattle', name: 'Bone Rattle', icon: 'crossed_bones', provisional: true,
+    text: 'Mientras esté vivo, los demás Monsters tienen +10% Accuracy en Attack.',
+    aura: [{ attribute: 'attack', field: 'accuracy', value: 10 }],
+  },
+  {
+    id: 'pas.test.skitter', name: 'Skitter', icon: 'paw_prints', provisional: true,
+    text: 'Los Checks dirigidos a la Crypt Rat tienen −1 N (mínimo 0).',
+    incoming: [{ field: 'n', value: -1 }],
   },
 ];
 
@@ -88,6 +127,13 @@ const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x
 export const ATTACHMENT_BY_ID = byId(ATTACHMENTS);
 export const HERO_BY_ID = byId(HEROES);
 export const MONSTER_BY_ID = byId(MONSTERS);
+export const PASSIVE_BY_ID = byId(PASSIVES);
+
+export function getPassive(id: string): PassiveDef {
+  const def = PASSIVE_BY_ID.get(id);
+  if (!def) throw new Error(`Pasiva desconocida: ${id}`);
+  return def;
+}
 
 export function getAttachment(id: string): AttachmentDef {
   const def = ATTACHMENT_BY_ID.get(id);

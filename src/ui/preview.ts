@@ -31,8 +31,8 @@ export interface Preview {
   outcome?: { label: string; value: string; badge: string };
 }
 
-export function previewAction(actor: Unit, spec: ActionSpec, target?: Unit): Preview {
-  const stat = checkStat(actor, spec.attribute, target);
+export function previewAction(units: readonly Unit[], actor: Unit, spec: ActionSpec, target?: Unit): Preview {
+  const stat = checkStat(units, actor, spec.attribute, target);
   const dist = hitDistribution(stat.n, stat.accuracy);
   const preview: Preview = { stat, expected: expectedHits(stat.n, stat.accuracy), dist };
   const first = spec.actions[0];
