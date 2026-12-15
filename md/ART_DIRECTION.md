@@ -5,3 +5,14 @@ Identidad visual explorada: Warrior amarillo, Rogue verde, Mage rojo, Cleric azu
 
 ## Decisiones de iconografía (2026-12-15)
 - Icono de Skill (asociado a Rogue y a Tactics, verde): una bota con líneas de movimiento, en lugar de la flecha.
+
+## Retratos de personajes: "UPA con más detalle" (decisión de Rodrigo, 2026-12-15)
+Referencia aportada: héroes caricaturescos de tres cuartos frente a un muro de mazmorra con antorchas (imagen de referencia, no adjunta). De esa referencia se adopta:
+- Pose de tres cuartos, expresión con actitud (cejas marcadas, ceño, sonrisa pícara) y arma o foco en mano.
+- Detalle de vestuario que identifica la clase (penacho, hombreras, capucha, barba, mitra, orbe, báculo).
+- Sombreado de **dos tonos plano** (cel-shading sin degradados) y contornos gruesos en un tono muy oscuro de la misma gama.
+- Fondo de muro de piedra con antorcha dentro del retrato. El resplandor se representa con anillos planos semitransparentes, nunca con degradados.
+Se mantiene:
+- Formas orgánicas, sin facetas.
+- Colores de identidad de clase: Warrior amarillo, Rogue verde, Mage rojo y Cleric azul, dominantes en el vestuario. En la referencia el Rogue y el Mage son violetas; eso se descartó.
+- Gráficos generados por código (SVG).
