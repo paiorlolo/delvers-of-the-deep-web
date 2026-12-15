@@ -600,3 +600,82 @@ html, body, #root {
 }
 .card__extras { align-items: flex-end; }
 .card.is-collapsed.is-ready:hover { transform: translateY(-6px); }
+
+/* ---------- Layout con columna de control y cajón de Registro (2026-12-15) ---------- */
+.board { position: absolute; display: flex; flex-direction: column; justify-content: space-between; align-items: center; transition: width 220ms ease; }
+.board .row { position: relative; left: auto; top: auto; width: auto; display: flex; justify-content: center; }
+.row--monsters { align-items: flex-start; }
+.row--heroes { align-items: flex-end; }
+
+.controls { position: absolute; display: flex; flex-direction: column; gap: 22px; transition: right 220ms ease; }
+.controls .check { width: auto; height: auto; min-height: 120px; padding: 12px 18px 14px; }
+.check--empty { font-family: var(--font-body); font-size: 20px; }
+.check__round { font-family: var(--font-title); font-size: 40px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink); }
+.check__head { font-size: 20px; flex-wrap: wrap; }
+.check__meta { margin: 4px 0 0; font-size: 15px; }
+.check__tokens { flex-wrap: wrap; margin-top: 8px; }
+.check__total { margin: 8px 0 0; font-size: 30px; }
+.check__steps { list-style: none; margin: 8px 0 0; padding: 0; font-family: var(--font-body); font-size: 18px; }
+.step { padding: 4px 0 2px; border-top: 1px dashed #c8b994; animation: stepIn 260ms ease-out; }
+.step--damageDealt { color: var(--red); font-weight: bold; }
+.step--healed { color: #3f7a2c; font-weight: bold; }
+.step--unitDied { font-family: var(--font-title); letter-spacing: 1px; text-transform: uppercase; font-size: 22px; }
+@keyframes stepIn { from { opacity: 0; transform: translateX(-10px); } }
+
+/* Cajón de Registro: se oculta hacia la derecha y deja más lugar a las cartas. */
+.drawer {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px var(--ink), 9px 9px 0 3px var(--offset);
+  overflow: hidden;
+  transition: width 220ms ease;
+}
+.drawer__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 14px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-title);
+  font-size: 22px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.drawer__chevron { font-size: 22px; }
+.drawer.is-closed .drawer__toggle { flex-direction: column; height: 100%; justify-content: flex-start; padding: 14px 0; }
+.drawer.is-closed .drawer__title { writing-mode: vertical-rl; }
+.drawer__list { list-style: none; margin: 0; padding: 8px 16px; overflow-y: auto; flex: 1; font-family: var(--font-body); font-size: 16px; color: #5e544b; }
+.drawer__list li { padding: 3px 0; border-bottom: 1px dashed #c8b994; }
+.drawer__list li:last-child { color: var(--ink); font-weight: bold; }
+
+/* Objetivo de la tirada en curso. */
+.card.is-struck { animation: shake 420ms ease-in-out 1; }
+.card.is-struck::before {
+  content: 'Objetivo';
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  top: -18px;
+  transform: translateX(-50%);
+  background: var(--red);
+  color: var(--paper);
+  font-family: var(--font-title);
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 2px 12px;
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.card--monster.is-struck::before { top: auto; bottom: -18px; }
+@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+.card.is-acting::after { content: 'Actúa'; left: 50%; right: auto; transform: translateX(-50%); bottom: -20px; height: auto; padding: 2px 12px; color: var(--paper); background: var(--ink); font-family: var(--font-title); font-size: 16px; letter-spacing: 2px; text-transform: uppercase; box-shadow: 0 0 0 3px var(--paper); }
+.card--hero.is-acting::after { bottom: auto; top: -20px; }
+.card.is-acting { transform: scale(1.03); }

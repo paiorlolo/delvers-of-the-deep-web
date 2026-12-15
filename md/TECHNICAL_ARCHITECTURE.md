@@ -58,3 +58,10 @@ Comportamientos provisionales que dependen de preguntas abiertas (revisar al dec
 - `roundStarted` ahora dispara Triggers (antes se descartaba), incluso el de la ronda 1.
 - Nueva Action `healLowestAlly` (empate al azar con el RNG del estado).
 - Tests: un test por pasiva, más unicidad de iconos y de pasivas por entidad.
+
+
+## Reproducción paso a paso en la UI (2026-12-15)
+- El dominio sigue resolviendo cada comando de una vez. La UI (`ui/playback.ts`) guarda el estado previo y los Events nuevos, y muestra un estado proyectado (`project`) que aplica los Events de a uno.
+- Cada Event tiene su pausa (`holdAfter`): un Check espera según su cantidad de intentos; daño, curación y estados ~1 s; ronda nueva 1,2 s.
+- Mientras se reproduce no se aceptan órdenes y los Monsters no actúan; la pantalla de fin aparece al terminar la reproducción.
+- Test: con 0 Events la proyección coincide con el estado previo; con todos, con el final.

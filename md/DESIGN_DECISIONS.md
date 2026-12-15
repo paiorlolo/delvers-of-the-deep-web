@@ -20,3 +20,6 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
   - La AI no activa Attachments activables: los Monsters solo atacan. Sus Attachments aportan Modifiers y Triggers.
   - Al morir, el Monster pierde todos sus Attachments, igual que un Hero. No hay botín.
   - Los Monsters de prueba no llevan Attachments.
+- **Monsters siempre expandidos** (Rodrigo, 2026-12-15): las cartas de Monster se muestran siempre completas; solo los Heroes se colapsan (uno expandido a la vez).
+- **Resolución paso a paso** (Rodrigo, 2026-12-15): cada acción se muestra en secuencia con pausas (quién actúa, a quién, cada intento, éxitos, daño, muertes, XP) en lugar de todo a la vez.
+- **Registro como cajón lateral** (Rodrigo, 2026-12-15): el Registro se oculta o se muestra entero desde la derecha; al ocultarlo, las cartas se agrandan.

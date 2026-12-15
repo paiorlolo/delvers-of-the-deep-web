@@ -30,6 +30,8 @@ interface Props {
   /** Solo una carta a la vez se muestra completa; el resto, colapsada. */
   expanded: boolean;
   state: 'idle' | 'ready' | 'selected' | 'acted' | 'acting';
+  /** Objetivo de la tirada que se está mostrando. */
+  struck?: boolean;
   targetable: boolean;
   hovered: boolean;
   /** Probabilidad mostrada sobre el objetivo en hover (preview, no muta nada). */
@@ -43,7 +45,7 @@ export function unitHue(unit: Unit): HueName {
   return unit.side === 'hero' ? CLASS_HUE[unit.art]! : 'grey';
 }
 
-export function UnitCard({ unit, units, expanded, state, targetable, hovered, badge, flashes, onClick, onHover }: Props) {
+export function UnitCard({ unit, units, expanded, state, struck, targetable, hovered, badge, flashes, onClick, onHover }: Props) {
   const [pop, setPop] = useState<string | null>(null);
   const dead = unit.hp <= 0;
   const hue = unitHue(unit);
@@ -54,6 +56,7 @@ export function UnitCard({ unit, units, expanded, state, targetable, hovered, ba
     `is-${state}`,
     dead && 'is-dead',
     targetable && 'is-target',
+    struck && 'is-struck',
     hovered && 'is-hovered',
     pop && 'has-pop',
   ]

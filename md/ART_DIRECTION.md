@@ -61,3 +61,9 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Cartas colapsables**: una sola carta expandida a la vez: el Monster que actúa, el Hero elegido o la carta que se hizo click para inspeccionar (otro click la cierra). La carta colapsada (250 px) muestra retrato chico, nombre, HP segmentada, icono de pasiva, iconos de Attachments, XP (Monsters) y los 4 atributos `N | %`; sigue mostrando estados, el porcentaje de preview y los números de daño o curación.
 - Las cartas de Monster expandidas también tienen la sección ATTACHMENTS con 5 lugares, como los Heroes.
 - Se mantienen, por pedido explícito: la flotación de lo seleccionable (objetivos que suben y bajan) y el porcentaje sobre la carta objetivo.
+
+## Layout de combate (2026-12-15, tercera revisión)
+- **Tablero**: Monsters arriba, siempre expandidos; Heroes abajo, colapsados salvo el elegido o inspeccionado. Las cartas se escalan (CSS `zoom`) a la mayor escala que deja entrar ambas filas en el espacio libre, hasta 1,3×.
+- **Columna de control** (360 px, a la derecha del tablero): panel de resolución arriba y panel de acciones debajo.
+- **Registro**: cajón en el borde derecho (340 px abierto, pestaña vertical de 56 px cerrado). Cerrado, las cartas pasan de ~0,95× a ~1,2×.
+- **Resolución**: carteles "Actúa" (negro) sobre quien actúa y "Objetivo" (rojo) sobre el objetivo, que además se sacude; las fichas de la tirada aparecen de a una (380 ms) y después los pasos del resultado como líneas (daño en rojo, curación en verde, caídas en mayúsculas).

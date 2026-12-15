@@ -8,7 +8,7 @@ import { actionSpec, previewAction, type PlannedAction } from './preview';
 
 interface Props {
   units: readonly Unit[];
-  phase: 'monster' | 'hero' | 'over';
+  phase: 'monster' | 'hero' | 'over' | 'busy';
   actingMonster?: Unit;
   pendingHeroes: Unit[];
   hero?: Unit;
@@ -20,12 +20,13 @@ interface Props {
 
 export function ActionPanel({ units, phase, actingMonster, pendingHeroes, hero, action, target, onChooseAction, onCancel }: Props) {
   if (phase === 'over') return <div className="panel"><h2>Combate terminado</h2></div>;
+  if (phase === 'busy') return <div className="panel"><h2>Resolviendo…</h2><p className="hint">Mirá la tirada y sus efectos.</p></div>;
 
   if (phase === 'monster') {
     return (
       <div className="panel panel--monster">
         <h2>Turno de Monsters</h2>
-        <p>{actingMonster ? `${actingMonster.name} ataca al Hero con menos HP…` : '…'}</p>
+        <p>{actingMonster ? `${actingMonster.name} va a atacar al Hero con menos HP…` : '…'}</p>
         <p className="hint">AI provisional: ataca al Hero vivo de menor HP; empates al azar.</p>
       </div>
     );
