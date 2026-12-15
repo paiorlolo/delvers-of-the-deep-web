@@ -1,0 +1,46 @@
+# Technical Architecture
+Confirmado: web desktop, rewrite, prototipo, persistencia local, sin backend, estética y mecánicas en paralelo. Stack delegado a Claude: comparar opciones y justificar antes de elegir. React + TypeScript sin motor gráfico es una propuesta previa, no mandato.
+Recomendaciones: separar dominio puro, presentación, comandos/flujo, contenido e infraestructura (RNG y persistencia). Definiciones estáticas separadas de instancias runtime; IDs estables para Bitácora. RNG inyectable/seedable para tests y simulaciones. Guardado local versionado, distinguir estado Session de progreso permanente; no asumir política de reanudación pendiente.
+Motor extensible de Effects, Conditions, Triggers, Target Selectors, Modifiers y Events; evaluar composición antes de herencia. Debe admitir efectos complejos y sinergias, no imponer lista cerrada. Previews no mutan estado real. Históricamente Godot usaba Resources .tres, Character/Hero/Monster, Attachment y subtipos, Bonus con owner, clone(), Traits, Decorator, Event System, door_opening. Son referencias conceptuales, no requisitos ni código a portar.
+Tests sugeridos: checks extremos 0/100%, Party Checks heterogéneos, alternancia desigual, muerte antes de activación, capacidad y requisitos, compra y descartes, Time máximo/fracaso, orden de Encounters, curación al Hall, estados de Bitácora y persistencia. Definir casos ambiguos con diseñador antes de fijar comportamiento.
+
+## Stack (aprobado 2026-12-15)
+El juego es por turnos y con mucha interfaz (tarjetas, paneles, tooltips, números, previews), sin física ni animación en tiempo real. Por eso conviene una UI declarativa sobre DOM/SVG antes que un motor de sprites.
+- **TypeScript strict**: el motor de efectos y las definiciones de contenido se benefician mucho del tipado (uniones discriminadas para Effects/Triggers).
+- **Vite**: build rápido y servidor de desarrollo; `base` configurado para GitHub Pages.
+- **Vitest**: tests del dominio puro, sin navegador.
+- **React** para la presentación: componentes para tarjetas y paneles, estado derivado del dominio vía `useSyncExternalStore`, sin librería de estado adicional.
+- **Arte**: SVG generado por código (contornos orgánicos con jitter seedable, paletas planas, desregistro como offset de capa de color) y textura de papel/gouache con filtros SVG (`feTurbulence`) aplicados con moderación. Sin assets raster de terceros.
+- **Deploy**: GitHub Actions compila y publica en Pages (reemplaza la publicación directa desde `main`).
+Descartados: Phaser/Pixi (pensados para sprites y tiempo real, UI débil); Canvas puro (texto, layout y accesibilidad costosos); vanilla DOM sin framework (viable, pero la UI de tarjetas y paneles crece mucho y se vuelve difícil de mantener).
+
+## Arquitectura (propuesta 2026-12-15; se valida en Etapa 1)
+Capas (dependencias solo hacia adentro):
+1. `content/`: definiciones estáticas con ID estable (`hero.warrior.xxx`, `att.item.xxx`), datos puros; cada una con `provisional: true` mientras no esté aprobada.
+2. `domain/`: estado de Session y de combate, reglas puras y deterministas. Sin DOM, sin `Math.random`, sin `Date`.
+3. `engine/effects/`: motor de efectos (ver abajo).
+4. `app/commands`: comandos del jugador (`Attack`, `ActivateAttachment`, `ChooseHero`...) que se validan, se resuelven y emiten Events; el estado solo cambia por comandos.
+5. `infra/`: RNG seedable (con estado serializable dentro del estado de juego), persistencia versionada (más adelante).
+6. `ui/` y `art/`: React, kit de primitivas UPA y tokens de paleta.
+
+Motor de efectos (composición, datos antes que herencia):
+- **Stats derivados**: nunca se mutan los Stats base. `getStat(unit, attr)` = base + Modifiers activos (de Attachments, Curses, efectos temporales), aplicados por capas con orden determinista (p. ej. sumas a N, luego a Accuracy; clamp final según regla aprobada).
+- **Modifier**: `{ source, target, attribute, field: 'N' | 'accuracy' | 'maxHp' ..., op, value, condition?, duration? }`.
+- **Effect** (dato): `{ trigger, conditions[], target: TargetSelector, actions[] }`. Triggers: `passive`, `onActivate`, `onEvent(<tipo>)`. Las Actions son claves registradas en un registry (`dealDamage`, `heal`, `addModifier`, `modifyCheck`...): agregar un efecto nuevo es agregar un handler, no tocar el motor.
+- **Events + interceptores**: el dominio emite Events (`CheckRequested`, `CheckRolled`, `DamageDealt`, `UnitDied`, `ActivationStarted`...). Los efectos reaccionan después (sinergias) o interceptan antes (modificar un Check antes de tirar). La cola de resolución tiene orden estable y un límite de profundidad contra bucles infinitos.
+- **Escape hatch**: para efectos que no entren en el modelo declarativo, un handler en código con la misma interfaz, testeado individualmente.
+- **Previews**: Expected Hits y distribución binomial calculados de forma analítica sobre Stats derivados; las simulaciones corren sobre una copia del estado con un RNG forkeado, nunca sobre el real.
+- **Reglas pendientes como configuración**: valores todavía no definidos (Time por acción, Depth, etc.) viven en `domain/rules/config.ts`, enlazados a OPEN_QUESTIONS, y nunca se asumen en silencio.
+
+## Implementación de Etapa 1 (2026-12-15)
+Mapa de código: `src/content/provisional.ts` (definiciones), `src/domain/` (`rng`, `checks`, `combat`), `src/engine/` (`modifiers`: Stats derivados con desglose; `resolver`: registry de Actions, cola de Events y Triggers, límite de 256 Events por comando), `src/art/` (kit UPA), `src/ui/` (React).
+Decisiones técnicas (no de diseño):
+- Cada intento de un Check tira un d100; éxito si la tirada ≤ Accuracy. La UI muestra cada tirada.
+- El estado de combate es inmutable hacia afuera: cada comando clona el estado (`structuredClone`) y devuelve uno nuevo. El RNG vive dentro del estado.
+- Escenario fijo de 1920×1080 escalado con letterbox a la ventana (resolución mínima: pendiente).
+- Textura de papel: ruido SVG (`feTurbulence`) en multiply sobre todo el escenario; bordes gouache con `feDisplacementMap` en los retratos.
+- Sin fuentes externas: Georgia y Trebuchet MS del sistema (licencia de Germania One pendiente).
+- Deploy: GitHub Actions (`.github/workflows/deploy.yml`) corre los tests, compila y publica `dist/`.
+Comportamientos provisionales que dependen de preguntas abiertas (revisar al decidirlas):
+- Un estado con el mismo ID no se acumula en la misma unidad (Marked no se apila). Ver "duración/stacking de efectos".
+- Los requisitos de Attachments (Spell/Prayer) no se validan durante el combate porque no hay equipamiento; un test verifica que el loadout inicial los cumple con Stats base.

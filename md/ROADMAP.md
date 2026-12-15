@@ -1,0 +1,21 @@
+# Roadmap — propuesta, no compromiso
+1. Acordar stack y resolver preguntas bloqueantes; crear shell visual UPA y dominio testeable.
+2. Implementar Checks, Heroes, HP, XP, Time, Hall, reclutamiento y compras con contenido de prueba.
+3. Implementar motor de efectos y combate; validar sinergias y alternancia.
+4. Implementar Rooms lineales, Curses, Traps, Monsters y Treasures, retorno y Depth.
+5. Implementar extracción, fracaso, Bitácora de tres estados y persistencia local.
+6. Playtesting, simulaciones de balance, pulido visual y expansión de contenido.
+En cada etapa desarrollar UI y reglas en paralelo; registrar decisiones, no cerrar preguntas de diseño sin aprobación.
+
+## Etapa 1 — "Combat Slice" (aprobada 2026-12-15)
+Objetivo: prototipo jugable de un combate en una Room que valide en simultáneo el motor de efectos (riesgo técnico mayor) y la dirección artística UPA. Reordena el Roadmap: el combate (punto 3) se adelanta al Hall (punto 2), porque el Hall casi no se puede jugar sin reglas de entrenamiento, Decks y XP inicial que siguen pendientes.
+Incluye:
+- Proyecto TypeScript + Vite + Vitest, deploy a GitHub Pages con GitHub Actions.
+- Dominio puro: Checks (N/Accuracy), Party Check, Expected Hits, RNG seedable, Heroes/Monsters, HP, muerte, XP por Monster.
+- Combate: alternancia M/H con agotamiento de activaciones, orden de Heroes elegido por el jugador, Attack o activar Attachment, victoria/derrota.
+- Motor de efectos v1: Modifiers pasivos, efectos activables, una sinergia por Trigger/Event.
+- Contenido de prueba PROVISIONAL (marcado como tal), aprobado antes de usarse.
+- UI UPA: tarjetas de Hero/Monster, iconos de atributos, HP, Attachments, visualización de tirada (intento por intento) y Expected Hits, log de combate.
+- Tests de dominio (casos de TECHNICAL_ARCHITECTURE aplicables).
+Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Treasures, Bitácora y persistencia.
+**Estado (2026-12-15):** implementada y publicada. 26 tests de dominio. Pendiente: playtesting de Rodrigo y revisión visual.

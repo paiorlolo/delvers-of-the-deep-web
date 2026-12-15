@@ -1,0 +1,3 @@
+# Game Vision
+Roguelike single-player de exploración, extracción y colección, inspirado en juegos de mesa. Una Party investiga una cripta para recuperar información y regresar viva. Objetivo global: completar la Bitácora a través de múltiples partidas. Pilares propuestos: riesgo/recompensa, sinergias de Builds, descubrimiento y gestión de recursos. La puerta que se cierra representa el presupuesto de acciones, no tiempo real.
+Game Session: partida completa; Expedition: incursión desde el Hall (terminología provisional). Alternar Management y Exploration, regresar para mejorar la Party y profundizar nuevamente, o salir definitivamente y registrar descubrimientos.
