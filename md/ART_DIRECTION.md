@@ -6,13 +6,12 @@ Identidad visual explorada: Warrior amarillo, Rogue verde, Mage rojo, Cleric azu
 ## Decisiones de iconografía (2026-12-15)
 - Icono de Skill (asociado a Rogue y a Tactics, verde): una bota con líneas de movimiento, en lugar de la flecha.
 
-## Retratos de personajes: "UPA con más detalle" (decisión de Rodrigo, 2026-12-15)
-Referencia aportada: héroes caricaturescos de tres cuartos frente a un muro de mazmorra con antorchas (imagen de referencia, no adjunta). De esa referencia se adopta:
-- Pose de tres cuartos, expresión con actitud (cejas marcadas, ceño, sonrisa pícara) y arma o foco en mano.
-- Detalle de vestuario que identifica la clase (penacho, hombreras, capucha, barba, mitra, orbe, báculo).
-- Sombreado de **dos tonos plano** (cel-shading sin degradados) y contornos gruesos en un tono muy oscuro de la misma gama.
-- Fondo de muro de piedra con antorcha dentro del retrato. El resplandor se representa con anillos planos semitransparentes, nunca con degradados.
-Se mantiene:
-- Formas orgánicas, sin facetas.
-- Colores de identidad de clase: Warrior amarillo, Rogue verde, Mage rojo y Cleric azul, dominantes en el vestuario. En la referencia el Rogue y el Mage son violetas; eso se descartó.
-- Gráficos generados por código (SVG).
+## Retratos de personajes: UPA clásico (decisión de Rodrigo, 2026-12-15)
+Referencia definitiva: ilustración UPA clásica de personajes en autos (imagen aportada por Rodrigo, no adjunta). **Reemplaza** el intento previo de "UPA con más detalle" (cel-shading, contornos gruesos, muro de ladrillos y antorchas), que queda descartado.
+Reglas para personajes (Heroes y Monsters):
+- **Masas de color planas sin contorno**: las formas se separan por valor y color, no por una línea de tinta. Sin sombreado ni degradados.
+- **Monocromía por figura**: cada personaje usa una sola familia de color, incluida la cara (Warrior con cara amarillo pálido, Rogue verde pálido, Mage rojo pálido, Cleric azul pálido). Refuerza la identidad de clase.
+- **Línea fina y oscura de la misma gama solo para los rasgos**: párpados pesados, cejas, boca, arrugas.
+- **Caricatura**: cabezas alargadas, narices grandes que rompen la silueta, expresión en los ojos; poses de tres cuartos.
+- **Fondo casi negro y plano**; pequeños acentos pálidos (hojas, orbes, emblemas) como los faros de la referencia.
+- Se mantienen la textura sutil de papel y el leve desregistro.

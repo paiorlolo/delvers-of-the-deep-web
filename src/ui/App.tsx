@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
 import { XpIcon } from '../art/Icons';
-import { ArtDefs } from '../art/Shape';
 import { HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import {
   apply,
@@ -133,7 +132,6 @@ export function App() {
 
   return (
     <div className="viewport">
-      <ArtDefs />
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
         <Backdrop />
         <header className="topbar">
