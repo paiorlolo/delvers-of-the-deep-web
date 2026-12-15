@@ -18,8 +18,8 @@ function IconShell({ hue, size, children, title }: { hue: HueName; size: number;
 const D = {
   attackBlade: organic([[6, 24], [21, 6], [26, 5], [26, 10], [9, 27]], 11, 0.3, 0, 0.35),
   attackGuard: organic([[4, 19], [7, 17], [15, 25], [13, 28]], 12, 0.2, 0, 0.4),
-  skillHead: organic([[18, 6], [27, 4], [25, 13]], 13, 0.3, 0, 0.35),
-  skillFletch: organic([[5, 21], [9, 23], [11, 27], [7, 28], [4, 25]], 14, 0.3, 0, 0.4),
+  // Bota con líneas de movimiento (Skill / Tactics).
+  boot: organic([[13, 4], [22, 4], [21.5, 17], [27, 19.5], [30, 23.5], [29.5, 28], [11, 28], [10.5, 22], [12.5, 17]], 13, 0.25, 0, 0.45),
   magic: organic([[16, 3], [21, 11], [25, 18], [22, 26], [16, 29], [10, 26], [7, 18], [11, 12], [14, 15]], 15, 0.3, 0, 0.6),
   sun: blob(16, 16, 7, 7, 16, 0.06, 8),
   star: organic(
@@ -52,9 +52,15 @@ export function AttributeIcon({ attribute, size = 28 }: { attribute: Attribute; 
           case 'skill':
             return (
               <>
-                <g transform={off} fill={fill}><path d={D.skillHead} /><path d={D.skillFletch} /></g>
-                <path d={stroke([[7, 25], [16, 16], [22, 9]])} stroke={ink} strokeWidth={2.6} strokeLinecap="round" fill="none" />
-                <g fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round"><path d={D.skillHead} /><path d={D.skillFletch} /></g>
+                <path d={D.boot} fill={fill} transform={off} />
+                <path d={stroke([[12.5, 9], [21.8, 9]])} stroke={ink} strokeWidth={1.8} strokeLinecap="round" />
+                <path d={stroke([[11.2, 25.6], [29.6, 25.6]])} stroke={ink} strokeWidth={2.4} strokeLinecap="round" />
+                <path d={D.boot} fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+                <g stroke={ink} strokeWidth={2} strokeLinecap="round">
+                  <path d={stroke([[2.5, 11], [8, 11]])} />
+                  <path d={stroke([[1.5, 17], [8, 17]])} />
+                  <path d={stroke([[3.5, 23], [7.5, 23]])} />
+                </g>
               </>
             );
           case 'magic':
