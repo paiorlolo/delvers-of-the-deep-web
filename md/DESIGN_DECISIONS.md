@@ -14,3 +14,9 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Monsters con Attachments** (Rodrigo, 2026-12-15): los Monsters también pueden tener Attachments. Sus Modifiers y Triggers funcionan igual que en un Hero. Pendiente: ver OPEN_QUESTIONS.
 - **Retratos: vuelta al UPA clásico** (Rodrigo, 2026-12-15): las ilustraciones de Heroes y Monsters vuelven al estilo UPA plano de la iteración anterior; se descarta el cartoon tipo Orc para retratos. Se mantienen las cartas de papel, los popovers y las ilustraciones de Attachments.
 - **Cartas colapsables** (Rodrigo, 2026-12-15): solo una carta a la vez se muestra expandida; el resto aparece colapsado con la información más relevante.
+- **Reglas de Attachments de Monsters** (Rodrigo, 2026-12-15):
+  - Por defecto un Monster no tiene Attachments; solo los obtiene si algún efecto lo equipa.
+  - Su carta muestra 5 lugares, igual que un Hero (los vacíos con borde punteado). Con más de 5, pendiente cómo expandirla.
+  - La AI no activa Attachments activables: los Monsters solo atacan. Sus Attachments aportan Modifiers y Triggers.
+  - Al morir, el Monster pierde todos sus Attachments, igual que un Hero. No hay botín.
+  - Los Monsters de prueba no llevan Attachments.

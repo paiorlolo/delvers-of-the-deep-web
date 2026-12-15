@@ -56,7 +56,8 @@ export function createCombat(seed: number, heroIds: string[], monsterIds: string
     units.push({
       uid: id, defId: id, side: 'monster', name: def.name, art: def.art,
       maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
-      attachments: [...(def.attachments ?? [])], passive: def.passive, statuses: [], xp: def.xp,
+      // Los Monsters empiezan sin Attachments; solo un efecto puede equiparlos (DESIGN_DECISIONS 2026-12-15).
+      attachments: [], passive: def.passive, statuses: [], xp: def.xp,
     });
   }
   assertUnique(units.flatMap((u) => u.attachments), 'Attachments');
@@ -103,6 +104,7 @@ export function legalTargets(s: CombatState, actor: Unit, kind: TargetKind): Uni
 export const nextMonster = (s: CombatState): Unit | undefined => pendingUnits(s, 'monster')[0];
 
 /**
+ * Los Monsters no activan Attachments activables (DESIGN_DECISIONS 2026-12-15): solo atacan.
  * AI provisional (DESIGN_DECISIONS 2026-12-15): atacar al Hero vivo de menor Current HP.
  * Empate: al azar con el RNG del estado (muta `rng`).
  */

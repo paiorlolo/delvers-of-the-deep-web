@@ -12,8 +12,11 @@ import { CardShell, Pill, Ribbon } from './CardShell';
 import { ATTR_LABEL, pct } from './format';
 import { AttachmentCard, AttachmentIcon, PassiveCard, PassiveIcon } from './Popovers';
 
-/** Regla vigente: 5 slots de Attachments por Hero. */
-const HERO_SLOTS = 5;
+/**
+ * 5 lugares de Attachments, para Heroes y Monsters. Cómo mostrar más de 5 en un Monster
+ * está pendiente (OPEN_QUESTIONS); por ahora se agregan lugares.
+ */
+const SLOTS = 5;
 
 export interface Flash {
   key: string;
@@ -144,23 +147,15 @@ export function UnitCard({ unit, units, expanded, state, targetable, hovered, ba
           {stats}
           <Ribbon>Attachments</Ribbon>
           <div className="slots">
-            {unit.side === 'hero'
-              ? Array.from({ length: HERO_SLOTS }, (_, i) => {
-                  const id = unit.attachments[i];
-                  if (!id) return <span key={i} className="slot slot--empty" />;
-                  return (
-                    <span key={id} className="slot" {...popAt(id)}>
-                      <AttachmentIcon id={id} size={46} />
-                    </span>
-                  );
-                })
-              : unit.attachments.length === 0
-                ? <span className="slots__none">Sin Attachments</span>
-                : unit.attachments.map((id) => (
-                    <span key={id} className="slot" {...popAt(id)}>
-                      <AttachmentIcon id={id} size={46} />
-                    </span>
-                  ))}
+            {Array.from({ length: Math.max(SLOTS, unit.attachments.length) }, (_, i) => {
+              const id = unit.attachments[i];
+              if (!id) return <span key={i} className="slot slot--empty" />;
+              return (
+                <span key={id} className="slot" {...popAt(id)}>
+                  <AttachmentIcon id={id} size={46} />
+                </span>
+              );
+            })}
           </div>
         </CardShell>
       ) : (

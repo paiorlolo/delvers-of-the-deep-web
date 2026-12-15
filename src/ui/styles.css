@@ -599,5 +599,4 @@ html, body, #root {
   white-space: nowrap;
 }
 .card__extras { align-items: flex-end; }
-.slots__none { font-family: var(--font-body); font-style: italic; font-size: 14px; color: #6b625a; padding: 10px 0; }
 .card.is-collapsed.is-ready:hover { transform: translateY(-6px); }

@@ -29,7 +29,6 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **UI 1920×1080**: ¿resolución mínima soportada y si se escala (letterbox) o es responsive?
 
 ## Attachments de Monsters (2026-12-15)
-- ¿Cuántos slots de Attachments tiene un Monster? Hoy la UI muestra solo los que tiene, sin slots vacíos.
-- ¿Cómo decide la AI de un Monster si activa un Attachment activable en lugar de atacar? Hoy los Monsters solo atacan.
-- ¿Qué pasa con los Attachments de un Monster al morir (se pierden, se pueden obtener como botín)? Hoy no pasa nada.
-- ¿Qué Attachments tienen los Monsters del contenido de prueba? Hoy ninguno.
+- ~~Cantidad de slots, AI, muerte y contenido de prueba~~: resueltas el 2026-12-15 (ver DESIGN_DECISIONS).
+- ¿Cómo se muestra un Monster con más de 5 Attachments? Hoy la carta agrega lugares extra (Rodrigo: "veremos cómo expandirlo").
+- ¿Qué efectos hacen que un Monster se equipe Attachments? Todavía no hay ninguno definido.

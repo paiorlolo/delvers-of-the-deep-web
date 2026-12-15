@@ -92,8 +92,9 @@ function killUnit(state: CombatState, unit: Unit): void {
     const xp = MONSTER_BY_ID.get(unit.defId)?.xp ?? 0;
     state.xp += xp;
     emit(state, { type: 'xpGained', amount: xp, fromUid: unit.uid });
-  } else if (unit.attachments.length > 0) {
-    // HP 0: muerte y pérdida de todos los Attachments equipados.
+  }
+  if (unit.attachments.length > 0) {
+    // HP 0: Heroes y Monsters pierden todos sus Attachments (sin botín, DESIGN_DECISIONS 2026-12-15).
     const lost = unit.attachments;
     unit.attachments = [];
     emit(state, { type: 'attachmentsLost', uid: unit.uid, attachments: lost });

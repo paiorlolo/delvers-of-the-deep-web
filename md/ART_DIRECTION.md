@@ -59,5 +59,5 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Pasiva**: el nombre de la habilidad va arriba de su icono en la carta expandida.
 - **XP**: la estrella lleva "XP" escrito adentro; al lado va el número.
 - **Cartas colapsables**: una sola carta expandida a la vez: el Monster que actúa, el Hero elegido o la carta que se hizo click para inspeccionar (otro click la cierra). La carta colapsada (250 px) muestra retrato chico, nombre, HP segmentada, icono de pasiva, iconos de Attachments, XP (Monsters) y los 4 atributos `N | %`; sigue mostrando estados, el porcentaje de preview y los números de daño o curación.
-- Las cartas de Monster expandidas también tienen la sección ATTACHMENTS ("Sin Attachments" si no tienen).
+- Las cartas de Monster expandidas también tienen la sección ATTACHMENTS con 5 lugares, como los Heroes.
 - Se mantienen, por pedido explícito: la flotación de lo seleccionable (objetivos que suben y bajan) y el porcentaje sobre la carta objetivo.

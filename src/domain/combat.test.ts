@@ -309,6 +309,23 @@ describe('Habilidades pasivas', () => {
 });
 
 describe('Attachments en Monsters', () => {
+  it('los Monsters empiezan sin Attachments', () => {
+    for (const u of fresh().units.filter((x) => x.side === 'monster')) expect(u.attachments).toEqual([]);
+  });
+
+  it('un Monster pierde sus Attachments al morir', () => {
+    let s = fresh();
+    getUnit(s, M).attachments = ['att.test.spark'];
+    getUnit(s, SKEL).attachments = ['att.test.focus_amulet'];
+    getUnit(s, SKEL).hp = 1;
+    setStat(s, GHOUL, 'attack', 0, 0);
+    s = apply(s, { type: 'monsterAct' });
+    setStat(s, W, 'attack', 5, 100);
+    s = apply(s, { type: 'heroAttack', heroUid: W, targetUid: SKEL });
+    expect(getUnit(s, SKEL).attachments).toEqual([]);
+    expect(s.log.some((e) => e.type === 'attachmentsLost' && e.uid === SKEL)).toBe(true);
+  });
+
   it('los Modifiers y Triggers de un Attachment funcionan en un Monster', () => {
     let s = fresh();
     // Se mueven los Attachments del Mage y del Cleric al Ghoul (contenido de prueba).
