@@ -32,3 +32,11 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - ~~Cantidad de slots, AI, muerte y contenido de prueba~~: resueltas el 2026-12-15 (ver DESIGN_DECISIONS).
 - ¿Cómo se muestra un Monster con más de 5 Attachments? Hoy la carta agrega lugares extra (Rodrigo: "veremos cómo expandirlo").
 - ¿Qué efectos hacen que un Monster se equipe Attachments? Todavía no hay ninguno definido.
+
+## Menú, entrada de la cueva y Bitácora (2026-12-15)
+- ~~Attachment inicial: fijo o aleatorio~~: resuelta el 2026-12-15, se sortea por tipo (ver DESIGN_DECISIONS).
+- **¿El Hero inicial cuenta como visto?** Implementado provisionalmente: al empezar la partida, el Hero inicial y su Attachment quedan Seen en la Bitácora. Forma parte de "qué significa visto".
+- **¿Qué muestra una entrada Seen?** Implementado: silueta y nombre; sin Stats ni efecto. ¿Se oculta también el nombre?
+- **Entrada de la cueva vs Hall**: ¿la entrada de la cueva es el Hall (reclutar, comprar, entrenar) o una pantalla distinta previa? Hoy muestra la Party, Time y XP, con "Descender" deshabilitado.
+- **XP inicial**: se muestra 0 hasta que se defina.
+- **Abandonar partida**: hoy vuelve al menú sin registrar nada (los Seen ya marcados se conservan). ¿Debe contar como fracaso?

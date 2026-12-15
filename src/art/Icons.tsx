@@ -18,6 +18,9 @@ function IconShell({ hue, size, children, title }: { hue: HueName; size: number;
 }
 
 const D = {
+  hourglassFrame: organic([[6, 3], [26, 3], [26, 7], [6, 7]], 90, 0.2, 0, 0.4) + organic([[6, 25], [26, 25], [26, 29], [6, 29]], 91, 0.2, 0, 0.4),
+  hourglassGlass: organic([[8, 7], [24, 7], [24, 9], [18, 16], [24, 23], [24, 25], [8, 25], [8, 23], [14, 16], [8, 9]], 92, 0.15, 0, 0.5),
+  hourglassSand: organic([[16, 17.5], [22, 23.5], [10, 23.5]], 93, 0.15, 0, 0.5) + organic([[11, 10], [21, 10], [16, 14.5]], 94, 0.1, 0, 0.5),
   attackBlade: organic([[6, 24], [21, 6], [26, 5], [26, 10], [9, 27]], 11, 0.3, 0, 0.35),
   attackGuard: organic([[4, 19], [7, 17], [15, 25], [13, 28]], 12, 0.2, 0, 0.4),
   // Bota con líneas de movimiento (Skill / Tactics).
@@ -111,5 +114,20 @@ export function HeartIcon({ size = 20, empty = false }: { size?: number; empty?:
     <svg viewBox="0 0 32 32" width={size} height={size} className="icon">
       <path d={D.heart} fill={empty ? 'rgba(0,0,0,0.35)' : '#f6f0de'} />
     </svg>
+  );
+}
+
+/** Reloj de arena plano: Time de la Session (presupuesto de acciones, no tiempo real). */
+export function TimeIcon({ size = 30 }: { size?: number }) {
+  return (
+    <IconShell hue="bone" size={size} title="Time">
+      {(t) => (
+        <>
+          <path d={D.hourglassFrame} fill={t.shade} />
+          <path d={D.hourglassGlass} fill={t.light} />
+          <path d={D.hourglassSand} fill={HUES.yellow.fill} />
+        </>
+      )}
+    </IconShell>
   );
 }

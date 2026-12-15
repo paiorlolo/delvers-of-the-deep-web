@@ -68,3 +68,12 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Registro**: cajón en el borde derecho (340 px abierto, pestaña vertical de 56 px cerrado). Cerrado, las cartas pasan de ~0,95× a ~1,2×.
 - **Resolución**: carteles "Actúa" (negro) sobre quien actúa y "Objetivo" (rojo) sobre el objetivo, que además se sacude; las fichas de la tirada aparecen de a una (380 ms) y después los pasos del resultado como líneas (daño en rojo, curación en verde, caídas en mayúsculas).
 - **Popovers en cartas colapsadas** (Rodrigo, 2026-12-15): los iconos de pasiva y de Attachments de una carta colapsada muestran la misma carta completa que en la expandida. Los iconos no usan tooltip nativo, para que no se superponga con la carta.
+
+## Menú, entrada de la cueva y Bitácora (2026-12-15)
+- **Entrada de la cueva** (`art/CaveEntrance.tsx`): ladera de roca en masas planas, boca de la cueva casi negra con escalones que se pierden en la oscuridad, estalactitas en el dintel, dos antorchas con llama plana amarilla (parpadeo leve, desactivado con `prefers-reduced-motion`) y luna pálida. Es el fondo del menú (con un velo oscuro) y de la pantalla de entrada.
+- **Menú**: logo grande en Impact crema con sombra plana desplazada; botones en papel con filete negro.
+- **Bitácora**: pestañas con una franja del color del tipo (Hero crema, Item amarillo, Tactic verde, Spell rojo, Prayer azul, Monster gris, Trap violeta, Curse marrón, Treasure dorado). Entradas como cartas pequeñas:
+  - Registered: marco del color de la entidad e ilustración a color.
+  - Seen: marco gris; la figura como una sola masa oscura sobre fondo pizarra (retratos) o papel apagado (emblemas).
+  - Unknown: carta pizarra con un "?" grande y nombre "???".
+  - A la derecha, un panel de detalle muestra la carta completa de lo registrado; de lo demás, solo la silueta y un texto.

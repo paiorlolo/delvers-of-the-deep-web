@@ -20,6 +20,10 @@ export const HUES = {
   steel: { fill: '#c9cfd4', shade: '#9aa3ab', light: '#eef1f3', ink: '#2c3338' },
   /** Marco de todas las cartas de Monster (DESIGN_DECISIONS 2026-12-15). */
   grey: { fill: '#8f969b', shade: '#6b7277', light: '#c9cdd0', ink: '#2a2f33' },
+  /** Bitácora: Trap violeta, Curse marrón, Treasure dorado (blockouts de cartas, ART_DIRECTION). */
+  violet: { fill: '#8a64a8', shade: '#6a4885', light: '#cdb6df', ink: '#2c1a3b' },
+  brown: { fill: '#9a6a43', shade: '#784f2e', light: '#d8b896', ink: '#33200f' },
+  gold: { fill: '#d6a93a', shade: '#a98224', light: '#f0d998', ink: '#3f2e06' },
   slate: { fill: '#2e4047', shade: '#22323a', light: '#456068', ink: '#11191d' },
 } satisfies Record<string, Hue>;
 

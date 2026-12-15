@@ -23,3 +23,9 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Monsters siempre expandidos** (Rodrigo, 2026-12-15): las cartas de Monster se muestran siempre completas; solo los Heroes se colapsan (uno expandido a la vez).
 - **Resolución paso a paso** (Rodrigo, 2026-12-15): cada acción se muestra en secuencia con pausas (quién actúa, a quién, cada intento, éxitos, daño, muertes, XP) en lugar de todo a la vez.
 - **Registro como cajón lateral** (Rodrigo, 2026-12-15): el Registro se oculta o se muestra entero desde la derecha; al ocultarlo, las cartas se agrandan.
+- **Menú principal y entrada de la cueva** (Rodrigo, 2026-12-15):
+  - El juego abre en un menú principal con dos opciones: **Nueva partida** y **Ver Bitácora**.
+  - Nueva partida lleva a la **entrada de la cueva** y asigna automáticamente un Hero con su Attachment inicial correspondiente.
+  - **Attachment inicial sorteado por tipo** (Rodrigo, 2026-12-15): se sortea entre todos los Attachments del tipo de su clase (Warrior/Item, Rogue/Tactic, Mage/Spell, Cleric/Prayer), como dice GAME_RULES. El `startingAttachment` fijo del contenido de prueba solo se usa en el combate de prueba de Etapa 1.
+  - La **Bitácora** tiene una pestaña por tipo de entidad (Heroes, Items, Tactics, Spells, Prayers, Monsters, Traps, Curses, Treasures). Las habilidades pasivas no tienen pestaña.
+  - Cada pestaña muestra todas las entidades existentes: Registered en color, Seen como silueta (sombra), Unknown con signo de pregunta.

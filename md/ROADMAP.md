@@ -19,3 +19,6 @@ Incluye:
 - Tests de dominio (casos de TECHNICAL_ARCHITECTURE aplicables).
 Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Treasures, Bitácora y persistencia.
 **Estado (2026-12-15):** implementada y publicada. 26 tests de dominio. Pendiente: playtesting de Rodrigo y revisión visual.
+
+## Menú principal, entrada de la cueva y Bitácora (2026-12-15)
+**Estado:** implementado. Adelanta parte del punto 5 (Bitácora de tres estados y persistencia local de la Bitácora) y el inicio de Session del punto 2. Todavía faltan el Hall, el descenso, la extracción (que registra) y el guardado de la Session.

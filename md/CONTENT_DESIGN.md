@@ -30,7 +30,7 @@ Contenido solo para validar el combate y el motor de efectos. No es roster ni ba
 | att.test.focus_amulet | Item | Pasivo | +10 % Accuracy de Magic al portador | Modifier sobre Accuracy |
 | att.test.mark_prey | Tactic | Activable | Skill Check contra un Monster; con ≥ 1 éxito queda Marked hasta el fin del combate: todo Check que lo tenga como objetivo gana +10 % Accuracy | **Sinergia** (interceptor de Check) |
 | att.test.vengeful_blessing | Prayer | Pasivo | Cada vez que muere un Monster, el portador cura 1 HP | **Sinergia** (Trigger por Event) |
-Asignación inicial: cada Hero lleva su Starting Attachment; Focus Amulet en el Mage, Mark Prey en el Rogue y Vengeful Blessing en el Cleric.
+Asignación inicial del combate de prueba: cada Hero lleva su Starting Attachment; Focus Amulet en el Mage, Mark Prey en el Rogue y Vengeful Blessing en el Cleric. En una Nueva partida el Attachment inicial no es este: se sortea entre los del tipo de la clase (DESIGN_DECISIONS 2026-12-15).
 
 ### Micro-reglas de combate aprobadas (solo prototipo)
 1. Una unidad muerta pierde sus activaciones pendientes; la alternancia sigue entre las vivas.

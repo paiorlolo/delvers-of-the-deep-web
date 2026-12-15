@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES } from '../content/provisional';
+import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, stateOf } from './bitacora';
+import { createSession, partyUnits, STARTING_TIME } from './session';
+import { loadBitacora, saveBitacora } from '../infra/storage';
+
+const TYPE_BY_CLASS = { warrior: 'item', rogue: 'tactic', mage: 'spell', cleric: 'prayer' } as const;
+
+describe('Nueva partida', () => {
+  it('asigna un Hero del pool con un Attachment del tipo de su clase y Time 5', () => {
+    for (let seed = 0; seed < 40; seed++) {
+      const s = createSession(seed);
+      expect(s.party).toHaveLength(1);
+      const m = s.party[0]!;
+      const def = HEROES.find((h) => h.id === m.heroId)!;
+      expect(def).toBeDefined();
+      expect(m.attachments).toHaveLength(1);
+      expect(ATTACHMENT_BY_ID.get(m.attachments[0]!)!.type).toBe(TYPE_BY_CLASS[def.heroClass]);
+      expect(m.hp).toBe(def.maxHp);
+      expect(s.time).toBe(STARTING_TIME);
+      expect(s.bag).toEqual([]);
+    }
+  });
+
+  it('es determinista por semilla y alcanza a todo el pool', () => {
+    expect(createSession(7)).toEqual(createSession(7));
+    const picked = new Set(Array.from({ length: 200 }, (_, i) => createSession(i).party[0]!.heroId));
+    expect(picked).toEqual(new Set(HEROES.map((h) => h.id)));
+  });
+
+  it('sortea entre todos los Attachments del tipo de la clase', () => {
+    const sessions = Array.from({ length: 400 }, (_, i) => createSession(i));
+    for (const h of HEROES) {
+      const got = new Set(sessions.filter((s) => s.party[0]!.heroId === h.id).map((s) => s.party[0]!.attachments[0]));
+      const pool = ATTACHMENTS.filter((a) => a.type === TYPE_BY_CLASS[h.heroClass]).map((a) => a.id);
+      expect(got).toEqual(new Set(pool));
+    }
+  });
+
+  it('el Attachment inicial cumple su requisito con los Stats base', () => {
+    for (const u of Array.from({ length: 50 }, (_, i) => partyUnits(createSession(i))).flat()) {
+      for (const id of u.attachments) {
+        const req = ATTACHMENT_BY_ID.get(id)!.requirement;
+        if (req) expect(u.base[req.attribute].n).toBeGreaterThanOrEqual(req.minN);
+      }
+    }
+  });
+});
+
+describe('Bitácora', () => {
+  it('tiene una pestaña por tipo, sin habilidades, y lista todas las entidades', () => {
+    expect(BITACORA_CATEGORIES).not.toContain('skill' as never);
+    const c = catalog();
+    expect(c.hero).toHaveLength(HEROES.length);
+    expect(c.item.map((e) => e.id)).toContain('att.test.broadsword');
+    expect(c.trap).toEqual([]);
+  });
+
+  it('los estados no retroceden', () => {
+    let b = emptyBitacora();
+    expect(stateOf(b, 'x')).toBe('unknown');
+    b = markSeen(b, ['x']);
+    expect(stateOf(b, 'x')).toBe('seen');
+    b = markRegistered(b, ['x']);
+    b = markSeen(b, ['x']);
+    expect(stateOf(b, 'x')).toBe('registered');
+  });
+
+  it('se guarda y se carga; datos inválidos dan una Bitácora vacía', () => {
+    const mem = new Map<string, string>();
+    const store = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const b = markRegistered(markSeen(emptyBitacora(), ['a', 'b']), ['b']);
+    saveBitacora(b, store);
+    expect(loadBitacora(store)).toEqual(b);
+    expect(parseBitacora({ version: 2, entries: { a: 'seen' } })).toEqual(emptyBitacora());
+    expect(parseBitacora({ version: 1, entries: { a: 'bogus', b: 'seen' } }).entries).toEqual({ b: 'seen' });
+  });
+});

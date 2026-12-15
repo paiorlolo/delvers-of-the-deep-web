@@ -39,27 +39,10 @@ export type Command =
 export function createCombat(seed: number, heroIds: string[], monsterIds: string[]): CombatState {
   assertUnique(heroIds, 'Heroes');
   assertUnique(monsterIds, 'Monsters');
-  const units: Unit[] = [];
-  for (const id of heroIds) {
-    const def = HERO_BY_ID.get(id);
-    if (!def) throw new Error(`Hero desconocido: ${id}`);
-    units.push({
-      uid: id, defId: id, side: 'hero', name: def.name, art: def.heroClass,
-      maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
-      attachments: [def.startingAttachment, ...(EXTRA_LOADOUT[id] ?? [])],
-      passive: def.passive, statuses: [], xp: 0,
-    });
-  }
-  for (const id of monsterIds) {
-    const def = MONSTER_BY_ID.get(id);
-    if (!def) throw new Error(`Monster desconocido: ${id}`);
-    units.push({
-      uid: id, defId: id, side: 'monster', name: def.name, art: def.art,
-      maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
-      // Los Monsters empiezan sin Attachments; solo un efecto puede equiparlos (DESIGN_DECISIONS 2026-12-15).
-      attachments: [], passive: def.passive, statuses: [], xp: def.xp,
-    });
-  }
+  const units: Unit[] = [
+    ...heroIds.map((id) => heroUnit(id, [getHeroDef(id).startingAttachment, ...(EXTRA_LOADOUT[id] ?? [])])),
+    ...monsterIds.map(monsterUnit),
+  ];
   assertUnique(units.flatMap((u) => u.attachments), 'Attachments');
   const state: CombatState = {
     round: 1, units, rng: createRng(seed), xp: 0, acted: [], turn: 'monster',
@@ -68,6 +51,33 @@ export function createCombat(seed: number, heroIds: string[], monsterIds: string
   emit(state, { type: 'roundStarted', round: 1 });
   flushEvents(state);
   return state;
+}
+
+function getHeroDef(id: string) {
+  const def = HERO_BY_ID.get(id);
+  if (!def) throw new Error(`Hero desconocido: ${id}`);
+  return def;
+}
+
+/** Instancia runtime de un Hero con HP completo y los Attachments dados. */
+export function heroUnit(id: string, attachments: string[]): Unit {
+  const def = getHeroDef(id);
+  return {
+    uid: id, defId: id, side: 'hero', name: def.name, art: def.heroClass,
+    maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
+    attachments: [...attachments], passive: def.passive, statuses: [], xp: 0,
+  };
+}
+
+/** Instancia runtime de un Monster: sin Attachments (DESIGN_DECISIONS 2026-12-15). */
+export function monsterUnit(id: string): Unit {
+  const def = MONSTER_BY_ID.get(id);
+  if (!def) throw new Error(`Monster desconocido: ${id}`);
+  return {
+    uid: id, defId: id, side: 'monster', name: def.name, art: def.art,
+    maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
+    attachments: [], passive: def.passive, statuses: [], xp: def.xp,
+  };
 }
 
 /** Regla de diseño: ninguna entidad se repite en la Session. */

@@ -65,3 +65,10 @@ Comportamientos provisionales que dependen de preguntas abiertas (revisar al dec
 - Cada Event tiene su pausa (`holdAfter`): un Check espera según su cantidad de intentos; daño, curación y estados ~1 s; ronda nueva 1,2 s.
 - Mientras se reproduce no se aceptan órdenes y los Monsters no actúan; la pantalla de fin aparece al terminar la reproducción.
 - Test: con 0 Events la proyección coincide con el estado previo; con todos, con el final.
+
+## Pantallas, Session y Bitácora (2026-12-15)
+- `ui/App.tsx` navega entre pantallas: `MainMenu`, `BitacoraScreen`, `EntranceScreen` y `CombatScreen` (el combate de prueba de Etapa 1, al que se llega desde un enlace discreto del menú). `ui/Stage.tsx` envuelve el escenario de 1920×1080.
+- `domain/session.ts`: `createSession(seed)` elige el Hero al azar con el RNG seedable y después un Attachment al azar del tipo de su clase (`STARTING_TYPE`), Time 5 y Bag vacía. `partyUnits` convierte la Party en `Unit` para reutilizar las cartas del combate. `heroUnit`/`monsterUnit` (en `combat.ts`) crean las instancias runtime.
+- `domain/bitacora.ts`: progreso permanente separado de la Session. `entries` guarda solo Seen/Registered por ID estable; ausente = Unknown. `markSeen`/`markRegistered` nunca bajan de estado. `catalog()` arma las pestañas desde el contenido.
+- `infra/storage.ts`: la Bitácora se guarda en `localStorage` (`delvers.bitacora.v1`, con campo `version`); datos inválidos o de otra versión se descartan. El estado de Session no se guarda (reanudación pendiente).
+- Tests nuevos (`domain/session.test.ts`): Hero inicial con un Attachment del tipo de su clase, sorteo que alcanza a todo el pool de ese tipo, determinismo por semilla, cobertura del pool, requisitos, estados que no retroceden y guardado/carga.

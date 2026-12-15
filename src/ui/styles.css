@@ -679,3 +679,177 @@ html, body, #root {
 .card.is-acting::after { content: 'Actúa'; left: 50%; right: auto; transform: translateX(-50%); bottom: -20px; height: auto; padding: 2px 12px; color: var(--paper); background: var(--ink); font-family: var(--font-title); font-size: 16px; letter-spacing: 2px; text-transform: uppercase; box-shadow: 0 0 0 3px var(--paper); }
 .card--hero.is-acting::after { bottom: auto; top: -20px; }
 .card.is-acting { transform: scale(1.03); }
+
+/* ---------- Botones compartidos (menú, Bitácora, entrada) ---------- */
+.btn:disabled { background: #8a8272; cursor: not-allowed; transform: none; opacity: 0.7; }
+.btn--small { font-size: 20px; padding: 6px 20px; }
+.btn--ghost { background: var(--paper); }
+.btn-row { display: flex; gap: 22px; justify-content: center; }
+.link--light { color: var(--muted); }
+.link--light:hover { color: var(--cream); }
+
+/* ---------- Menú principal ---------- */
+.menu__veil { position: absolute; inset: 0; background: rgba(8, 10, 12, 0.45); }
+.menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 70px;
+  z-index: 5;
+}
+.menu__logo {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: normal;
+  font-size: 132px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: 8px 8px 0 var(--ink);
+  line-height: 1;
+}
+.menu__logo i { font-family: var(--font-body); font-size: 64px; color: var(--yellow); text-transform: none; letter-spacing: 0; }
+.menu__list { display: flex; flex-direction: column; gap: 30px; align-items: stretch; margin-top: 300px; }
+.btn--menu { font-size: 38px; padding: 14px 60px; min-width: 460px; }
+.menu__foot {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  bottom: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+}
+
+/* Antorchas: parpadeo leve de la llama (masas planas, sin brillo difuso). */
+.torch__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flicker 1.6s ease-in-out infinite alternate; }
+@keyframes flicker { from { transform: scale(1, 1); } 50% { transform: scale(0.94, 1.06); } to { transform: scale(1.04, 0.95); } }
+@media (prefers-reduced-motion: reduce) { .torch__flame { animation: none; } }
+
+/* ---------- Entrada de la cueva ---------- */
+.xp__max { font-size: 20px; color: var(--muted); margin-left: 2px; }
+.entrance__party { position: absolute; left: 70px; top: 220px; z-index: 5; }
+.entrance__ribbon { font-size: 22px; padding: 4px 18px; margin: 0 0 18px; box-shadow: 6px 6px 0 var(--offset); display: inline-block; }
+.entrance__cards { zoom: 1.35; display: flex; gap: 22px; }
+.entrance__panel {
+  position: absolute;
+  right: 70px;
+  top: 260px;
+  width: 470px;
+  padding: 14px 20px 22px;
+  z-index: 5;
+}
+.entrance__panel p { font-size: 20px; line-height: 1.4; }
+.entrance__actions { display: flex; flex-direction: column; gap: 18px; margin-top: 22px; }
+
+/* ---------- Bitácora ---------- */
+.tabs {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 110px;
+  display: flex;
+  gap: 10px;
+  z-index: 5;
+}
+.tab {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 14px 8px;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  cursor: pointer;
+  background: var(--mass-2);
+  color: var(--muted);
+  font-family: var(--font-title);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  box-shadow: inset 0 -6px 0 var(--tab);
+}
+.tab:hover { background: var(--mass-3); color: var(--cream); }
+.tab.is-active { background: var(--paper); color: var(--ink); box-shadow: inset 0 -6px 0 var(--tab), 0 0 0 3px var(--ink); }
+.tab__label { font-size: 23px; }
+.tab__count { font-family: var(--font); font-weight: bold; font-size: 15px; letter-spacing: 0; }
+.tab--bone { --tab: #e6dcc0; }
+.tab--yellow { --tab: #e8b631; }
+.tab--green { --tab: #6fa35a; }
+.tab--red { --tab: #d4533b; }
+.tab--blue { --tab: #4a78b5; }
+.tab--grey { --tab: #8f969b; }
+.tab--violet { --tab: #8a64a8; }
+.tab--brown { --tab: #9a6a43; }
+.tab--gold { --tab: #d6a93a; }
+
+.bita__grid {
+  position: absolute;
+  left: 40px;
+  top: 190px;
+  bottom: 40px;
+  width: 1340px;
+  padding: 26px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 26px;
+  overflow-y: auto;
+  background: rgba(10, 13, 15, 0.55);
+  box-shadow: 0 0 0 3px var(--ink);
+}
+.bita__empty { font-family: var(--font-body); font-size: 26px; color: var(--muted); margin: 40px auto; }
+
+.entry { width: 236px; padding: 0; border: none; background: none; cursor: pointer; font: inherit; color: inherit; transition: transform 120ms ease; }
+.entry:hover, .entry.is-selected { transform: translateY(-6px); }
+.entry__shell .shell__paper { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 9px 9px 11px; }
+.entry__art { width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2b3439; }
+.entry__art .portrait { width: 200px; height: 200px; display: block; }
+.entry__art .emblem-art { width: 200px; height: 200px; display: block; }
+.entry__name { font-family: var(--font-title); font-size: 26px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.05; }
+.entry__q {
+  font-family: var(--font-title);
+  font-size: 140px;
+  line-height: 1;
+  color: #5d727b;
+  text-shadow: 6px 6px 0 #11191d;
+}
+.entry--unknown .shell__paper { background: #3a4a51; color: #8ea2aa; }
+.entry--unknown .pill { background: #22323a; color: #8ea2aa; }
+.entry--seen .shell__paper { background: #d6ccb6; }
+.entry--seen .entry__name { color: #4b4540; }
+.entry.is-selected .shell { box-shadow: none; }
+.entry.is-selected .entry__shell { outline: 4px solid var(--cream); outline-offset: 0; }
+
+.bita__detail {
+  position: absolute;
+  right: 40px;
+  top: 190px;
+  bottom: 40px;
+  width: 470px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 26px;
+}
+.bita__hint { font-family: var(--font-body); font-size: 22px; color: var(--muted); text-align: center; padding: 0 30px; }
+.bita__card { zoom: 1.3; }
+.bita__card .acard { width: 330px; }
+.bita__unknown { width: 400px; }
+.bita__unknown-art { height: 300px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2b3439; }
+.bita__unknown-art .portrait, .bita__unknown-art .emblem-art { width: 300px; height: 300px; }
+.bita__unknown .acard__title { margin-top: 8px; }
+
+/* Fuera del combate, el popover va al costado de la carta para no salirse del escenario. */
+.entrance__cards .pop, .bita__card .pop { left: calc(100% + 14px); top: 0; bottom: auto; transform: none; animation: popSide 140ms ease-out; }
+.bita__card .pop { left: auto; right: calc(100% + 14px); }
+@keyframes popSide { from { opacity: 0.4; } }
+.entrance__panel .hint { font-size: 18px !important; }
+.entry__art--emblem, .entry__art--emblem .emblem-art { height: 163px !important; }
+.bita__unknown-art--emblem, .bita__unknown-art--emblem .emblem-art { width: 369px !important; height: 300px !important; }
+.bita__unknown-art--emblem { margin: 0 auto; width: 100% !important; }

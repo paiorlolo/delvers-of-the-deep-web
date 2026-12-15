@@ -164,10 +164,19 @@ export function EmblemIcon({ icon, size, bg, fg, hl, shape = 'tile', title }: {
 }
 
 /** Ilustración de carta: papel, formas geométricas planas del color del tipo y el emblema con materiales. */
-export function EmblemArt({ icon, hue }: { icon: string; hue: HueName }) {
+export function EmblemArt({ icon, hue, silhouette = false }: { icon: string; hue: HueName; silhouette?: boolean }) {
   const id = useId();
   const h = HUES[hue];
   const parts = EMBLEMS[icon] ?? [];
+  if (silhouette) {
+    // Bitácora (Seen): solo la forma del emblema, en una masa oscura sobre papel apagado.
+    return (
+      <svg viewBox="0 0 160 130" className="emblem-art" aria-hidden>
+        <rect width={160} height={130} fill="#cbbd9c" />
+        <g transform="translate(42 27) scale(1.6)">{parts.map((p, i) => renderPart(p, i, () => '#2b2420', () => '#2b2420'))}</g>
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 160 130" className="emblem-art" aria-hidden>
       <clipPath id={id}><rect width={160} height={130} /></clipPath>

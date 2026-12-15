@@ -3,7 +3,7 @@
 // línea fina oscura solo para rasgos, caricatura de tres cuartos, fondo casi negro.
 // viewBox 200×200.
 
-import { useId } from 'react';
+import { createContext, useContext, useId } from 'react';
 import { BG, CREAM, HUES, mix, type Hue, type HueName } from './palette';
 import { blob, organic, stroke } from './shapes';
 
@@ -44,14 +44,18 @@ function Eye({ x, y, t, look = 1, w = 7, lid = 0.45 }: { x: number; y: number; t
   );
 }
 
+/** En modo silueta (Bitácora: Seen) el marco no pinta el fondo, para que solo quede la figura. */
+export const SilhouetteContext = createContext(false);
+
 export function Frame({ seed, children }: { seed: number; children: React.ReactNode }) {
   const id = useId();
+  const silhouette = useContext(SilhouetteContext);
   const frame = o([[5, 5], [195, 4], [196, 195], [4, 196]], seed, 0.6, 2, 0.35);
   return (
     <g>
       <clipPath id={id}><path d={frame} /></clipPath>
       <g clipPath={`url(#${id})`}>
-        <rect width={200} height={200} fill={BG} />
+        {!silhouette && <rect width={200} height={200} fill={BG} />}
         {children}
       </g>
     </g>
