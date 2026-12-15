@@ -11,3 +11,6 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Habilidad pasiva propia** (Rodrigo, 2026-12-15): cada Hero y cada Monster tiene su propia habilidad pasiva. **Reemplaza** "Traits únicos no obligatorios". Las pasivas de cada entidad se definen como contenido y requieren aprobación.
 - **Monsters en gris** (Rodrigo, 2026-12-15): el hue de todos los Monsters es siempre gris, así como cada clase de Hero tiene el suyo. Alcance exacto (marco o también figura): ver ART_DIRECTION.
 - **Pasivas del contenido de prueba aprobadas** (Rodrigo, 2026-12-15): Shield Wall, Opportunist, Arcane Sight, Shepherd, Ravenous, Bone Rattle y Skitter (detalle en CONTENT_DESIGN).
+- **Monsters con Attachments** (Rodrigo, 2026-12-15): los Monsters también pueden tener Attachments. Sus Modifiers y Triggers funcionan igual que en un Hero. Pendiente: ver OPEN_QUESTIONS.
+- **Retratos: vuelta al UPA clásico** (Rodrigo, 2026-12-15): las ilustraciones de Heroes y Monsters vuelven al estilo UPA plano de la iteración anterior; se descarta el cartoon tipo Orc para retratos. Se mantienen las cartas de papel, los popovers y las ilustraciones de Attachments.
+- **Cartas colapsables** (Rodrigo, 2026-12-15): solo una carta a la vez se muestra expandida; el resto aparece colapsado con la información más relevante.

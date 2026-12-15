@@ -31,6 +31,8 @@ export function App() {
   const [heroUid, setHeroUid] = useState<string | null>(null);
   const [action, setAction] = useState<PlannedAction | null>(null);
   const [hoverUid, setHoverUid] = useState<string | null>(null);
+  /** Carta abierta para inspeccionar (si no hay Hero seleccionado ni Monster actuando). */
+  const [inspectUid, setInspectUid] = useState<string | null>(null);
   const [logOpen, setLogOpen] = useState(true);
   const [flashFrom, setFlashFrom] = useState(0);
 
@@ -45,6 +47,7 @@ export function App() {
     setState(createCombat(s, HEROES.map((h) => h.id), TEST_ENCOUNTER));
     setHeroUid(null);
     setAction(null);
+    setInspectUid(null);
     setFlashFrom(0);
   };
 
@@ -94,10 +97,22 @@ export function App() {
       return;
     }
     if (u.side === 'hero' && state.turn === 'hero' && !state.acted.includes(u.uid)) {
-      setHeroUid(u.uid);
-      setAction(null);
+      if (u.uid === heroUid) {
+        setHeroUid(null);
+        setAction(null);
+        setInspectUid(null);
+      } else {
+        setHeroUid(u.uid);
+        setAction(null);
+        setInspectUid(u.uid);
+      }
+      return;
     }
+    setInspectUid((cur) => (cur === u.uid ? null : u.uid));
   };
+
+  // Una sola carta expandida: el Monster que actúa, el Hero elegido o la carta inspeccionada.
+  const expandedUid = acting?.uid ?? heroUid ?? inspectUid;
 
   const cardState = (u: Unit): 'idle' | 'ready' | 'selected' | 'acted' | 'acting' => {
     if (u.hp <= 0) return 'idle';
@@ -116,6 +131,7 @@ export function App() {
       key={u.uid}
       unit={u}
       units={state.units}
+      expanded={expandedUid === u.uid}
       state={cardState(u)}
       targetable={targets.includes(u.uid)}
       hovered={hoverUid === u.uid}
@@ -142,13 +158,15 @@ export function App() {
           </div>
           <div className="topbar__right">
             <span className="proto" title={`Semilla ${seed}`}>Prototipo · contenido provisional</span>
-            <span className="xp"><XpIcon /> {state.xp} XP</span>
+            <span className="xp"><XpIcon size={44} /> {state.xp}</span>
           </div>
         </header>
 
-        <section className="row row--monsters">{state.units.filter((u) => u.side === 'monster').map(renderCard)}</section>
-        <section className="band"><CheckDisplay state={state} /></section>
-        <section className="row row--heroes">{state.units.filter((u) => u.side === 'hero').map(renderCard)}</section>
+        <main className="board">
+          <section className="row row--monsters">{state.units.filter((u) => u.side === 'monster').map(renderCard)}</section>
+          <section className="band"><CheckDisplay state={state} /></section>
+          <section className="row row--heroes">{state.units.filter((u) => u.side === 'hero').map(renderCard)}</section>
+        </main>
 
         <aside className="side">
           <ActionPanel
@@ -184,7 +202,7 @@ export function App() {
                   ? `La Party sobrevive con ${living(state, 'hero').length} Heroes en pie.`
                   : 'Toda la Party cayó.'}
               </p>
-              <p className="xp"><XpIcon /> {state.xp} XP ganados</p>
+              <p className="xp"><XpIcon size={44} /> {state.xp} ganados</p>
               <button className="btn" onClick={restart}>Nuevo combate</button>
             </div>
           </div>

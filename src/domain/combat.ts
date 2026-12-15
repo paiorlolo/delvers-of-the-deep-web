@@ -56,7 +56,7 @@ export function createCombat(seed: number, heroIds: string[], monsterIds: string
     units.push({
       uid: id, defId: id, side: 'monster', name: def.name, art: def.art,
       maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
-      attachments: [], passive: def.passive, statuses: [], xp: def.xp,
+      attachments: [...(def.attachments ?? [])], passive: def.passive, statuses: [], xp: def.xp,
     });
   }
   assertUnique(units.flatMap((u) => u.attachments), 'Attachments');

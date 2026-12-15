@@ -38,6 +38,8 @@ export interface MonsterDef {
   stats: StatBlock;
   xp: number;
   passive: string;
+  /** Los Monsters también pueden tener Attachments (DESIGN_DECISIONS 2026-12-15). */
+  attachments?: string[];
   provisional: boolean;
 }
 

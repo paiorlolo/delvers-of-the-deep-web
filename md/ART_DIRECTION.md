@@ -53,3 +53,11 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Ilustraciones** (`art/portraits.tsx`): cartoon plano tipo Orc con sombra plana, contorno de la misma gama y fondo de papel con formas planas del color de la clase. Los Monsters conservan sus colores propios.
 - **Paneles, tirada y pantalla final**: papel crema con filete negro y sombra plana desplazada; títulos como cintas negras en Impact; texto descriptivo en serif.
 - **Tipografía**: títulos en Impact (fuente de sistema, sin descargas); texto de efecto en Georgia.
+
+## Ajustes del 2026-12-15 (segunda revisión de Rodrigo)
+- **Retratos**: vuelven al UPA clásico (masas planas monocromas, sin contorno, fondo casi negro; `art/characters.tsx`). El estilo cartoon tipo Orc ya no se usa en retratos. Los popovers y las ilustraciones de Attachments (`art/emblems.tsx`) se mantienen tal cual.
+- **Pasiva**: el nombre de la habilidad va arriba de su icono en la carta expandida.
+- **XP**: la estrella lleva "XP" escrito adentro; al lado va el número.
+- **Cartas colapsables**: una sola carta expandida a la vez: el Monster que actúa, el Hero elegido o la carta que se hizo click para inspeccionar (otro click la cierra). La carta colapsada (250 px) muestra retrato chico, nombre, HP segmentada, icono de pasiva, iconos de Attachments, XP (Monsters) y los 4 atributos `N | %`; sigue mostrando estados, el porcentaje de preview y los números de daño o curación.
+- Las cartas de Monster expandidas también tienen la sección ATTACHMENTS ("Sin Attachments" si no tienen).
+- Se mantienen, por pedido explícito: la flotación de lo seleccionable (objetivos que suben y bajan) y el porcentaje sobre la carta objetivo.

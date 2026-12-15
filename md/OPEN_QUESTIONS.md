@@ -27,3 +27,9 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Compra con Time con Time = 1**: comprar puede llevar Time a 0 dentro del Hall. ¿Fracaso inmediato o se permite?
 - **Time máximo 9**: ¿canjear XP por Time estando en 9 está prohibido o se pierde?
 - **UI 1920×1080**: ¿resolución mínima soportada y si se escala (letterbox) o es responsive?
+
+## Attachments de Monsters (2026-12-15)
+- ¿Cuántos slots de Attachments tiene un Monster? Hoy la UI muestra solo los que tiene, sin slots vacíos.
+- ¿Cómo decide la AI de un Monster si activa un Attachment activable en lugar de atacar? Hoy los Monsters solo atacan.
+- ¿Qué pasa con los Attachments de un Monster al morir (se pierden, se pueden obtener como botín)? Hoy no pasa nada.
+- ¿Qué Attachments tienen los Monsters del contenido de prueba? Hoy ninguno.

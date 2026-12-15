@@ -1,7 +1,7 @@
 // Retratos de personajes: mapea la clave de arte a su ilustración generada por código.
 
 import { memo } from 'react';
-import { ClericArt, GhoulArt, MageArt, RatArt, RogueArt, SkeletonArt, WarriorArt } from './portraits';
+import { ClericArt, GhoulArt, MageArt, RatArt, RogueArt, SkeletonArt, WarriorArt } from './characters';
 import { hashSeed } from './shapes';
 
 const ART: Record<string, (p: { seed: number }) => React.ReactElement> = {

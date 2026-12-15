@@ -30,7 +30,7 @@ const D = {
   star: organic(
     Array.from({ length: 10 }, (_, i) => {
       const a = -Math.PI / 2 + (i * Math.PI) / 5;
-      const r = i % 2 === 0 ? 13 : 6;
+      const r = i % 2 === 0 ? 15.5 : 9;
       return [16 + Math.cos(a) * r, 17 + Math.sin(a) * r] as [number, number];
     }),
     17, 0.3, 0, 0.3,
@@ -95,7 +95,12 @@ export function AttributeIcon({ attribute, size = 28 }: { attribute: Attribute; 
 export function XpIcon({ size = 30 }: { size?: number }) {
   return (
     <IconShell hue="yellow" size={size} title="XP">
-      {(t) => <path d={D.star} fill={t.fill} />}
+      {(t) => (
+        <>
+          <path d={D.star} fill={t.fill} />
+          <text x={16} y={20.6} textAnchor="middle" fontFamily="Impact, 'Arial Narrow Bold', sans-serif" fontSize={9} fill={HUES.yellow.ink}>XP</text>
+        </>
+      )}
     </IconShell>
   );
 }

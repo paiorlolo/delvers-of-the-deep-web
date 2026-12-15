@@ -2,6 +2,7 @@
 // La pasiva y los Attachments se muestran como iconos; su carta aparece al pasar el mouse.
 
 import { useState } from 'react';
+import { getAttachment, getPassive } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
@@ -23,6 +24,8 @@ export interface Flash {
 interface Props {
   unit: Unit;
   units: readonly Unit[];
+  /** Solo una carta a la vez se muestra completa; el resto, colapsada. */
+  expanded: boolean;
   state: 'idle' | 'ready' | 'selected' | 'acted' | 'acting';
   targetable: boolean;
   hovered: boolean;
@@ -37,13 +40,14 @@ export function unitHue(unit: Unit): HueName {
   return unit.side === 'hero' ? CLASS_HUE[unit.art]! : 'grey';
 }
 
-export function UnitCard({ unit, units, state, targetable, hovered, badge, flashes, onClick, onHover }: Props) {
+export function UnitCard({ unit, units, expanded, state, targetable, hovered, badge, flashes, onClick, onHover }: Props) {
   const [pop, setPop] = useState<string | null>(null);
   const dead = unit.hp <= 0;
   const hue = unitHue(unit);
   const cls = [
     'card',
     `card--${unit.side}`,
+    expanded ? 'is-expanded' : 'is-collapsed',
     `is-${state}`,
     dead && 'is-dead',
     targetable && 'is-target',
@@ -57,6 +61,60 @@ export function UnitCard({ unit, units, state, targetable, hovered, badge, flash
     onMouseEnter: () => setPop(key),
     onMouseLeave: () => setPop((p) => (p === key ? null : p)),
   });
+  const passive = getPassive(unit.passive);
+
+  const art = (
+    <div className="card__art">
+      <Portrait art={unit.art} id={unit.uid} />
+      {unit.statuses.map((st) => (
+        <span key={st.def.id} className="card__status" title={`${st.def.name}: aplicado por ${st.sourceAttachment}`}>
+          {st.def.name}
+        </span>
+      ))}
+      {dead && <div className="card__dead">Caído</div>}
+      {badge && !dead && <div className="card__badge">{badge}</div>}
+      {flashes.map((f) => (
+        <div key={f.key} className={`flash flash--${f.kind}`}>{f.text}</div>
+      ))}
+    </div>
+  );
+
+  const hp = (
+    <div className="hp" title={`HP ${unit.hp}/${unit.maxHp}`}>
+      <span className="hp__label">HP</span>
+      <div className="hp__bar">
+        {Array.from({ length: unit.maxHp }, (_, i) => (
+          <span key={i} className={`hp__seg ${i < unit.hp ? 'is-full' : ''}`} />
+        ))}
+      </div>
+      <span className="hp__num">{unit.hp}/{unit.maxHp}</span>
+    </div>
+  );
+
+  const stats = (
+    <div className="stats">
+      {ATTRIBUTES.map((a) => {
+        const d = derivedStat(units, unit, a);
+        const modified = d.lines.length > 0;
+        const tip = [
+          `${ATTR_LABEL[a]}: base ${d.base.n} × ${d.base.accuracy}%`,
+          ...d.lines.map((l) => `${l.value > 0 ? '+' : ''}${l.value}${l.field === 'n' ? ' N' : '%'} · ${l.source}`),
+          `Expected Hits ${(d.n * d.accuracy / 100).toFixed(1)}`,
+        ].join('\n');
+        return (
+          <div key={a} className={`stat ${d.n === 0 ? 'stat--zero' : ''} ${modified ? 'stat--mod' : ''}`} title={tip}>
+            <span className="attr-disc"><AttributeIcon attribute={a} size={expanded ? 26 : 18} /></span>
+            {expanded && <span className="stat__label">{ATTR_LABEL[a]}</span>}
+            <span className="stat__val"><b>{d.n}</b> | {pct(d.accuracy / 100)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const xp = unit.side === 'monster' && (
+    <span className="card__xp" title={`${unit.xp} XP al derrotarlo`}><XpIcon size={expanded ? 40 : 30} />{unit.xp}</span>
+  );
 
   return (
     <div
@@ -66,82 +124,69 @@ export function UnitCard({ unit, units, state, targetable, hovered, badge, flash
       onMouseLeave={() => onHover?.(false)}
       role={onClick && !dead ? 'button' : undefined}
     >
-      <CardShell hue={hue}>
-        <div className="card__top">
-          <div className="card__art">
-            <Portrait art={unit.art} id={unit.uid} />
-            {unit.statuses.map((st) => (
-              <span key={st.def.id} className="card__status" title={`${st.def.name}: aplicado por ${st.sourceAttachment}`}>
-                {st.def.name}
-              </span>
-            ))}
-            {dead && <div className="card__dead">Caído</div>}
-            {badge && !dead && <div className="card__badge">{badge}</div>}
-            {flashes.map((f) => (
-              <div key={f.key} className={`flash flash--${f.kind}`}>{f.text}</div>
-            ))}
-          </div>
-          <div className="card__head">
-            <div className="card__name">{unit.name}</div>
-            <Pill>{unit.side === 'hero' ? unit.art : 'Monster'}</Pill>
-            <div className="card__extras">
-              <span className="slot slot--passive" {...popAt('passive')}>
-                <PassiveIcon id={unit.passive} hue={hue} size={50} />
-              </span>
-              {unit.side === 'monster' && (
-                <span className="card__xp" title={`${unit.xp} XP al derrotarlo`}><XpIcon size={30} />{unit.xp}</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="hp" title={`HP ${unit.hp}/${unit.maxHp}`}>
-          <span className="hp__label">HP</span>
-          <div className="hp__bar">
-            {Array.from({ length: unit.maxHp }, (_, i) => (
-              <span key={i} className={`hp__seg ${i < unit.hp ? 'is-full' : ''}`} />
-            ))}
-          </div>
-          <span className="hp__num">{unit.hp}/{unit.maxHp}</span>
-        </div>
-
-        <div className="stats">
-          {ATTRIBUTES.map((a) => {
-            const d = derivedStat(units, unit, a);
-            const modified = d.lines.length > 0;
-            const tip = [
-              `${ATTR_LABEL[a]}: base ${d.base.n} × ${d.base.accuracy}%`,
-              ...d.lines.map((l) => `${l.value > 0 ? '+' : ''}${l.value}${l.field === 'n' ? ' N' : '%'} · ${l.source}`),
-              `Expected Hits ${(d.n * d.accuracy / 100).toFixed(1)}`,
-            ].join('\n');
-            return (
-              <div key={a} className={`stat ${d.n === 0 ? 'stat--zero' : ''} ${modified ? 'stat--mod' : ''}`} title={tip}>
-                <span className="attr-disc"><AttributeIcon attribute={a} size={26} /></span>
-                <span className="stat__label">{ATTR_LABEL[a]}</span>
-                <span className="stat__val"><b>{d.n}</b> | {pct(d.accuracy / 100)}</span>
+      {expanded ? (
+        <CardShell hue={hue}>
+          <div className="card__top">
+            {art}
+            <div className="card__head">
+              <div className="card__name">{unit.name}</div>
+              <Pill>{unit.side === 'hero' ? unit.art : 'Monster'}</Pill>
+              <div className="card__extras">
+                <span className="passive" {...popAt('passive')}>
+                  <span className="passive__name">{passive.name}</span>
+                  <PassiveIcon id={unit.passive} hue={hue} size={50} />
+                </span>
+                {xp}
               </div>
-            );
-          })}
-        </div>
-
-        {unit.side === 'hero' && (
-          <>
-            <Ribbon>Attachments</Ribbon>
-            <div className="slots">
-              {Array.from({ length: HERO_SLOTS }, (_, i) => {
-                const id = unit.attachments[i];
-                if (!id) return <span key={i} className="slot slot--empty" />;
-                return (
-                  <span key={id} className="slot" {...popAt(id)}>
-                    <AttachmentIcon id={id} size={46} />
-                  </span>
-                );
-              })}
             </div>
-          </>
-        )}
-      </CardShell>
-      {pop && (
+          </div>
+          {hp}
+          {stats}
+          <Ribbon>Attachments</Ribbon>
+          <div className="slots">
+            {unit.side === 'hero'
+              ? Array.from({ length: HERO_SLOTS }, (_, i) => {
+                  const id = unit.attachments[i];
+                  if (!id) return <span key={i} className="slot slot--empty" />;
+                  return (
+                    <span key={id} className="slot" {...popAt(id)}>
+                      <AttachmentIcon id={id} size={46} />
+                    </span>
+                  );
+                })
+              : unit.attachments.length === 0
+                ? <span className="slots__none">Sin Attachments</span>
+                : unit.attachments.map((id) => (
+                    <span key={id} className="slot" {...popAt(id)}>
+                      <AttachmentIcon id={id} size={46} />
+                    </span>
+                  ))}
+          </div>
+        </CardShell>
+      ) : (
+        <CardShell hue={hue} className="shell--compact">
+          <div className="card__top">
+            {art}
+            <div className="card__head">
+              <div className="card__name">{unit.name}</div>
+              {hp}
+              <div className="card__mini">
+                <span className="mini-passive" title={`${passive.name}: ${passive.text}`}>
+                  <PassiveIcon id={unit.passive} hue={hue} size={26} />
+                </span>
+                {unit.attachments.map((id) => (
+                  <span key={id} className="mini-att" title={getAttachment(id).name}>
+                    <AttachmentIcon id={id} size={24} />
+                  </span>
+                ))}
+                {xp}
+              </div>
+            </div>
+          </div>
+          {stats}
+        </CardShell>
+      )}
+      {pop && expanded && (
         <div className="pop">
           {pop === 'passive' ? <PassiveCard id={unit.passive} hue={hue} /> : <AttachmentCard id={pop} />}
         </div>

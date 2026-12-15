@@ -307,3 +307,23 @@ describe('Habilidades pasivas', () => {
     for (const id of ids) expect(PASSIVES.some((p) => p.id === id)).toBe(true);
   });
 });
+
+describe('Attachments en Monsters', () => {
+  it('los Modifiers y Triggers de un Attachment funcionan en un Monster', () => {
+    let s = fresh();
+    // Se mueven los Attachments del Mage y del Cleric al Ghoul (contenido de prueba).
+    getUnit(s, M).attachments = [];
+    getUnit(s, C).attachments = ['att.test.mend'];
+    getUnit(s, GHOUL).attachments = ['att.test.focus_amulet', 'att.test.vengeful_blessing'];
+    expect(derivedStat(s.units, getUnit(s, GHOUL), 'magic').accuracy).toBe(10);
+    // Vengeful Blessing: cura al portador cuando muere un aliado (Monster).
+    getUnit(s, GHOUL).hp = 3;
+    getUnit(s, SKEL).hp = 1;
+    setStat(s, GHOUL, 'attack', 0, 0);
+    s = apply(s, { type: 'monsterAct' });
+    setStat(s, W, 'attack', 5, 100);
+    s = apply(s, { type: 'heroAttack', heroUid: W, targetUid: SKEL });
+    expect(getUnit(s, SKEL).hp).toBe(0);
+    expect(getUnit(s, GHOUL).hp).toBe(4);
+  });
+});
