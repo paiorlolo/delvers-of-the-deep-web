@@ -1,16 +1,18 @@
-// Iconos monocromáticos UPA: un tono plano y contorno muy oscuro de la misma gama,
-// con leve desregistro. viewBox 32×32.
+// Iconos UPA planos (ART_DIRECTION 2026-12-15): masas de una sola gama, sin contorno.
+// viewBox 32×32.
 
 import type { Attribute } from '../domain/types';
 import { ATTRIBUTE_HUE, HUES, type HueName } from './palette';
 import { blob, organic, stroke } from './shapes';
 
-function IconShell({ hue, size, children, title }: { hue: HueName; size: number; children: (fill: string, ink: string) => React.ReactNode; title?: string }) {
+interface IconTones { fill: string; light: string; shade: string }
+
+function IconShell({ hue, size, children, title }: { hue: HueName; size: number; children: (t: IconTones) => React.ReactNode; title?: string }) {
   const h = HUES[hue];
   return (
     <svg viewBox="0 0 32 32" width={size} height={size} className="icon" role={title ? 'img' : undefined} aria-label={title}>
       {title && <title>{title}</title>}
-      {children(h.fill, h.ink)}
+      {children({ fill: h.fill, light: h.light, shade: h.shade })}
     </svg>
   );
 }
@@ -21,6 +23,9 @@ const D = {
   // Bota con líneas de movimiento (Skill / Tactics).
   boot: organic([[13, 4], [22, 4], [21.5, 17], [27, 19.5], [30, 23.5], [29.5, 28], [11, 28], [10.5, 22], [12.5, 17]], 13, 0.25, 0, 0.45),
   magic: organic([[16, 3], [21, 11], [25, 18], [22, 26], [16, 29], [10, 26], [7, 18], [11, 12], [14, 15]], 15, 0.3, 0, 0.6),
+  magicCore: organic([[16, 14], [19.5, 20], [19, 25], [16, 27], [13, 25], [12.5, 20]], 19, 0.2, 0, 0.6),
+  bootCuff: organic([[12.6, 4], [22.2, 4], [22, 9.5], [12.6, 9.5]], 20, 0.15, 0, 0.4),
+  bootSole: organic([[10.8, 24.6], [30, 24.6], [29.6, 28.2], [10.8, 28.2]], 21, 0.15, 0, 0.4),
   sun: blob(16, 16, 7, 7, 16, 0.06, 8),
   star: organic(
     Array.from({ length: 10 }, (_, i) => {
@@ -33,30 +38,31 @@ const D = {
   heart: organic([[16, 27], [5, 16], [5, 9], [11, 5], [16, 10], [21, 5], [27, 9], [27, 16]], 18, 0.3, 0, 0.6),
 };
 
-const off = 'translate(1 0.8)';
+const ray = (cx: number, cy: number, a: number, r0: number, r1: number) =>
+  stroke([[cx + Math.cos(a) * r0, cy + Math.sin(a) * r0], [cx + Math.cos(a) * r1, cy + Math.sin(a) * r1]]);
 
+/** Iconos de atributo planos: masas de la misma gama sin contorno; el detalle se marca con otro tono. */
 export function AttributeIcon({ attribute, size = 28 }: { attribute: Attribute; size?: number }) {
   const hue = ATTRIBUTE_HUE[attribute]!;
   const title = { attack: 'Attack', skill: 'Skill', magic: 'Magic', holiness: 'Holiness' }[attribute];
   return (
     <IconShell hue={hue} size={size} title={title}>
-      {(fill, ink) => {
+      {(t) => {
         switch (attribute) {
           case 'attack':
             return (
               <>
-                <g transform={off} fill={fill}><path d={D.attackBlade} /><path d={D.attackGuard} /></g>
-                <g fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round"><path d={D.attackBlade} /><path d={D.attackGuard} /></g>
+                <path d={D.attackBlade} fill={t.light} />
+                <path d={D.attackGuard} fill={t.fill} />
               </>
             );
           case 'skill':
             return (
               <>
-                <path d={D.boot} fill={fill} transform={off} />
-                <path d={stroke([[12.5, 9], [21.8, 9]])} stroke={ink} strokeWidth={1.8} strokeLinecap="round" />
-                <path d={stroke([[11.2, 25.6], [29.6, 25.6]])} stroke={ink} strokeWidth={2.4} strokeLinecap="round" />
-                <path d={D.boot} fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
-                <g stroke={ink} strokeWidth={2} strokeLinecap="round">
+                <path d={D.boot} fill={t.fill} />
+                <path d={D.bootCuff} fill={t.light} />
+                <path d={D.bootSole} fill={t.shade} />
+                <g stroke={t.light} strokeWidth={2.2} strokeLinecap="round">
                   <path d={stroke([[2.5, 11], [8, 11]])} />
                   <path d={stroke([[1.5, 17], [8, 17]])} />
                   <path d={stroke([[3.5, 23], [7.5, 23]])} />
@@ -66,21 +72,18 @@ export function AttributeIcon({ attribute, size = 28 }: { attribute: Attribute; 
           case 'magic':
             return (
               <>
-                <path d={D.magic} fill={fill} transform={off} />
-                <path d={D.magic} fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+                <path d={D.magic} fill={t.fill} />
+                <path d={D.magicCore} fill={t.light} />
               </>
             );
           case 'holiness':
             return (
               <>
-                <path d={D.sun} fill={fill} transform={off} />
-                {Array.from({ length: 8 }, (_, i) => {
-                  const a = (i * Math.PI) / 4;
-                  return (
-                    <path key={i} d={stroke([[16 + Math.cos(a) * 10, 16 + Math.sin(a) * 10], [16 + Math.cos(a) * 14, 16 + Math.sin(a) * 14]])} stroke={ink} strokeWidth={2.2} strokeLinecap="round" />
-                  );
-                })}
-                <path d={D.sun} fill="none" stroke={ink} strokeWidth={2} />
+                {Array.from({ length: 8 }, (_, i) => (
+                  <path key={i} d={ray(16, 16, (i * Math.PI) / 4, 9.5, 14.5)} stroke={t.fill} strokeWidth={2.6} strokeLinecap="round" />
+                ))}
+                <path d={D.sun} fill={t.fill} />
+                <circle cx={14} cy={14} r={2.6} fill={t.light} />
               </>
             );
         }
@@ -92,12 +95,7 @@ export function AttributeIcon({ attribute, size = 28 }: { attribute: Attribute; 
 export function XpIcon({ size = 30 }: { size?: number }) {
   return (
     <IconShell hue="yellow" size={size} title="XP">
-      {(fill, ink) => (
-        <>
-          <path d={D.star} fill={fill} transform={off} />
-          <path d={D.star} fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
-        </>
-      )}
+      {(t) => <path d={D.star} fill={t.fill} />}
     </IconShell>
   );
 }
