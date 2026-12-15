@@ -4,19 +4,12 @@
 // viewBox 200×200.
 
 import { useId } from 'react';
-import { HUES, type Hue, type HueName } from './palette';
+import { BG, CREAM, HUES, mix, type Hue, type HueName } from './palette';
 import { blob, organic, stroke } from './shapes';
 
 type Pt = [number, number];
 
-const BG = '#15191c';
-const CREAM = '#f6f0de';
 
-function mix(a: string, b: string, t: number): string {
-  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [x, y] = [p(a), p(b)];
-  return '#' + x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, '0')).join('');
-}
 
 /** Tonos de una figura: pale (cara), mid, deep (ropa), dark (masas oscuras), line (rasgos). */
 function tones(h: Hue) {

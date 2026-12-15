@@ -102,15 +102,11 @@ export function XpIcon({ size = 30 }: { size?: number }) {
   );
 }
 
+/** Pip de HP plano, sin contorno: pálido si está lleno, hueco oscuro si está vacío. */
 export function HeartIcon({ size = 20, empty = false }: { size?: number; empty?: boolean }) {
   return (
-    <IconShell hue={empty ? 'slate' : 'red'} size={size}>
-      {(fill, ink) => (
-        <>
-          <path d={D.heart} fill={empty ? HUES.bone.shade : fill} transform={off} opacity={empty ? 0.5 : 1} />
-          <path d={D.heart} fill="none" stroke={empty ? HUES.bone.ink : ink} strokeWidth={2} strokeLinejoin="round" opacity={empty ? 0.45 : 1} />
-        </>
-      )}
-    </IconShell>
+    <svg viewBox="0 0 32 32" width={size} height={size} className="icon">
+      <path d={D.heart} fill={empty ? 'rgba(0,0,0,0.35)' : '#f6f0de'} />
+    </svg>
   );
 }

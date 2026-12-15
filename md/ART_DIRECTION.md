@@ -15,3 +15,14 @@ Reglas para personajes (Heroes y Monsters):
 - **Caricatura**: cabezas alargadas, narices grandes que rompen la silueta, expresión en los ojos; poses de tres cuartos.
 - **Fondo casi negro y plano**; pequeños acentos pálidos (hojas, orbes, emblemas) como los faros de la referencia.
 - Se mantienen la textura sutil de papel y el leve desregistro.
+
+## Interfaz en UPA clásico (decisión de Rodrigo, 2026-12-15)
+La UI sigue las mismas reglas que los personajes:
+- Sin contornos de tinta. Paneles, botones y tarjetas son masas planas; la "sombra" es un bloque plano desplazado (desregistro), nunca difusa.
+- Fondo del escenario casi negro, con arcos y suelo como masas planas oscuras.
+- Tarjetas en la gama de su figura: cuerpo oscuro de la gama, franja de título en el tono medio y texto pálido (crema). El tono del cuerpo se oscurece automáticamente hasta lograr un contraste de al menos 7:1 con el texto.
+- HP como corazones crema planos (vacíos: hueco oscuro).
+- Estados de tarjeta: selección y Monster activo marcados con desplazamiento y una barra plana (crema o roja) bajo la tarjeta.
+- Botones de acción: masa plana con una franja lateral del color del tipo de Attachment; la acción elegida se rellena con ese color.
+- Fichas de tirada: éxito en el color del atributo; fallo en masa gris.
+- Los iconos de atributo conservan su contorno oscuro de la misma gama, como indica la regla de iconos.

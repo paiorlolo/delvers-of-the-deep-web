@@ -1,6 +1,6 @@
 import { getAttachment } from '../content/provisional';
 import { HeartIcon, AttributeIcon } from '../art/Icons';
-import { ATTACHMENT_HUE, CLASS_HUE, HUES, type HueName } from '../art/palette';
+import { ATTACHMENT_HUE, CLASS_HUE, HUES, cardTones, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
 import { derivedStat } from '../engine/modifiers';
 import { ATTRIBUTES, type Unit } from '../domain/types';
@@ -48,7 +48,10 @@ export function UnitCard({ unit, state, targetable, hovered, badge, flashes, onC
       onMouseEnter={() => onHover?.(true)}
       onMouseLeave={() => onHover?.(false)}
       role={onClick && !dead ? 'button' : undefined}
-      style={{ ['--ink' as string]: HUES[hue].ink }}
+      style={{
+        ['--band-text' as string]: cardTones(hue).bandText,
+        ['--soft' as string]: cardTones(hue).soft,
+      }}
     >
       <CardFrame id={unit.uid} hue={hue} />
       <div className="card__body">
@@ -66,7 +69,7 @@ export function UnitCard({ unit, state, targetable, hovered, badge, flashes, onC
         </div>
         <div className="card__hp" title={`HP ${unit.hp}/${unit.maxHp}`}>
           {Array.from({ length: unit.maxHp }, (_, i) => (
-            <HeartIcon key={i} size={unit.maxHp > 6 ? 19 : 22} empty={i >= unit.hp} />
+            <HeartIcon key={i} size={unit.maxHp > 6 ? 18 : 21} empty={i >= unit.hp} />
           ))}
         </div>
         <div className="card__stats">
@@ -96,7 +99,7 @@ export function UnitCard({ unit, state, targetable, hovered, badge, flashes, onC
                 <span
                   key={id}
                   className={`chip ${def.activation ? 'chip--active' : 'chip--passive'}`}
-                  style={{ background: h.light, borderColor: h.ink, color: h.ink }}
+                  style={{ background: def.activation ? h.fill : 'transparent', color: def.activation ? h.ink : h.light, boxShadow: def.activation ? 'none' : `inset 0 0 0 2px ${h.fill}` }}
                   title={`${def.name} (${def.type}${def.activation ? ', activable' : ', pasivo'})\n${def.text}`}
                 >
                   {def.name}

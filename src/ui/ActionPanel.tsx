@@ -63,7 +63,7 @@ export function ActionPanel({ phase, actingMonster, pendingHeroes, hero, action,
           const d = derivedStat(hero, attr);
           const h = HUES[ATTACHMENT_HUE[def.type]!];
           return (
-            <button key={def.id} className={`action ${isChosen(a) ? 'is-chosen' : ''}`} onClick={() => onChooseAction(a)} title={def.text} style={{ borderColor: h.ink }}>
+            <button key={def.id} className={`action ${isChosen(a) ? 'is-chosen' : ''}`} onClick={() => onChooseAction(a)} title={def.text} style={{ ['--accent' as string]: h.fill }}>
               <AttributeIcon attribute={attr} size={30} />
               <span className="action__name">{def.name}</span>
               <span className="action__stat">{d.n} × {d.accuracy}%</span>

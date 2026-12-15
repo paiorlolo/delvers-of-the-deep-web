@@ -48,7 +48,7 @@ export function CheckDisplay({ state }: { state: CombatState }) {
             <div
               key={i}
               className={`token ${ok ? 'token--hit' : 'token--miss'}`}
-              style={{ animationDelay: `${i * 140}ms`, ...(ok ? { background: h.fill, borderColor: h.ink, color: h.ink } : {}) }}
+              style={{ animationDelay: `${i * 140}ms`, ...(ok ? { background: h.fill, color: h.ink } : {}) }}
               title={`Tirada ${r} ${ok ? '≤' : '>'} ${c.accuracy}`}
             >
               <TokenMark ok={ok} />

@@ -50,3 +50,31 @@ export const ATTRIBUTE_HUE: Record<string, HueName> = {
 export const PAPER = '#efe3c8';
 export const PAPER_DARK = '#dccaa5';
 export const INK = '#2b2420';
+
+/** UPA clásico: fondo casi negro y acento pálido (ART_DIRECTION 2026-12-15). */
+export const BG = '#15191c';
+export const CREAM = '#f6f0de';
+
+export function mix(a: string, b: string, t: number): string {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
+/** Tonos de una tarjeta: cuerpo oscuro de la gama, franja en el tono medio, texto pálido. */
+export function cardTones(name: HueName) {
+  const h = HUES[name];
+  // Oscurecer el cuerpo hasta que el texto pálido tenga buen contraste (gamas claras como bone).
+  let t = 0.55;
+  while (luminance(mix(h.shade, h.ink, t)) > 0.07 && t < 0.95) t += 0.05;
+  return { body: mix(h.shade, h.ink, t), band: h.fill, bandText: h.ink, text: CREAM, soft: h.light };
+}
+
+/** Luminancia relativa (WCAG) de un color #rrggbb. */
+export function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+}
