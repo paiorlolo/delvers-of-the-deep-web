@@ -318,6 +318,25 @@ html, body, #root {
 .link { background: none; border: none; color: #6b5a48; text-decoration: underline; cursor: pointer; font-size: 16px; padding: 4px 0; font-family: var(--font); }
 
 .log { flex: 1; overflow: hidden; }
+.log--collapsed { flex: 0 0 auto; }
+.log__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.log__toggle h3 { margin: 0; }
+.log--collapsed .log__toggle h3 { margin: 0; }
+.log__chevron { font-size: 26px; transform: rotate(-90deg); transition: transform 160ms ease; }
+.log__chevron.is-open { transform: rotate(0deg); }
+.log ol { margin-top: 6px !important; }
+.log__last { font-size: 16px !important; color: #6b5a48; margin: 4px 0 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .log ol { list-style: none; padding: 0; margin: 0; font-size: 16px; }
 .log li { padding: 2px 0; border-bottom: 1px dashed #cdb993; }
 .log li:last-child { font-weight: bold; }

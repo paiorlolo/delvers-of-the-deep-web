@@ -32,6 +32,7 @@ export function App() {
   const [heroUid, setHeroUid] = useState<string | null>(null);
   const [action, setAction] = useState<PlannedAction | null>(null);
   const [hoverUid, setHoverUid] = useState<string | null>(null);
+  const [logOpen, setLogOpen] = useState(true);
   const [flashFrom, setFlashFrom] = useState(0);
 
   const run = (cmd: Command) => {
@@ -161,9 +162,16 @@ export function App() {
             onChooseAction={setAction}
             onCancel={() => setAction(null)}
           />
-          <div className="panel log">
-            <h3>Registro</h3>
-            <ol>{log.map((l, i) => <li key={`${state.log.length}-${i}`}>{l}</li>)}</ol>
+          <div className={`panel log ${logOpen ? '' : 'log--collapsed'}`}>
+            <button className="log__toggle" onClick={() => setLogOpen((o) => !o)} aria-expanded={logOpen}>
+              <h3>Registro</h3>
+              <span className={`log__chevron ${logOpen ? 'is-open' : ''}`} aria-hidden>▾</span>
+            </button>
+            {logOpen ? (
+              <ol>{log.map((l, i) => <li key={`${state.log.length}-${i}`}>{l}</li>)}</ol>
+            ) : (
+              log.length > 0 && <p className="log__last">{log[log.length - 1]}</p>
+            )}
           </div>
         </aside>
 
