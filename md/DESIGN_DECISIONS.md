@@ -44,3 +44,11 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Heroes abajo**: la Party se muestra en una fila horizontal abajo de todo, con las cartas en su vista colapsada (como en el combate).
 - **Descender, provisional** (Rodrigo, 2026-12-17): mientras no exista la navegación por Rooms, la escalera lleva directo a la pantalla de combate, con la Party de la partida (su HP y sus Attachments) contra el Encounter de prueba. Al ganar se vuelve automáticamente a la entrada de la cueva tras una pausa con el cartel de victoria. Si cae toda la Party, la partida fracasa (GAME_RULES) y se vuelve al menú.
 - **Sin botón de abandonar** (Rodrigo, 2026-12-17): la entrada no tiene botón "Abandonar partida"; la única salida es la puerta de la cripta. En el combate de la partida tampoco hay botón de menú.
+
+## 2026-12-17 — roster de Heroes (Rodrigo)
+- **Roster del Excel**: se agregan los personajes del Excel de Rodrigo al pool de Heroes, con Stats y HP del Excel (HP 2–5). Detalle en CONTENT_DESIGN.
+- **Nombres y habilidades originales**: los nombres de los Heroes y de sus habilidades se reemplazan por propios.
+- **Conversión de dados de color a Checks + Accuracy**: verde 30 %, azul 50 %, rojo 70 %. Checks = suma de dados; Accuracy = promedio ponderado redondeado al múltiplo de 5 más cercano. Los colores son solo referencia para convertir contenido; los Checks se resuelven siempre con N y una sola Accuracy (GAME_RULES: Checks).
+- **Multiclase**: cada Hero tiene una sola clase, la de su atributo más alto.
+- **Zartoch**: queda uno solo y su habilidad se reemplaza (Coven, propuesta de Claude).
+- **Habilidades sin equivalente**: las que dependen de Move, acciones "Turn", reclutamiento, cartas del Inn o de Decks, CM u otros jugadores quedan con el texto del Excel y sin implementación, con una nota. Se resolverán más adelante.

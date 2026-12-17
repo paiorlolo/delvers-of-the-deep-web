@@ -55,7 +55,10 @@ export function PassiveCard({ id, hue }: { id: string; hue: HueName }) {
         </div>
       </div>
       <Ribbon>Effect</Ribbon>
-      <div className="effect"><p>{def.text}</p></div>
+      <div className="effect">
+        <p>{def.text}</p>
+        {def.unimplemented && <p className="effect__note"><b>Sin implementar.</b> {def.unimplemented}</p>}
+      </div>
     </CardShell>
   );
 }

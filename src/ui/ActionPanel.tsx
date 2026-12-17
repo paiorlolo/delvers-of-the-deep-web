@@ -1,7 +1,7 @@
 import { getAttachment } from '../content/provisional';
 import { AttributeIcon } from '../art/Icons';
 import { ATTACHMENT_HUE, HUES } from '../art/palette';
-import { derivedStat } from '../engine/modifiers';
+import { derivedStat, describeLine } from '../engine/modifiers';
 import type { Unit } from '../domain/types';
 import { ATTR_LABEL, num, pct } from './format';
 import { actionSpec, previewAction, type PlannedAction } from './preview';
@@ -11,6 +11,8 @@ interface Props {
   phase: 'monster' | 'hero' | 'over' | 'busy';
   actingMonster?: Unit;
   pendingHeroes: Unit[];
+  /** Command (Ravenwild): el jugador elige qué Monster actúa. */
+  choosingMonster?: boolean;
   hero?: Unit;
   action?: PlannedAction;
   target?: Unit;
@@ -18,7 +20,7 @@ interface Props {
   onCancel: () => void;
 }
 
-export function ActionPanel({ units, phase, actingMonster, pendingHeroes, hero, action, target, onChooseAction, onCancel }: Props) {
+export function ActionPanel({ units, phase, actingMonster, pendingHeroes, choosingMonster, hero, action, target, onChooseAction, onCancel }: Props) {
   if (phase === 'over') return <div className="panel"><h2>Combate terminado</h2></div>;
   if (phase === 'busy') return <div className="panel"><h2>Resolviendo…</h2><p className="hint">Mirá la tirada y sus efectos.</p></div>;
 
@@ -26,7 +28,8 @@ export function ActionPanel({ units, phase, actingMonster, pendingHeroes, hero, 
     return (
       <div className="panel panel--monster">
         <h2>Turno de Monsters</h2>
-        <p>{actingMonster ? `${actingMonster.name} va a atacar al Hero con menos HP…` : '…'}</p>
+        {choosingMonster && <p>Elegí qué Monster actúa ahora (Command).</p>}
+        <p>{choosingMonster ? '' : actingMonster ? `${actingMonster.name} va a atacar al Hero con menos HP…` : '…'}</p>
         <p className="hint">AI provisional: ataca al Hero vivo de menor HP; empates al azar.</p>
       </div>
     );
@@ -91,7 +94,7 @@ export function ActionPanel({ units, phase, actingMonster, pendingHeroes, hero, 
           <ul className="preview__lines">
             <li>Base {preview.stat.base.n} × {preview.stat.base.accuracy}%</li>
             {preview.stat.lines.map((l, i) => (
-              <li key={i}>{l.value > 0 ? '+' : ''}{l.value}{l.field === 'n' ? ' N' : '%'} · {l.source}</li>
+              <li key={i}>{describeLine(l)}</li>
             ))}
           </ul>
           <div className="preview__row">

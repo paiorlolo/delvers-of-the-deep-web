@@ -2,9 +2,11 @@
 // y cola de Events que dispara Triggers (sinergias) con orden determinista.
 
 import { getAttachment, getPassive, MONSTER_BY_ID } from '../content/provisional';
+import { rollCheck } from '../domain/checks';
 import { pick } from '../domain/rng';
+import { checkStat } from './modifiers';
 import type { CombatState } from '../domain/combat';
-import type { ActionDef, CheckResult, DomainEvent, TriggerDef, Unit } from '../domain/types';
+import type { ActionDef, Attribute, CheckResult, DomainEvent, StatusDef, TriggerDef, Unit } from '../domain/types';
 
 /** Límite de Events procesados por comando: corta bucles infinitos entre sinergias. */
 export const MAX_EVENTS_PER_COMMAND = 256;
@@ -69,12 +71,63 @@ export function emit(state: CombatState, event: DomainEvent): void {
   state.pending.push(event);
 }
 
-export function dealDamage(state: CombatState, source: Unit, target: Unit, amount: number): void {
+/** Estado de Vengeance: el próximo Attack tira el doble de N y se consume. */
+export const VENGEANCE: StatusDef = { id: 'vengeance', name: 'Vengeance', duration: 'combat', nextAttackMultiplier: 2 };
+
+/** Check propio de una pasiva (sin objetivo); queda en el log como cualquier Check. */
+export function passiveCheck(state: CombatState, unit: Unit, attribute: Attribute, source: string): CheckResult {
+  const stat = checkStat(state.units, unit, attribute);
+  const check = rollCheck(state.rng, unit.uid, attribute, stat.n, stat.accuracy);
+  emit(state, { type: 'checkRolled', check, source });
+  return check;
+}
+
+/**
+ * Inflige daño. `attack` indica que viene del Attack de `source` (topes por Attack de Monster).
+ * Orden: tope por Attack (p. ej. Iron Will), reducción de aliados (Ward of Faith), daño, muerte.
+ */
+export function dealDamage(state: CombatState, source: Unit, target: Unit, amount: number, attack = false): void {
   if (!isAlive(target)) return;
+  const tp = getPassive(target.passive);
+  if (attack && source.side === 'monster' && tp.monsterAttackCap !== undefined && amount > tp.monsterAttackCap) {
+    emit(state, { type: 'damagePrevented', uid: target.uid, amount: amount - tp.monsterAttackCap, source: tp.name });
+    amount = tp.monsterAttackCap;
+  }
+  for (const ward of state.units) {
+    if (amount <= 0) break;
+    if (ward.side !== target.side || !isAlive(ward)) continue;
+    const wp = getPassive(ward.passive);
+    if (!wp.wardAllies) continue;
+    const check = passiveCheck(state, ward, wp.wardAllies.attribute, wp.name);
+    if (check.hits >= wp.wardAllies.tn) {
+      const reduced = Math.min(amount, wp.wardAllies.reduce);
+      amount -= reduced;
+      emit(state, { type: 'damagePrevented', uid: target.uid, amount: reduced, source: wp.name });
+    }
+  }
+  if (amount <= 0) return;
   const dealt = Math.min(amount, target.hp);
   target.hp -= dealt;
   emit(state, { type: 'damageDealt', sourceUid: source.uid, targetUid: target.uid, amount: dealt });
-  if (target.hp <= 0) killUnit(state, target);
+  // Vengeance: si un Monster daña a un Hero, los aliados con la pasiva preparan su próximo Attack.
+  if (source.side !== target.side) {
+    for (const u of state.units) {
+      if (u.side !== target.side || !isAlive(u) || !getPassive(u.passive).vengeance) continue;
+      if (u.statuses.some((st) => st.def.id === VENGEANCE.id)) continue;
+      u.statuses.push({ def: VENGEANCE, sourceUid: u.uid, sourceAttachment: getPassive(u.passive).name });
+      emit(state, { type: 'statusApplied', targetUid: u.uid, statusId: VENGEANCE.id });
+    }
+  }
+  if (target.hp <= 0) {
+    const cd = tp.cheatDeath;
+    if (cd && passiveCheck(state, target, cd.attribute, tp.name).hits >= cd.tn) {
+      target.hp = target.maxHp;
+      emit(state, { type: 'deathAverted', uid: target.uid, source: tp.name });
+      emit(state, { type: 'healed', sourceUid: target.uid, targetUid: target.uid, amount: target.maxHp });
+      return;
+    }
+    killUnit(state, target);
+  }
 }
 
 export function heal(state: CombatState, source: Unit, target: Unit, amount: number): void {
@@ -87,6 +140,18 @@ export function heal(state: CombatState, source: Unit, target: Unit, amount: num
 
 function killUnit(state: CombatState, unit: Unit): void {
   emit(state, { type: 'unitDied', uid: unit.uid, side: unit.side });
+  // Pasivas de +Max HP a los aliados: dejan de aplicar al morir quien las da.
+  const bonus = getPassive(unit.passive).allyMaxHp ?? 0;
+  if (bonus > 0) {
+    for (const ally of state.units) {
+      if (ally.uid === unit.uid || ally.side !== unit.side || !isAlive(ally) || !ally.hpBonus) continue;
+      const delta = -Math.min(bonus, ally.hpBonus);
+      ally.hpBonus += delta;
+      ally.maxHp += delta;
+      ally.hp = Math.min(ally.hp, ally.maxHp);
+      emit(state, { type: 'maxHpChanged', uid: ally.uid, delta });
+    }
+  }
   if (unit.side === 'monster') {
     // El Monster muerto otorga XP inmediatamente.
     const xp = MONSTER_BY_ID.get(unit.defId)?.xp ?? 0;

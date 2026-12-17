@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
 import { XpIcon } from '../art/Icons';
-import { HEROES, TEST_ENCOUNTER } from '../content/provisional';
+import { TEST_HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import {
+  activatableHeroes,
   apply,
   createCombat,
   createCombatWith,
@@ -11,6 +12,7 @@ import {
   living,
   nextMonster,
   pendingUnits,
+  playerOrdersMonsters,
   type CombatState,
   type Command,
 } from '../domain/combat';
@@ -63,7 +65,7 @@ export interface SessionCombat {
   onDefeat: () => void;
 }
 
-const testCombat = (seed: number) => createCombat(seed, HEROES.map((h) => h.id), TEST_ENCOUNTER);
+const testCombat = (seed: number) => createCombat(seed, TEST_HEROES.map((h) => h.id), TEST_ENCOUNTER);
 
 /**
  * Pantalla de combate. Sin `session` es el combate de prueba de Etapa 1 (Party fija contra el
@@ -119,16 +121,19 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
     return () => clearTimeout(t);
   }, [playback]);
 
+  // Con Command (Ravenwild) el jugador elige qué Monster actúa: no avanzan solos.
+  const choosingMonster = !busy && !state.outcome && state.turn === 'monster' && playerOrdersMonsters(state);
+
   // Los Monsters actúan solos cuando no hay nada reproduciéndose.
   useEffect(() => {
-    if (busy || state.outcome || state.turn !== 'monster') return;
+    if (busy || state.outcome || state.turn !== 'monster' || playerOrdersMonsters(state)) return;
     const t = setTimeout(() => run({ type: 'monsterAct' }), MONSTER_DELAY_MS);
     return () => clearTimeout(t);
   }, [state, busy]);
 
   // Al terminar la activación de un Hero, limpiar la selección.
   useEffect(() => {
-    if (heroUid && (state.acted.includes(heroUid) || state.turn !== 'hero' || getUnit(state, heroUid).hp <= 0)) {
+    if (heroUid && !activatableHeroes(state).some((h) => h.uid === heroUid)) {
       setHeroUid(null);
       setAction(null);
     }
@@ -138,8 +143,10 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   const hero = heroUid && !busy ? getUnit(view, heroUid) : undefined;
   const spec = action ? actionSpec(action) : undefined;
   const targets = useMemo(
-    () => (hero && spec ? legalTargets(view, hero, spec.target).map((u) => u.uid) : []),
-    [view, hero, spec],
+    () => (choosingMonster
+      ? pendingUnits(view, 'monster').map((u) => u.uid)
+      : hero && spec ? legalTargets(view, hero, spec.target).map((u) => u.uid) : []),
+    [view, hero, spec, choosingMonster],
   );
   const hoverTarget = hoverUid && targets.includes(hoverUid) ? getUnit(view, hoverUid) : undefined;
 
@@ -147,9 +154,9 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   const lastCheck = [...view.log.slice(cmdFrom)].reverse().find((e) => e.type === 'checkRolled');
   const actorUid = busy && lastCheck?.type === 'checkRolled'
     ? lastCheck.check.actorUid
-    : phase === 'monster' ? nextMonster(state)?.uid : undefined;
+    : phase === 'monster' && !choosingMonster ? nextMonster(state)?.uid : undefined;
   const struckUid = busy && lastCheck?.type === 'checkRolled' ? lastCheck.targetUid : undefined;
-  const actingMonster = phase === 'monster' ? nextMonster(state) : undefined;
+  const actingMonster = phase === 'monster' && !choosingMonster ? nextMonster(state) : undefined;
 
   const flashesFor = (uid: string): Flash[] =>
     !playback
@@ -163,6 +170,11 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
 
   const onCardClick = (u: Unit) => {
     if (state.outcome || busy) return;
+    if (choosingMonster && targets.includes(u.uid)) {
+      run({ type: 'monsterAct', monsterUid: u.uid });
+      setHoverUid(null);
+      return;
+    }
     if (hero && action && targets.includes(u.uid)) {
       run(
         action.kind === 'attack'
@@ -174,7 +186,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
       return;
     }
     if (u.side !== 'hero') return;
-    if (state.turn === 'hero' && !state.acted.includes(u.uid)) {
+    if (activatableHeroes(state).some((h) => h.uid === u.uid)) {
       const same = u.uid === heroUid;
       setHeroUid(same ? null : u.uid);
       setInspectUid(same ? null : u.uid);
@@ -192,7 +204,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
     if (actorUid === u.uid) return 'acting';
     if (u.uid === heroUid && !busy) return 'selected';
     if (view.acted.includes(u.uid)) return 'acted';
-    if (u.side === 'hero' && phase === 'hero') return 'ready';
+    if (u.side === 'hero' && phase === 'hero' && activatableHeroes(view).some((h) => h.uid === u.uid)) return 'ready';
     return 'idle';
   };
 
@@ -262,7 +274,8 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
             units={view.units}
             phase={phase}
             actingMonster={actingMonster}
-            pendingHeroes={pendingUnits(view, 'hero')}
+            pendingHeroes={activatableHeroes(view)}
+            choosingMonster={choosingMonster}
             hero={hero}
             action={action ?? undefined}
             target={hoverTarget}

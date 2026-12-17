@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACHMENTS, HEROES, MONSTERS, PASSIVES, TEST_ENCOUNTER } from '../content/provisional';
+import { ATTACHMENTS, HEROES, TEST_HEROES, MONSTERS, PASSIVES, TEST_ENCOUNTER } from '../content/provisional';
 import { checkStat, derivedStat } from '../engine/modifiers';
 import { apply, chooseMonsterTarget, createCombat, getUnit, living, type CombatState } from './combat';
 import { createRng } from './rng';
 
-const PARTY = HEROES.map((h) => h.id);
+const PARTY = TEST_HEROES.map((h) => h.id);
 const W = 'hero.test.warrior', R = 'hero.test.rogue', M = 'hero.test.mage', C = 'hero.test.cleric';
 const GHOUL = 'mon.test.ghoul', SKEL = 'mon.test.skeleton', RAT = 'mon.test.crypt_rat';
 

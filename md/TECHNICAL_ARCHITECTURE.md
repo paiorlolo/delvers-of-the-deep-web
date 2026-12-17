@@ -72,3 +72,12 @@ Comportamientos provisionales que dependen de preguntas abiertas (revisar al dec
 - `domain/bitacora.ts`: progreso permanente separado de la Session. `entries` guarda solo Seen/Registered por ID estable; ausente = Unknown. `markSeen`/`markRegistered` nunca bajan de estado. `catalog()` arma las pestañas desde el contenido.
 - `infra/storage.ts`: la Bitácora se guarda en `localStorage` (`delvers.bitacora.v1`, con campo `version`); datos inválidos o de otra versión se descartan. El estado de Session no se guarda (reanudación pendiente).
 - Tests nuevos (`domain/session.test.ts`): Hero inicial con un Attachment del tipo de su clase, sorteo que alcanza a todo el pool de ese tipo, determinismo por semilla, cobertura del pool, requisitos, estados que no retroceden y guardado/carga.
+
+## Roster y piezas nuevas del motor (2026-12-17)
+- Contenido: `content/roster.ts` (65 Heroes y sus pasivas), generado desde el Excel; `content/provisional.ts` une `HEROES = TEST_HEROES + ROSTER_HEROES`. El combate de prueba usa solo `TEST_HEROES`.
+- Piezas declarativas nuevas de `PassiveDef`: `dice` (dados de color; scope self/others/all; por HP perdido, Items equipados u otros Mages; condición "solo"), `allyMaxHp`, `attackDamage`, `monsterAttackCap`, `cheatDeath`, `assist`, `actsFirst`, `extraActionAfterSpell`, `wardAllies`, `vengeance`, `ordersMonsters` y `unimplemented` (nota sin efecto).
+- `ModifierLine.field` admite `dice` (con `diceAccuracy`) y `mult`. Orden en `finalize`: suma de N y Accuracy → clamp → dados (promedio ponderado, redondeo a 5) → multiplicador.
+- `dealDamage(…, attack)`: tope por Attack de Monster → reducción de aliados (Check propio) → daño → Vengeance → muerte evitable (`cheatDeath`) → muerte. Events nuevos: `damagePrevented`, `deathAverted`, `maxHpChanged`.
+- Turnos: `CombatState.priority` fuerza qué Hero actúa (First Flame al empezar la ronda; Quickcast tras un Spell) y `extraUsed` limita la acción extra a una por ronda. `activatableHeroes` es la fuente de verdad para la UI. `monsterAct` acepta `monsterUid` si hay un Hero con Command.
+- Max HP de aliados: `withAllyMaxHp` lo suma al armar la Party (`partyUnits` y el combate de prueba) y guarda `hpBonus`; al morir quien lo da se resta. La Session guarda el HP sin bonus.
+- Tests: `domain/roster.test.ts` (conversión de dados, cada habilidad implementada, retratos y emblemas únicos).

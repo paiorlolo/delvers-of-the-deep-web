@@ -41,6 +41,28 @@ export interface MonsterDef {
   provisional: boolean;
 }
 
+/**
+ * Dados de color del diseño original, convertidos a Checks + Accuracy (Rodrigo, 2026-12-17):
+ * cada dado suma un intento y la Accuracy pasa a ser el promedio ponderado, redondeado a 5 %.
+ */
+export type DiceColor = 'green' | 'blue' | 'red';
+export const DICE_ACCURACY: Record<DiceColor, number> = { green: 30, blue: 50, red: 70 };
+
+/** Dados extra de una pasiva. */
+export interface DiceModifierDef {
+  /** Ausente = cualquier atributo. */
+  attribute?: Attribute;
+  color: DiceColor;
+  /** Dados fijos, o por cada unidad de `per`. */
+  count: number;
+  /** missingHp: HP perdido del que recibe; items: Items equipados del portador; otherMages: otros Mages vivos de su bando. */
+  per?: 'missingHp' | 'items' | 'otherMages';
+  /** self: el portador; others: los demás aliados vivos; all: todo su bando, incluido él. */
+  scope: 'self' | 'others' | 'all';
+  /** alone: solo si el portador es el único vivo de su bando. */
+  condition?: 'alone';
+}
+
 /** Condición sobre el objetivo de un Check. */
 export type TargetCondition = 'damaged' | 'hasStatus';
 
@@ -68,6 +90,33 @@ export interface PassiveDef {
   /** Modifica los Stats de los demás aliados vivos mientras esta unidad viva. */
   aura?: (CheckModifierDef & { attribute: Attribute })[];
   triggers?: TriggerDef[];
+  /** Dados de color extra (convertidos a N + Accuracy). */
+  dice?: DiceModifierDef[];
+  /** +Max HP a los demás Heroes de su bando mientras viva. */
+  allyMaxHp?: number;
+  /** Daño de su Attack: por éxito (por defecto 1), + su HP perdido por éxito, + extra con al menos 1 éxito. */
+  attackDamage?: { perHit?: number; perHitMissingHp?: boolean; bonusIfHit?: number };
+  /** Máximo de daño que recibe de cada Attack de un Monster. */
+  monsterAttackCap?: number;
+  /** Al morir, Check propio contra Target Number: con éxito no muere y recupera todo su HP. */
+  cheatDeath?: { attribute: Attribute; tn: number };
+  /** Cuando un aliado hace un Check de ese atributo, suma su propio Check de ese atributo. */
+  assist?: Attribute;
+  /** Se activa antes que el primer Monster en cada ronda. */
+  actsFirst?: boolean;
+  /** Si en su activación usa un Spell, puede hacer una acción más en la ronda. */
+  extraActionAfterSpell?: boolean;
+  /** Cuando un aliado (o él) recibe daño: Check propio contra TN; con éxito, recibe `reduce` menos. */
+  wardAllies?: { attribute: Attribute; tn: number; reduce: number };
+  /** Cuando un Monster daña a un aliado, su próximo Attack tira el doble de N. */
+  vengeance?: boolean;
+  /** El jugador elige en qué orden actúan los Monsters. */
+  ordersMonsters?: boolean;
+  /**
+   * Habilidad sin implementar: el texto queda como referencia del diseño original y esta
+   * nota explica qué falta (Rodrigo, 2026-12-17: se resolverá más adelante).
+   */
+  unimplemented?: string;
   provisional: boolean;
 }
 
@@ -99,6 +148,8 @@ export interface StatusDef {
   duration: 'combat';
   /** Modifier aplicado a todo Check que tenga a esta unidad como objetivo. */
   incomingCheckModifier?: { field: keyof Stat; value: number };
+  /** Multiplica la N de su próximo Attack; el estado se consume al atacar. */
+  nextAttackMultiplier?: number;
 }
 
 export interface ActivationDef {
@@ -152,6 +203,8 @@ export interface Unit {
   passive: string;
   statuses: StatusInstance[];
   xp: number;
+  /** Max HP sumado por pasivas de aliados (p. ej. +1 HP a los demás). */
+  hpBonus?: number;
 }
 
 // ---------- Events ----------
@@ -175,4 +228,7 @@ export type DomainEvent =
   | { type: 'unitDied'; uid: string; side: Side }
   | { type: 'xpGained'; amount: number; fromUid: string }
   | { type: 'attachmentsLost'; uid: string; attachments: string[] }
+  | { type: 'maxHpChanged'; uid: string; delta: number }
+  | { type: 'deathAverted'; uid: string; source: string }
+  | { type: 'damagePrevented'; uid: string; amount: number; source: string }
   | { type: 'combatEnded'; outcome: 'victory' | 'defeat' };

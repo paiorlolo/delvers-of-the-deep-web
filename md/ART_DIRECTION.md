@@ -81,3 +81,9 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
   - Seen: marco gris; la figura como una sola masa oscura sobre fondo pizarra (retratos) o papel apagado (emblemas).
   - Unknown: carta pizarra con un "?" grande y nombre "???".
   - A la derecha, un panel de detalle muestra la carta completa de lo registrado; de lo demás, solo la silueta y un texto.
+
+## Retratos del roster (2026-12-17)
+- `art/heroPortraits.tsx`: cada Hero del roster se arma con piezas UPA (cabeza, nariz, peinado y su tono, sombrero o capucha, barba, ropa, objeto en la mano, detalles como parche, cicatriz o monóculo, y acentos pálidos de fondo: estrellas, luna, brasas, hojas). La combinación de cada uno se eligió a mano en `HERO_PORTRAITS` para que tenga una silueta propia; un test verifica que no haya dos iguales.
+- Se respetan las reglas del UPA clásico: masas planas sin contorno, la gama de la clase en todo el cuerpo y la cara (CREAM para hojas, barbas blancas y objetos pálidos), línea fina oscura solo en los rasgos, fondo casi negro. Las mujeres llevan una pestaña en el ángulo del ojo. `face: -1` refleja la figura para variar la pose.
+- `art/rosterEmblems.ts`: un emblema único por habilidad (65), en la misma grilla de 48×48 que los demás.
+- La carta de una habilidad sin implementar muestra la nota "Sin implementar." en cursiva bajo el efecto.

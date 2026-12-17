@@ -26,12 +26,12 @@ describe('Nueva partida', () => {
 
   it('es determinista por semilla y alcanza a todo el pool', () => {
     expect(createSession(7)).toEqual(createSession(7));
-    const picked = new Set(Array.from({ length: 200 }, (_, i) => createSession(i).party[0]!.heroId));
+    const picked = new Set(Array.from({ length: 3000 }, (_, i) => createSession(i).party[0]!.heroId));
     expect(picked).toEqual(new Set(HEROES.map((h) => h.id)));
   });
 
   it('sortea entre todos los Attachments del tipo de la clase', () => {
-    const sessions = Array.from({ length: 400 }, (_, i) => createSession(i));
+    const sessions = Array.from({ length: 6000 }, (_, i) => createSession(i));
     for (const h of HEROES) {
       const got = new Set(sessions.filter((s) => s.party[0]!.heroId === h.id).map((s) => s.party[0]!.attachments[0]));
       const pool = ATTACHMENTS.filter((a) => a.type === TYPE_BY_CLASS[h.heroClass]).map((a) => a.id);

@@ -6,7 +6,7 @@ import { getPassive } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
-import { derivedStat } from '../engine/modifiers';
+import { derivedStat, describeLine } from '../engine/modifiers';
 import { ATTRIBUTES, type Unit } from '../domain/types';
 import { CardShell, Pill, Ribbon } from './CardShell';
 import { ATTR_LABEL, pct } from './format';
@@ -104,7 +104,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
         const modified = d.lines.length > 0;
         const tip = [
           `${ATTR_LABEL[a]}: base ${d.base.n} × ${d.base.accuracy}%`,
-          ...d.lines.map((l) => `${l.value > 0 ? '+' : ''}${l.value}${l.field === 'n' ? ' N' : '%'} · ${l.source}`),
+          ...d.lines.map(describeLine),
           `Expected Hits ${(d.n * d.accuracy / 100).toFixed(1)}`,
         ].join('\n');
         return (

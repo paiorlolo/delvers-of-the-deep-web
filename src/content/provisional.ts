@@ -2,6 +2,7 @@
 // Solo para validar combate y motor de efectos: no es roster ni balance final.
 
 import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '../domain/types';
+import { ROSTER_HEROES, ROSTER_PASSIVES } from './roster';
 
 const s = (
   attack: [number, number],
@@ -15,7 +16,8 @@ const s = (
   holiness: { n: holiness[0], accuracy: holiness[1] },
 });
 
-export const HEROES: HeroDef[] = [
+/** Party fija del combate de prueba de Etapa 1. */
+export const TEST_HEROES: HeroDef[] = [
   { id: 'hero.test.warrior', name: 'Warrior', heroClass: 'warrior', maxHp: 8, stats: s([3, 70], [1, 50], [0, 0], [1, 50]), startingAttachment: 'att.test.broadsword', passive: 'pas.test.shield_wall', provisional: true },
   { id: 'hero.test.rogue', name: 'Rogue', heroClass: 'rogue', maxHp: 6, stats: s([2, 70], [3, 75], [0, 0], [1, 40]), startingAttachment: 'att.test.low_blow', passive: 'pas.test.opportunist', provisional: true },
   { id: 'hero.test.mage', name: 'Mage', heroClass: 'mage', maxHp: 5, stats: s([1, 50], [1, 50], [3, 70], [0, 0]), startingAttachment: 'att.test.spark', passive: 'pas.test.arcane_sight', provisional: true },
@@ -76,7 +78,7 @@ export const ATTACHMENTS: AttachmentDef[] = [
 ];
 
 /** Habilidades pasivas (aprobadas 2026-12-15, md/CONTENT_DESIGN.md). */
-export const PASSIVES: PassiveDef[] = [
+const TEST_PASSIVES: PassiveDef[] = [
   {
     id: 'pas.test.shield_wall', name: 'Shield Wall', icon: 'shield', provisional: true,
     text: 'Los Attack Checks dirigidos a este Hero tienen −10% Accuracy.',
@@ -113,6 +115,10 @@ export const PASSIVES: PassiveDef[] = [
     incoming: [{ field: 'n', value: -1 }],
   },
 ];
+
+/** Pool completo de Heroes: los de prueba y el roster (Rodrigo, 2026-12-17). */
+export const HEROES: HeroDef[] = [...TEST_HEROES, ...ROSTER_HEROES];
+export const PASSIVES: PassiveDef[] = [...TEST_PASSIVES, ...ROSTER_PASSIVES];
 
 /** Equipamiento inicial de la Party de prueba (además del Starting Attachment). */
 export const EXTRA_LOADOUT: Record<string, string[]> = {

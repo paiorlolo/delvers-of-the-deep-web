@@ -6,9 +6,10 @@
 import { useId } from 'react';
 import { HUES, type HueName } from './palette';
 import { blob, organic, stroke } from './shapes';
+import { ROSTER_EMBLEMS } from './rosterEmblems';
 
 type Pt = [number, number];
-type Mat = 'steel' | 'gold' | 'wood' | 'flesh' | 'red' | 'blue' | 'green' | 'bone' | 'magic' | 'dark';
+export type Mat = 'steel' | 'gold' | 'wood' | 'flesh' | 'red' | 'blue' | 'green' | 'bone' | 'magic' | 'dark';
 
 const MAT: Record<Mat, { fill: string; ink: string }> = {
   steel: { fill: '#c9cfd4', ink: '#2c3338' },
@@ -23,7 +24,7 @@ const MAT: Record<Mat, { fill: string; ink: string }> = {
   dark: { fill: '#3a3f44', ink: '#15191c' },
 };
 
-type Part =
+export type Part =
   | { d: string; mat: Mat; hl?: boolean }
   | { line: Pt[]; w: number; mat: Mat; hl?: boolean };
 
@@ -124,6 +125,8 @@ export const EMBLEMS: Record<string, Part[]> = {
       { d: blob(x + 8, y - 3, 2.6, 3, 68 + i, 0.08, 6), mat: 'dark' as Mat },
     ]),
   ],
+  // ---------- Habilidades del roster (2026-12-17) ----------
+  ...ROSTER_EMBLEMS,
 };
 
 function renderPart(p: Part, i: number, fill: (p: Part) => string, ink?: (p: Part) => string) {

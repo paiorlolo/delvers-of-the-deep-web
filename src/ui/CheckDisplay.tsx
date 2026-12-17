@@ -27,7 +27,7 @@ export function CheckDisplay({ state, from }: { state: CombatState; from: number
   const events = state.log.slice(from);
   const idx = events.findIndex((e) => e.type === 'checkRolled');
   const e = events[idx];
-  const after = events.slice(idx + 1).filter((x) => x.type !== 'checkRolled' && x.type !== 'combatEnded');
+  const after = events.slice(idx + 1).filter((x) => x.type !== 'combatEnded');
   const round = events.find((x) => x.type === 'roundStarted');
   if (!e || e.type !== 'checkRolled') {
     return (

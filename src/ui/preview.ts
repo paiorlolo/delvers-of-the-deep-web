@@ -3,6 +3,7 @@
 import { getAttachment } from '../content/provisional';
 import { chanceAtLeast, expectedHits, hitDistribution } from '../domain/checks';
 import type { ActionDef, Attribute, TargetKind, Unit } from '../domain/types';
+import { attackDamage } from '../domain/combat';
 import { checkStat, type DerivedStat } from '../engine/modifiers';
 import { num, pct } from './format';
 
@@ -40,7 +41,10 @@ export function previewAction(units: readonly Unit[], actor: Unit, spec: ActionS
 
   switch (first.kind) {
     case 'damagePerHit': {
-      const p = chanceAtLeast(stat.n, stat.accuracy, Math.ceil(target.hp / first.perHit));
+      // El Attack puede hacer más daño por éxito según la pasiva del atacante.
+      const p = spec.label === 'Attack'
+        ? dist.reduce((acc, pk, k) => acc + (attackDamage(actor, k) >= target.hp ? pk : 0), 0)
+        : chanceAtLeast(stat.n, stat.accuracy, Math.ceil(target.hp / first.perHit));
       preview.outcome = { label: 'Chance de derribar', value: pct(p), badge: pct(p) };
       break;
     }

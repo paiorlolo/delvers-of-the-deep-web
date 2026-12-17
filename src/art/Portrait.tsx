@@ -2,6 +2,8 @@
 
 import { memo, useId } from 'react';
 import { ClericArt, SilhouetteContext, GhoulArt, MageArt, RatArt, RogueArt, SkeletonArt, WarriorArt } from './characters';
+import { HERO_PORTRAITS, SpecPortrait } from './heroPortraits';
+import { CLASS_HUE } from './palette';
 import { hashSeed } from './shapes';
 
 const ART: Record<string, (p: { seed: number }) => React.ReactElement> = {
@@ -18,14 +20,24 @@ const ART: Record<string, (p: { seed: number }) => React.ReactElement> = {
 const SIL_BG = '#3b4a51';
 const SIL_FG = '#141a1d';
 
-export const Portrait = memo(function Portrait({ art, id, silhouette = false }: { art: string; id: string; silhouette?: boolean }) {
+/** Retrato de un Hero del roster (spec propia) o, si no tiene, la ilustración genérica de su clave de arte. */
+function figure(art: string, id: string): React.ReactElement | null {
+  const seed = hashSeed(id);
+  const spec = HERO_PORTRAITS[id];
+  const hue = CLASS_HUE[art];
+  if (spec && hue) return <SpecPortrait spec={spec} hue={hue} seed={seed} />;
   const Art = ART[art];
+  return Art ? <Art seed={seed} /> : null;
+}
+
+export const Portrait = memo(function Portrait({ art, id, silhouette = false }: { art: string; id: string; silhouette?: boolean }) {
+  const fig = figure(art, id);
   const filterId = useId();
-  if (!Art) return <svg viewBox="0 0 200 200" className="portrait" aria-hidden />;
+  if (!fig) return <svg viewBox="0 0 200 200" className="portrait" aria-hidden />;
   if (!silhouette) {
     return (
       <svg viewBox="0 0 200 200" className="portrait" aria-hidden>
-        <Art seed={hashSeed(id)} />
+        {fig}
       </svg>
     );
   }
@@ -38,7 +50,7 @@ export const Portrait = memo(function Portrait({ art, id, silhouette = false }: 
       </filter>
       <g filter={`url(#${filterId})`}>
         <SilhouetteContext.Provider value>
-          <Art seed={hashSeed(id)} />
+          {fig}
         </SilhouetteContext.Provider>
       </g>
     </svg>

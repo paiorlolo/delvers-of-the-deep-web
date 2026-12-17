@@ -4,7 +4,7 @@
 
 import { ATTACHMENTS, HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
-import { heroUnit, type CombatState } from './combat';
+import { heroUnit, withAllyMaxHp, type CombatState } from './combat';
 import { createRng, pick, type RngState } from './rng';
 import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, Unit } from './types';
 
@@ -72,7 +72,8 @@ export function createSession(
 
 /** Unidades runtime de la Party (para mostrarlas con las mismas cartas del combate). */
 export function partyUnits(s: SessionState): Unit[] {
-  return s.party.map((m) => ({ ...heroUnit(m.heroId, m.attachments), hp: m.hp }));
+  // El HP guardado no incluye bonus de aliados; se suman al armar las unidades.
+  return withAllyMaxHp(s.party.map((m) => ({ ...heroUnit(m.heroId, m.attachments), hp: m.hp })));
 }
 
 /** Attachments de la Party: equipados por todos los Heroes más los de la Bag. */
@@ -118,6 +119,7 @@ export function returnFromCombat(s: SessionState, c: CombatState): SessionState 
   return {
     ...s,
     xp: s.xp + c.xp,
-    party: survivors.map((u) => ({ heroId: u.defId, hp: u.maxHp, attachments: [...u.attachments] })),
+    // Curados del todo; se guarda el Max HP sin bonus de aliados (partyUnits los vuelve a sumar).
+    party: survivors.map((u) => ({ heroId: u.defId, hp: u.maxHp - (u.hpBonus ?? 0), attachments: [...u.attachments] })),
   };
 }

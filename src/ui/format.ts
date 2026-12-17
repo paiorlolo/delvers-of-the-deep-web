@@ -13,6 +13,8 @@ export const ATTR_LABEL: Record<Attribute, string> = {
 export const pct = (p: number) => `${Math.round(p * 100)}%`;
 export const num = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
 
+const STATUS_LABEL: Record<string, string> = { marked: 'Marked', vengeance: 'en Vengeance (próximo Attack: doble N)' };
+
 export function describeEvent(s: CombatState, e: DomainEvent): string | null {
   const name = (uid: string) => s.units.find((u) => u.uid === uid)?.name ?? uid;
   switch (e.type) {
@@ -28,7 +30,13 @@ export function describeEvent(s: CombatState, e: DomainEvent): string | null {
     case 'healed':
       return `${name(e.targetUid)} recupera ${e.amount} HP`;
     case 'statusApplied':
-      return `${name(e.targetUid)} queda ${e.statusId === 'marked' ? 'Marked' : e.statusId}`;
+      return `${name(e.targetUid)} queda ${STATUS_LABEL[e.statusId] ?? e.statusId}`;
+    case 'maxHpChanged':
+      return `${name(e.uid)} ${e.delta > 0 ? 'gana' : 'pierde'} ${Math.abs(e.delta)} de Max HP`;
+    case 'deathAverted':
+      return `${e.source}: ${name(e.uid)} no cae y recupera todo su HP`;
+    case 'damagePrevented':
+      return `${e.source}: ${name(e.uid)} evita ${e.amount} de daño`;
     case 'unitDied':
       return `${name(e.uid)} cae`;
     case 'xpGained':

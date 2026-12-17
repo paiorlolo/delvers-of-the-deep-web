@@ -25,6 +25,9 @@ export function holdAfter(e: DomainEvent): number {
     case 'damageDealt':
     case 'healed':
     case 'statusApplied':
+    case 'maxHpChanged':
+    case 'deathAverted':
+    case 'damagePrevented':
       return 950;
     case 'unitDied':
       return 1000;
@@ -62,6 +65,14 @@ export function project(p: Playback, final: CombatState): CombatState {
         const u = unit(e.targetUid);
         const st = final.units.find((x) => x.uid === e.targetUid)?.statuses.find((x) => x.def.id === e.statusId);
         if (u && st && !u.statuses.some((x) => x.def.id === e.statusId)) u.statuses.push(structuredClone(st));
+        break;
+      }
+      case 'maxHpChanged': {
+        const u = unit(e.uid);
+        if (u) {
+          u.maxHp += e.delta;
+          u.hp = Math.min(u.hp, u.maxHp);
+        }
         break;
       }
       case 'attachmentsLost': {

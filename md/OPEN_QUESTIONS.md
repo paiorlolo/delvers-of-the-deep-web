@@ -48,3 +48,15 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Manivela con Time 9**: queda deshabilitada (no se canjea) mientras no se decida si se prohíbe o se pierde el Time (ver "Time máximo 9" arriba). También queda deshabilitada con menos de 5 XP.
 - **Entrenar**: ¿qué objeto de la escena lo representa?
 - **Volver del combate (implementación provisional)**: al ganar se suma el XP del combate, los Heroes muertos salen de la Party con sus Attachments y los sobrevivientes se curan del todo (como en el regreso al Hall). Los Monsters enfrentados quedan Seen y cuentan como descubrimientos. Descender no consume Time todavía. Cada descenso repite el mismo Encounter de prueba, lo que choca con la unicidad por Session; se resuelve con las Rooms.
+
+## Roster de Heroes (2026-12-17)
+- **Habilidades sin implementar** (Rodrigo: "lo resolveremos más adelante"): Move, acciones "Turn", cartas del Inn, CM y otros jugadores o Parties, descartar Attachments, reclutamiento y Rooms. La lista completa está en CONTENT_DESIGN (columna "Implementada").
+- **Elección de objetivo** en habilidades de combate (Nyssa Fen, Osric Mildhand, Penitent, Squire Hob, Malric the Cruel, Acolyte Teodor, Brother Calix): ¿elige el jugador o una regla automática (por ejemplo, la de Shepherd: el de menos HP)?
+- **Corvin the Herald**: ¿qué son "sus dados verdes" en el sistema de Checks?
+- **Craven**: ¿qué significa huir del combate (volver al Hall con toda la Party)?
+- **Rowan Blackfox**: ¿el jugador elige qué intentos repetir?
+- **Hollis Spellbreaker**: los Treasures solo dan XP, así que la habilidad no tiene efecto. Hay que rediseñarla.
+- **Father Lucian Vell**: usar un Prayer y un Spell en la misma acción contradice "ataca o activa un Attachment".
+- **Heroes de prueba en el pool**: siguen junto al roster (Warrior, Rogue, Mage, Cleric). ¿Se quitan del pool de Nueva partida?
+- **Balance**: con HP 2–5 un Hero solo contra el Encounter de prueba (Ghoul 5 HP, Skeleton y Crypt Rat) suele caer rápido.
+- **Interpretaciones de trabajo**: Lone Zealot cuenta solo a los Heroes vivos del combate; Ward of Faith tira por cada daño recibido, también para Ansel; Second Breath se puede repetir en cada caída; Quickcast da la acción extra solo si la acción fue un Spell.
