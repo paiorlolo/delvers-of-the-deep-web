@@ -1,8 +1,9 @@
 // Estado de Game Session (GAME_RULES: "Session y Hall"). Por ahora solo el inicio:
 // un Hero aleatorio de todo el pool con un Attachment aleatorio de su tipo y Time 5.
-// Pendientes (OPEN_QUESTIONS): XP inicial, Level, Depth inicial, guardado/reanudación.
+// XP inicial 30 (Rodrigo, 2026-12-17). Pendientes (OPEN_QUESTIONS): Level, Depth inicial, guardado/reanudación.
 
 import { ATTACHMENTS, HEROES } from '../content/provisional';
+import { stateOf, type Bitacora } from './bitacora';
 import { heroUnit } from './combat';
 import { createRng, pick, type RngState } from './rng';
 import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, Unit } from './types';
@@ -19,6 +20,12 @@ export const STARTING_TIME = 5;
 export const MAX_TIME = 9;
 /** Capacidad de la Bag compartida (GAME_RULES: Attachments). */
 export const BAG_CAPACITY = 3;
+/** XP con el que empieza cada partida (Rodrigo, 2026-12-17). */
+export const STARTING_XP = 30;
+/** Máximo de Attachments de la Party, sumando Bag y equipados (Rodrigo, 2026-12-17). */
+export const MAX_PARTY_ATTACHMENTS = 10;
+/** Máximo base de Heroes en la Party (GAME_RULES: Party). */
+export const MAX_PARTY_SIZE = 5;
 
 export interface PartyMember {
   heroId: string;
@@ -31,7 +38,7 @@ export interface SessionState {
   seed: number;
   rng: RngState;
   time: number;
-  /** XP compartido. XP inicial: pendiente (OPEN_QUESTIONS); provisionalmente 0. */
+  /** XP compartido. Empieza en STARTING_XP. */
   xp: number;
   party: PartyMember[];
   bag: string[];
@@ -56,7 +63,7 @@ export function createSession(
     seed,
     rng,
     time: STARTING_TIME,
-    xp: 0,
+    xp: STARTING_XP,
     party: [{ heroId: hero.id, hp: unit.maxHp, attachments: [att.id] }],
     bag: [],
     discovered: [hero.id, att.id],
@@ -67,3 +74,14 @@ export function createSession(
 export function partyUnits(s: SessionState): Unit[] {
   return s.party.map((m) => ({ ...heroUnit(m.heroId, m.attachments), hp: m.hp }));
 }
+
+/** Attachments de la Party: equipados por todos los Heroes más los de la Bag. */
+export const partyAttachmentCount = (s: SessionState): number =>
+  s.bag.length + s.party.reduce((n, m) => n + m.attachments.length, 0);
+
+/**
+ * Descubrimientos nuevos: lo que se registraría en la Bitácora si se saliera ahora con éxito,
+ * descontando lo que ya está Registered (Rodrigo, 2026-12-17).
+ */
+export const newDiscoveries = (s: SessionState, b: Bitacora): string[] =>
+  s.discovered.filter((id) => stateOf(b, id) !== 'registered');

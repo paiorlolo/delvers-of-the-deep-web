@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES } from '../content/provisional';
 import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, stateOf } from './bitacora';
-import { createSession, partyUnits, STARTING_TIME } from './session';
+import { createSession, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 
 const TYPE_BY_CLASS = { warrior: 'item', rogue: 'tactic', mage: 'spell', cleric: 'prayer' } as const;
@@ -18,6 +18,7 @@ describe('Nueva partida', () => {
       expect(ATTACHMENT_BY_ID.get(m.attachments[0]!)!.type).toBe(TYPE_BY_CLASS[def.heroClass]);
       expect(m.hp).toBe(def.maxHp);
       expect(s.time).toBe(STARTING_TIME);
+      expect(s.xp).toBe(STARTING_XP);
       expect(s.bag).toEqual([]);
     }
   });
@@ -44,6 +45,23 @@ describe('Nueva partida', () => {
         if (req) expect(u.base[req.attribute].n).toBeGreaterThanOrEqual(req.minN);
       }
     }
+  });
+});
+
+describe('Barra de la entrada', () => {
+  it('empieza con 30 XP y cuenta Attachments equipados más Bag', () => {
+    const s = createSession(3);
+    expect(STARTING_XP).toBe(30);
+    expect(partyAttachmentCount(s)).toBe(1);
+    expect(partyAttachmentCount({ ...s, bag: ['a', 'b'] })).toBe(3);
+  });
+
+  it('los descubrimientos nuevos descuentan solo lo ya Registered', () => {
+    const s = createSession(3);
+    const [hero, att] = s.discovered as [string, string];
+    expect(newDiscoveries(s, emptyBitacora())).toEqual([hero, att]);
+    expect(newDiscoveries(s, markSeen(emptyBitacora(), [hero, att]))).toEqual([hero, att]);
+    expect(newDiscoveries(s, markRegistered(emptyBitacora(), [hero]))).toEqual([att]);
   });
 });
 

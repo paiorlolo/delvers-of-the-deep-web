@@ -29,3 +29,9 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
   - **Attachment inicial sorteado por tipo** (Rodrigo, 2026-12-15): se sortea entre todos los Attachments del tipo de su clase (Warrior/Item, Rogue/Tactic, Mage/Spell, Cleric/Prayer), como dice GAME_RULES. El `startingAttachment` fijo del contenido de prueba solo se usa en el combate de prueba de Etapa 1.
   - La **Bitácora** tiene una pestaña por tipo de entidad (Heroes, Items, Tactics, Spells, Prayers, Monsters, Traps, Curses, Treasures). Las habilidades pasivas no tienen pestaña.
   - Cada pestaña muestra todas las entidades existentes: Registered en color, Seen como silueta (sombra), Unknown con signo de pregunta.
+
+## 2026-12-17 — aprobadas por Rodrigo
+- **XP inicial**: cada partida nueva empieza con 30 XP.
+- **Máximo de Attachments de la Party**: 10 en total, sumando los de la Bag y los equipados por todos los Heroes.
+- **Barra superior de la entrada de la cueva**: muestra Time (actual/máx.), Attachments de la Party (actual/10), Heroes de la Party (actual/5), XP y cantidad de descubrimientos nuevos.
+- **Descubrimientos nuevos**: lo que se escribiría en la Bitácora como conocido si se saliera de la partida con éxito en ese momento, descontando lo que ya está registrado. Interpretación de trabajo: "ya escrito" = Registered; lo que está solo Seen de partidas anteriores sigue contando como nuevo.

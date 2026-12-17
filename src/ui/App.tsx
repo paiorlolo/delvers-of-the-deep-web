@@ -33,7 +33,7 @@ export function App() {
     case 'bitacora':
       return <BitacoraScreen bitacora={bitacora} onBack={() => setScreen('menu')} />;
     case 'entrance':
-      return session ? <EntranceScreen session={session} onQuit={() => { setSession(null); setScreen('menu'); }} /> : null;
+      return session ? <EntranceScreen session={session} bitacora={bitacora} onQuit={() => { setSession(null); setScreen('menu'); }} /> : null;
     case 'combat':
       return <CombatScreen onExit={() => setScreen('menu')} />;
     default:

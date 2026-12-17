@@ -71,6 +71,7 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 
 ## Menú, entrada de la cueva y Bitácora (2026-12-15)
 - **Entrada de la cueva** (`art/CaveEntrance.tsx`): ladera de roca en masas planas, boca de la cueva casi negra con escalones que se pierden en la oscuridad, estalactitas en el dintel, dos antorchas con llama plana amarilla (parpadeo leve, desactivado con `prefers-reduced-motion`) y luna pálida. Es el fondo del menú (con un velo oscuro) y de la pantalla de entrada.
+- **Barra superior de la entrada** (2026-12-17): a la derecha, de izquierda a derecha, Time (reloj de arena), Attachments (pila de cartas violeta), Party (dos siluetas), XP (estrella) y descubrimientos nuevos (libro abierto con destello amarillo). Los máximos van en chico y gris (`5/9`, `1/10`, `1/5`).
 - **Menú**: logo grande en Impact crema con sombra plana desplazada; botones en papel con filete negro.
 - **Bitácora**: pestañas con una franja del color del tipo (Hero crema, Item amarillo, Tactic verde, Spell rojo, Prayer azul, Monster gris, Trap violeta, Curse marrón, Treasure dorado). Entradas como cartas pequeñas:
   - Registered: marco del color de la entidad e ilustración a color.

@@ -1,6 +1,6 @@
 # Open Design Questions
 No resolver silenciosamente. Priorizar las que bloqueen la siguiente implementación.
-- XP inicial, Level inicial, incrementos y máximo de Level, HP al entrenar.
+- ~~XP inicial~~ (resuelto 2026-12-17: 30), Level inicial, incrementos y máximo de Level, HP al entrenar.
 - Time de descenso/avance y fórmula de regreso; cuándo se puede comprar Time; resolución al llegar a cero durante acciones.
 - Depth inicial, incremento al volver a descender, cantidad inicial y distribución de Encounters; límite de Monsters (5 histórico).
 - Decks: reposición, (duplicados: resuelto, no existen; ver DESIGN_DECISIONS), descarte, agotamiento, distribución de dado 1–4; reclutas con Starting Attachment o no, reemplazo (duplicados: resuelto, no existen).
@@ -38,5 +38,8 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **¿El Hero inicial cuenta como visto?** Implementado provisionalmente: al empezar la partida, el Hero inicial y su Attachment quedan Seen en la Bitácora. Forma parte de "qué significa visto".
 - **¿Qué muestra una entrada Seen?** Implementado: silueta y nombre; sin Stats ni efecto. ¿Se oculta también el nombre?
 - **Entrada de la cueva vs Hall**: ¿la entrada de la cueva es el Hall (reclutar, comprar, entrenar) o una pantalla distinta previa? Hoy muestra la Party, Time y XP, con "Descender" deshabilitado.
-- **XP inicial**: se muestra 0 hasta que se defina.
 - **Abandonar partida**: hoy vuelve al menú sin registrar nada (los Seen ya marcados se conservan). ¿Debe contar como fracaso?
+
+## Barra de la entrada (2026-12-17)
+- **Máximo 10 Attachments vs capacidades anteriores**: con 5 slots por Hero y Bag de 3, 5 Heroes llegarían a 28. ¿El tope de 10 reemplaza a la Bag de 3 o conviven (la Bag sigue limitada a 3 dentro del total)? ¿Qué pasa al llegar a 10 con un Treasure o una Curse obligatoria (¿las Curses cuentan para el tope?)?
+- **Descubrimientos nuevos**: ¿cuentan las entidades ya Seen de partidas anteriores? Implementado: sí, solo se descuentan las Registered.

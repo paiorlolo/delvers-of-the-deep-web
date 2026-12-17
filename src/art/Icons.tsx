@@ -131,3 +131,70 @@ export function TimeIcon({ size = 30 }: { size?: number }) {
     </IconShell>
   );
 }
+
+const D2 = {
+  cardBack: organic([[6, 7], [19, 4], [24, 24], [11, 27]], 101, 0.25, 0, 0.35),
+  cardFront: organic([[11, 6], [25, 6], [25, 28], [11, 28]], 102, 0.25, 0, 0.35),
+  cardGem: blob(18, 17, 3.6, 4.6, 103, 0.05, 7),
+  headBack: blob(22, 10, 4.5, 4.8, 104, 0.06, 8),
+  bodyBack: organic([[15, 27], [16, 18], [22, 15.5], [28, 18], [29, 27]], 105, 0.25, 0, 0.5),
+  headFront: blob(12, 12, 5, 5.3, 106, 0.06, 8),
+  bodyFront: organic([[3, 29], [4.5, 21], [12, 18], [19.5, 21], [21, 29]], 107, 0.25, 0, 0.5),
+  bookLeft: organic([[3, 8], [10, 6], [16, 9], [16, 27], [10, 24.5], [3, 26]], 108, 0.2, 0, 0.4),
+  bookRight: organic([[16, 9], [22, 6], [29, 8], [29, 26], [22, 24.5], [16, 27]], 109, 0.2, 0, 0.4),
+  spark: organic(
+    Array.from({ length: 8 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 4;
+      const r = i % 2 === 0 ? 6.5 : 2.4;
+      return [22.5 + Math.cos(a) * r, 15 + Math.sin(a) * r] as [number, number];
+    }),
+    110, 0.1, 0, 0.3,
+  ),
+};
+
+/** Pila de cartas: Attachments de la Party (equipados + Bag). */
+export function AttachmentsIcon({ size = 30 }: { size?: number }) {
+  return (
+    <IconShell hue="violet" size={size} title="Attachments">
+      {(t) => (
+        <>
+          <path d={D2.cardBack} fill={t.shade} />
+          <path d={D2.cardFront} fill={t.light} />
+          <path d={D2.cardGem} fill={t.fill} />
+        </>
+      )}
+    </IconShell>
+  );
+}
+
+/** Dos siluetas: Heroes de la Party. */
+export function PartyIcon({ size = 30 }: { size?: number }) {
+  return (
+    <IconShell hue="skin" size={size} title="Party">
+      {(t) => (
+        <>
+          <path d={D2.bodyBack} fill={t.shade} />
+          <path d={D2.headBack} fill={t.shade} />
+          <path d={D2.bodyFront} fill={t.fill} />
+          <path d={D2.headFront} fill={t.light} />
+        </>
+      )}
+    </IconShell>
+  );
+}
+
+/** Libro abierto con destello: descubrimientos nuevos para la Bitácora. */
+export function DiscoveryIcon({ size = 30 }: { size?: number }) {
+  return (
+    <IconShell hue="brown" size={size} title="Descubrimientos">
+      {(t) => (
+        <>
+          <path d={D2.bookLeft} fill={t.light} />
+          <path d={D2.bookRight} fill={HUES.bone.light} />
+          <path d={stroke([[16, 9.5], [16, 26.5]])} stroke={t.shade} strokeWidth={1.4} fill="none" />
+          <path d={D2.spark} fill={HUES.yellow.fill} />
+        </>
+      )}
+    </IconShell>
+  );
+}

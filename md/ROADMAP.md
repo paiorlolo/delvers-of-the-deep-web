@@ -22,3 +22,4 @@ Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Tre
 
 ## Menú principal, entrada de la cueva y Bitácora (2026-12-15)
 **Estado:** implementado. Adelanta parte del punto 5 (Bitácora de tres estados y persistencia local de la Bitácora) y el inicio de Session del punto 2. Todavía faltan el Hall, el descenso, la extracción (que registra) y el guardado de la Session.
+**2026-12-17:** barra superior de la entrada con Time, Attachments (x/10), Party (x/5), XP (empieza en 30) y descubrimientos nuevos.

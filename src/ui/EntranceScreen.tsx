@@ -2,18 +2,29 @@
 // Hall, Inn, compras y descenso todavía no existen (ROADMAP); sus botones se muestran deshabilitados.
 
 import { CaveEntrance } from '../art/CaveEntrance';
-import { TimeIcon, XpIcon } from '../art/Icons';
+import { AttachmentsIcon, DiscoveryIcon, PartyIcon, TimeIcon, XpIcon } from '../art/Icons';
 import { getAttachment } from '../content/provisional';
-import { MAX_TIME, partyUnits, type SessionState } from '../domain/session';
+import type { Bitacora } from '../domain/bitacora';
+import {
+  MAX_PARTY_ATTACHMENTS,
+  MAX_PARTY_SIZE,
+  MAX_TIME,
+  newDiscoveries,
+  partyAttachmentCount,
+  partyUnits,
+  type SessionState,
+} from '../domain/session';
 import { Stage } from './Stage';
 import { UnitCard } from './UnitCard';
 
 const TYPE_LABEL = { item: 'Item', tactic: 'Tactic', spell: 'Spell', prayer: 'Prayer' } as const;
 
-export function EntranceScreen({ session, onQuit }: { session: SessionState; onQuit: () => void }) {
+export function EntranceScreen({ session, bitacora, onQuit }: { session: SessionState; bitacora: Bitacora; onQuit: () => void }) {
   const units = partyUnits(session);
   const hero = units[0]!;
   const att = getAttachment(session.party[0]!.attachments[0]!);
+  const attCount = partyAttachmentCount(session);
+  const discoveries = newDiscoveries(session, bitacora).length;
 
   return (
     <Stage>
@@ -25,12 +36,21 @@ export function EntranceScreen({ session, onQuit }: { session: SessionState; onQ
           <span className="xp" title={`Time ${session.time} de ${MAX_TIME}: al llegar a 0, la partida fracasa.`}>
             <TimeIcon size={44} /> {session.time}<small className="xp__max">/{MAX_TIME}</small>
           </span>
+          <span className="xp" title={`Attachments de la Party, equipados y en la Bag: ${attCount} de ${MAX_PARTY_ATTACHMENTS}.`}>
+            <AttachmentsIcon size={44} /> {attCount}<small className="xp__max">/{MAX_PARTY_ATTACHMENTS}</small>
+          </span>
+          <span className="xp" title={`Heroes en la Party: ${session.party.length} de ${MAX_PARTY_SIZE}.`}>
+            <PartyIcon size={44} /> {session.party.length}<small className="xp__max">/{MAX_PARTY_SIZE}</small>
+          </span>
           <span className="xp" title="XP compartido de la Party"><XpIcon size={44} /> {session.xp}</span>
+          <span className="xp" title="Descubrimientos nuevos: se registrarán en la Bitácora si salís por la puerta con vida.">
+            <DiscoveryIcon size={44} /> {discoveries}
+          </span>
         </div>
       </header>
 
       <section className="entrance__party">
-        <div className="ribbon entrance__ribbon">Party · 1 Hero</div>
+        <div className="ribbon entrance__ribbon">Party · {units.length} {units.length === 1 ? 'Hero' : 'Heroes'}</div>
         <div className="entrance__cards">
           {units.map((u) => (
             <UnitCard key={u.uid} unit={u} units={units} expanded state="idle" targetable={false} hovered={false} flashes={[]} />
