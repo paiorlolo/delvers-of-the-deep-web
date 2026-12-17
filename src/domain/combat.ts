@@ -38,11 +38,15 @@ export type Command =
 
 export function createCombat(seed: number, heroIds: string[], monsterIds: string[]): CombatState {
   assertUnique(heroIds, 'Heroes');
+  const heroes = heroIds.map((id) => heroUnit(id, [getHeroDef(id).startingAttachment, ...(EXTRA_LOADOUT[id] ?? [])]));
+  return createCombatWith(seed, heroes, monsterIds);
+}
+
+/** Combate con Heroes ya armados (por ejemplo, la Party de la Session con su HP actual). */
+export function createCombatWith(seed: number, heroes: readonly Unit[], monsterIds: string[]): CombatState {
+  assertUnique(heroes.map((h) => h.defId), 'Heroes');
   assertUnique(monsterIds, 'Monsters');
-  const units: Unit[] = [
-    ...heroIds.map((id) => heroUnit(id, [getHeroDef(id).startingAttachment, ...(EXTRA_LOADOUT[id] ?? [])])),
-    ...monsterIds.map(monsterUnit),
-  ];
+  const units: Unit[] = [...heroes.map((h) => structuredClone(h)), ...monsterIds.map(monsterUnit)];
   assertUnique(units.flatMap((u) => u.attachments), 'Attachments');
   const state: CombatState = {
     round: 1, units, rng: createRng(seed), xp: 0, acted: [], turn: 'monster',

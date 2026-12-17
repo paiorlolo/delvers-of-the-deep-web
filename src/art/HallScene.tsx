@@ -183,22 +183,39 @@ function Crank({ turns }: { turns: number }) {
   );
 }
 
-/** Escalera que baja a las profundidades: arco lateral con escalones que se pierden en lo oscuro. */
+/**
+ * Escalera que baja a las profundidades: el suelo se abre bajo el arco y los escalones se hunden
+ * por debajo de la línea del suelo, cada uno más angosto y más oscuro, hasta perderse en lo negro.
+ */
 function Stairs() {
-  const cx = 610;
-  const n = 7;
+  const cx = 595;
+  const n = 6;
+  const top = FL - 4; // borde superior del pozo (umbral del arco)
+  const depth = 150;
+  const wTop = 200;
+  const wBot = 120;
+  const halfAt = (y: number) => (wTop + (wBot - wTop) * ((y - top) / depth)) / 2;
   return (
     <g>
       <path d={arch(cx, FL + 4, 260, 380, 800)} fill={ROCK_LIGHT} />
       <path d={arch(cx, FL + 4, 205, 335, 801)} fill={MOUTH} />
+      {/* Pozo en el suelo con sus bordes de piedra */}
+      <path d={organic([[cx - wTop / 2 - 14, top], [cx + wTop / 2 + 14, top], [cx + wBot / 2 + 12, top + depth + 4], [cx - wBot / 2 - 12, top + depth + 4]], 830, 1.5, 0, 0.4)} fill={ROCK_LIGHT} />
+      <path d={organic([[cx - wTop / 2, top], [cx + wTop / 2, top], [cx + wBot / 2, top + depth], [cx - wBot / 2, top + depth]], 831, 1, 0, 0.4)} fill={MOUTH} />
       {Array.from({ length: n }, (_, i) => {
-        const t = i / n;
-        const y1 = FL + 4 - i * 34;
-        const y0 = y1 - 24;
-        const w = 200 - 100 * t;
-        return <path key={i} d={organic([[cx - w / 2, y0], [cx + w / 2, y0], [cx + w / 2 + 6, y1], [cx - w / 2 - 6, y1]], 810 + i, 1.5, 0, 0.4)} fill="#4a5860" opacity={1 - t * 0.9} />;
+        const y0 = top + 4 + i * 24;
+        const y1 = y0 + 15;
+        const h0 = halfAt(y0) - 4;
+        const h1 = halfAt(y1) - 4;
+        return (
+          <g key={i} opacity={1 - i * 0.16}>
+            {/* Huella (pálida) y contrahuella (oscura) de cada escalón */}
+            <path d={organic([[cx - h0, y0], [cx + h0, y0], [cx + h1, y1 - 5], [cx - h1, y1 - 5]], 810 + i, 1, 0, 0.4)} fill="#5c6c74" />
+            <path d={organic([[cx - h1, y1 - 5], [cx + h1, y1 - 5], [cx + h1, y1], [cx - h1, y1]], 840 + i, 0.6, 0, 0.4)} fill="#36434a" />
+          </g>
+        );
       })}
-      {/* Rejas abiertas y cadena */}
+      {/* Rejas abiertas y clave */}
       <path d={stroke([[cx - 130, 360], [cx - 130, FL]])} stroke={HUES.steel.shade} strokeWidth={6} fill="none" />
       <path d={stroke([[cx + 130, 360], [cx + 130, FL]])} stroke={HUES.steel.shade} strokeWidth={6} fill="none" />
       <path d={organic([[cx - 22, 268], [cx + 22, 268], [cx + 14, 304], [cx - 14, 304]], 820, 2, 0, 0.4)} fill={ROCK_LIGHT} />
@@ -385,8 +402,8 @@ export function HallScene({ doorOpen, crankTurns, enabled, labels, onAction, onH
     <svg className="backdrop hall-scene" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
       <Room />
       {o('recruit', quad(60, 195, 330, 465), <Corkboard />)}
-      {o('deck-item', quad(325, 495, 515, FL + 20), <Chest />, { cx: 420, k: 1.2, dx: -45 })}
-      {o('descend', quad(470, 270, 750, FL + 10), <Stairs />)}
+      {o('deck-item', quad(325, 495, 515, FL + 20), <Chest />, { cx: 420, k: 1.2, dx: -60 })}
+      {o('descend', quad(460, 270, 730, FL + 150), <Stairs />)}
       {o('exit', quad(760, 130, 1160, FL + 10), <ExitDoor open={doorOpen} />)}
       {o('crank', quad(1186, 450, 1310, 620), <Crank turns={crankTurns} />)}
       {o('deck-spell', quad(1285, 440, 1432, FL + 16), <Lectern />, { cx: 1356, k: 1.3 })}

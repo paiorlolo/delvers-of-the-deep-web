@@ -1,6 +1,6 @@
 // Entrada de la cueva: escena interactiva donde cada objeto es una acción (Rodrigo, 2026-12-17).
-// Funcionan la manivela (XP → Time) y la puerta de salida (extracción). Descender, Decks y
-// reclutamiento ya están dibujados pero todavía no hacen nada (ROADMAP).
+// Funcionan la manivela (XP → Time), la puerta de salida (extracción) y la escalera (por ahora,
+// combate directo). Decks y reclutamiento ya están dibujados pero todavía no hacen nada (ROADMAP).
 
 import { useState } from 'react';
 import { AttachmentsIcon, DiscoveryIcon, PartyIcon, TimeIcon, XpIcon } from '../art/Icons';
@@ -25,12 +25,12 @@ interface Props {
   bitacora: Bitacora;
   onBuyTime: () => void;
   onExit: () => void;
-  onQuit: () => void;
+  onDescend: () => void;
 }
 
 const SOON = 'Todavía no está implementado.';
 
-export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onQuit }: Props) {
+export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend }: Props) {
   const [hover, setHover] = useState<HallAction | null>(null);
   const [crankTurns, setCrankTurns] = useState(0);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -49,7 +49,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onQuit }:
       enabled: true,
     },
     crank: { title: 'Manivela de la puerta', text: `Gastar ${TIME_COST_XP} XP para ganar 1 Time. ${crankWhy}`, enabled: canCrank },
-    descend: { title: 'Descender', text: `Adentrarse en las profundidades de la cripta. ${SOON}`, enabled: false },
+    descend: { title: 'Descender', text: 'Adentrarse en las profundidades de la cripta. Por ahora lleva directo a un combate.', enabled: true },
     'deck-spell': { title: 'Libro de hechizos', text: `Robar un Spell. ${SOON}`, enabled: false },
     'deck-item': { title: 'Cofre del tesoro', text: `Robar un Item. ${SOON}`, enabled: false },
     'deck-prayer': { title: 'Altar', text: `Robar una Prayer. ${SOON}`, enabled: false },
@@ -65,6 +65,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onQuit }:
       setCrankTurns((n) => n + 1);
       onBuyTime();
     } else if (a === 'exit') setConfirmExit(true);
+    else if (a === 'descend') onDescend();
   };
 
   const shown = hover ? info[hover] : null;
@@ -115,8 +116,6 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onQuit }:
           <UnitCard key={u.uid} unit={u} units={units} expanded={false} state="idle" targetable={false} hovered={false} flashes={[]} />
         ))}
       </section>
-
-      <button className="btn btn--ghost btn--small hall-quit" onClick={onQuit}>Abandonar partida</button>
 
       {confirmExit && (
         <div className="overlay">

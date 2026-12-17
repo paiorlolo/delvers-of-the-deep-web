@@ -2,9 +2,9 @@
 // un Hero aleatorio de todo el pool con un Attachment aleatorio de su tipo y Time 5.
 // XP inicial 30 (Rodrigo, 2026-12-17). Pendientes (OPEN_QUESTIONS): Level, Depth inicial, guardado/reanudación.
 
-import { ATTACHMENTS, HEROES } from '../content/provisional';
+import { ATTACHMENTS, HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
-import { heroUnit } from './combat';
+import { heroUnit, type CombatState } from './combat';
 import { createRng, pick, type RngState } from './rng';
 import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, Unit } from './types';
 
@@ -98,3 +98,26 @@ export const canBuyTime = (s: SessionState): boolean => s.xp >= TIME_COST_XP && 
 /** Manivela de la puerta: 5 XP por 1 Time. Sin efecto si no se puede. */
 export const buyTime = (s: SessionState): SessionState =>
   canBuyTime(s) ? { ...s, xp: s.xp - TIME_COST_XP, time: s.time + 1 } : s;
+
+/**
+ * Descender (provisional, Rodrigo 2026-12-17): mientras no existan Rooms, lleva directo al
+ * combate contra el Encounter de prueba. Los Monsters quedan entre lo descubierto en la Session.
+ * Costo en Time de descender: pendiente (OPEN_QUESTIONS); por ahora no consume Time.
+ */
+export function startDescent(s: SessionState, monsters: readonly string[] = TEST_ENCOUNTER): { session: SessionState; monsters: string[] } {
+  const discovered = [...s.discovered, ...monsters.filter((id) => !s.discovered.includes(id))];
+  return { session: { ...s, discovered }, monsters: [...monsters] };
+}
+
+/**
+ * Vuelta a la entrada tras ganar (GAME_RULES: Return): suma el XP del combate, retira a los
+ * Heroes muertos con sus Attachments y cura por completo a los sobrevivientes.
+ */
+export function returnFromCombat(s: SessionState, c: CombatState): SessionState {
+  const survivors = c.units.filter((u) => u.side === 'hero' && u.hp > 0);
+  return {
+    ...s,
+    xp: s.xp + c.xp,
+    party: survivors.map((u) => ({ heroId: u.defId, hp: u.maxHp, attachments: [...u.attachments] })),
+  };
+}

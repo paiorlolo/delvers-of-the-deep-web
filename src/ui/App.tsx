@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { markRegistered, markSeen, type Bitacora } from '../domain/bitacora';
-import { buyTime, createSession, type SessionState } from '../domain/session';
+import { buyTime, createSession, partyUnits, returnFromCombat, startDescent, type SessionState } from '../domain/session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { BitacoraScreen } from './BitacoraScreen';
 import { CombatScreen } from './CombatScreen';
 import { EntranceScreen } from './EntranceScreen';
 import { MainMenu } from './MainMenu';
 
-type Screen = 'menu' | 'bitacora' | 'entrance' | 'combat';
+type Screen = 'menu' | 'bitacora' | 'entrance' | 'descent' | 'combat';
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000);
 
@@ -17,6 +17,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [bitacora, setBitacora] = useState<Bitacora>(() => loadBitacora());
   const [session, setSession] = useState<SessionState | null>(null);
+  /** Monsters del combate al que se descendió (provisional hasta que existan Rooms). */
+  const [descent, setDescent] = useState<{ id: number; monsters: string[] } | null>(null);
 
   const newGame = () => {
     const s = createSession(newSeed());
@@ -43,6 +45,19 @@ export function App() {
     quit();
   };
 
+  // Descender: por ahora, combate directo contra el Encounter de prueba (Rodrigo, 2026-12-17).
+  // Los Monsters quedan Seen apenas se los enfrenta (criterio provisional de "visto").
+  const descend = () => {
+    if (!session) return;
+    const d = startDescent(session);
+    const b = markSeen(bitacora, d.monsters);
+    saveBitacora(b);
+    setBitacora(b);
+    setSession(d.session);
+    setDescent({ id: (descent?.id ?? 0) + 1, monsters: d.monsters });
+    setScreen('descent');
+  };
+
   switch (screen) {
     case 'bitacora':
       return <BitacoraScreen bitacora={bitacora} onBack={() => setScreen('menu')} />;
@@ -53,7 +68,23 @@ export function App() {
           bitacora={bitacora}
           onBuyTime={() => setSession(buyTime(session))}
           onExit={extract}
-          onQuit={quit}
+          onDescend={descend}
+        />
+      ) : null;
+    case 'descent':
+      return session && descent ? (
+        <CombatScreen
+          key={descent.id}
+          onExit={quit}
+          session={{
+            heroes: partyUnits(session),
+            monsters: descent.monsters,
+            onVictory: (c) => {
+              setSession(returnFromCombat(session, c));
+              setScreen('entrance');
+            },
+            onDefeat: quit,
+          }}
         />
       ) : null;
     case 'combat':

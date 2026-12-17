@@ -38,7 +38,6 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **¿El Hero inicial cuenta como visto?** Implementado provisionalmente: al empezar la partida, el Hero inicial y su Attachment quedan Seen en la Bitácora. Forma parte de "qué significa visto".
 - **¿Qué muestra una entrada Seen?** Implementado: silueta y nombre; sin Stats ni efecto. ¿Se oculta también el nombre?
 - **Entrada de la cueva vs Hall**: desde el 2026-12-17 la entrada reúne las acciones del Hall (reclutar, comprar, canjear Time, descender, salir). Interpretación de trabajo: la entrada **es** el Hall; confirmar. Entrenar todavía no tiene objeto en la escena.
-- **Abandonar partida**: hoy vuelve al menú sin registrar nada (los Seen ya marcados se conservan). ¿Debe contar como fracaso?
 
 ## Barra de la entrada (2026-12-17)
 - **Máximo 10 Attachments vs capacidades anteriores**: con 5 slots por Hero y Bag de 3, 5 Heroes llegarían a 28. ¿El tope de 10 reemplaza a la Bag de 3 o conviven (la Bag sigue limitada a 3 dentro del total)? ¿Qué pasa al llegar a 10 con un Treasure o una Curse obligatoria (¿las Curses cuentan para el tope?)?
@@ -48,4 +47,4 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Objeto de Tactics**: implementado como mesa de mapas con una daga clavada (propuesta de Claude). Confirmar o reemplazar.
 - **Manivela con Time 9**: queda deshabilitada (no se canjea) mientras no se decida si se prohíbe o se pierde el Time (ver "Time máximo 9" arriba). También queda deshabilitada con menos de 5 XP.
 - **Entrenar**: ¿qué objeto de la escena lo representa?
-- **Abandonar partida**: sigue como botón chico abajo a la derecha, fuera de la escena.
+- **Volver del combate (implementación provisional)**: al ganar se suma el XP del combate, los Heroes muertos salen de la Party con sus Attachments y los sobrevivientes se curan del todo (como en el regreso al Hall). Los Monsters enfrentados quedan Seen y cuentan como descubrimientos. Descender no consume Time todavía. Cada descenso repite el mismo Encounter de prueba, lo que choca con la unicidad por Session; se resuelve con las Rooms.

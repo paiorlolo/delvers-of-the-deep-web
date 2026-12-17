@@ -758,9 +758,9 @@ html, body, #root {
   left: 50%;
   top: 702px;
   transform: translateX(-50%);
-  min-width: 560px;
-  max-width: 900px;
-  padding: 10px 26px 12px;
+  /* Angosto para no tapar el pozo de la escalera (a la izquierda de la puerta). */
+  width: 500px;
+  padding: 10px 22px 12px;
   background: var(--paper);
   color: var(--ink);
   box-shadow: 0 0 0 3px var(--ink), 7px 7px 0 3px var(--ink);
@@ -783,7 +783,6 @@ html, body, #root {
   zoom: 1.25;
   z-index: 5;
 }
-.hall-quit { position: absolute; right: 40px; bottom: 30px; z-index: 5; }
 
 /* ---------- Bitácora ---------- */
 .tabs {

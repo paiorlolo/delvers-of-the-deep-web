@@ -5,6 +5,7 @@ import { HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import {
   apply,
   createCombat,
+  createCombatWith,
   getUnit,
   legalTargets,
   living,
@@ -49,11 +50,31 @@ function cardScale(boardW: number, heroes: number, monsters: number): number {
   return Math.min(byWidth, byHeight, 1.3);
 }
 
-/** Combate de prueba de Etapa 1 (Party fija contra el Encounter de prueba). */
-export function CombatScreen({ onExit }: { onExit: () => void }) {
+/** Tras ganar un combate de la partida, pausa con el cartel de victoria antes de volver a la entrada. */
+const RETURN_DELAY_MS = 2200;
+
+/** Combate de la partida: la Party de la Session contra los Monsters dados. */
+export interface SessionCombat {
+  heroes: Unit[];
+  monsters: string[];
+  /** Al ganar se vuelve solo a la entrada de la cueva. */
+  onVictory: (result: CombatState) => void;
+  /** Toda la Party cayó: la partida fracasa. */
+  onDefeat: () => void;
+}
+
+const testCombat = (seed: number) => createCombat(seed, HEROES.map((h) => h.id), TEST_ENCOUNTER);
+
+/**
+ * Pantalla de combate. Sin `session` es el combate de prueba de Etapa 1 (Party fija contra el
+ * Encounter de prueba, se puede repetir); con `session`, el combate de la partida al descender.
+ */
+export function CombatScreen({ onExit, session }: { onExit: () => void; session?: SessionCombat }) {
   const scale = useStageScale();
   const [seed, setSeed] = useState(newSeed);
-  const [state, setState] = useState<CombatState>(() => createCombat(seed, HEROES.map((h) => h.id), TEST_ENCOUNTER));
+  const [state, setState] = useState<CombatState>(() =>
+    session ? createCombatWith(seed, session.heroes, session.monsters) : testCombat(seed),
+  );
   const [playback, setPlayback] = useState<Playback | null>(null);
   /** Índice del log donde empezó el último comando (para el panel de resolución). */
   const [cmdFrom, setCmdFrom] = useState(0);
@@ -78,7 +99,7 @@ export function CombatScreen({ onExit }: { onExit: () => void }) {
   const restart = () => {
     const s = newSeed();
     setSeed(s);
-    setState(createCombat(s, HEROES.map((h) => h.id), TEST_ENCOUNTER));
+    setState(testCombat(s));
     setPlayback(null);
     setCmdFrom(0);
     setHeroUid(null);
@@ -207,6 +228,13 @@ export function CombatScreen({ onExit }: { onExit: () => void }) {
   const zoom = cardScale(boardW, heroes.length, monsters.length);
   const showOutcome = state.outcome && !busy;
 
+  // En la partida, la victoria vuelve sola a la entrada de la cueva tras una pausa.
+  useEffect(() => {
+    if (!session || !showOutcome || state.outcome !== 'victory') return;
+    const t = setTimeout(() => session.onVictory(state), RETURN_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [showOutcome]);
+
   return (
     <div className="viewport">
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
@@ -219,7 +247,7 @@ export function CombatScreen({ onExit }: { onExit: () => void }) {
           <div className="topbar__right">
             <span className="proto" title={`Semilla ${seed}`}>Prototipo · contenido provisional</span>
             <span className="xp"><XpIcon size={44} /> {view.xp}</span>
-            <button className="btn btn--small" onClick={onExit}>Menú</button>
+            {!session && <button className="btn btn--small" onClick={onExit}>Menú</button>}
           </div>
         </header>
 
@@ -263,10 +291,21 @@ export function CombatScreen({ onExit }: { onExit: () => void }) {
                   : 'Toda la Party cayó.'}
               </p>
               <p className="xp"><XpIcon size={44} /> {state.xp} ganados</p>
-              <div className="btn-row">
-                <button className="btn" onClick={restart}>Nuevo combate</button>
-                <button className="btn btn--ghost" onClick={onExit}>Menú</button>
-              </div>
+              {!session ? (
+                <div className="btn-row">
+                  <button className="btn" onClick={restart}>Nuevo combate</button>
+                  <button className="btn btn--ghost" onClick={onExit}>Menú</button>
+                </div>
+              ) : state.outcome === 'victory' ? (
+                <p>Volviendo a la entrada de la cueva…</p>
+              ) : (
+                <>
+                  <p>La partida fracasó. Lo visto queda como silueta en la Bitácora.</p>
+                  <div className="btn-row">
+                    <button className="btn" onClick={session.onDefeat}>Menú</button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         )}

@@ -38,7 +38,9 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Entrada de la cueva como escena interactiva**: en el centro, una ilustración donde cada objeto es a la vez dibujo y botón de una acción:
   - **Puerta de salida al exterior** (centro): dos hojas que se abren o cierran horizontalmente según el Time de la Party (abiertas del todo con Time 9, cerradas con 0). Hacer click es salir definitivamente: confirma, registra los descubrimientos en la Bitácora y termina la partida con éxito.
   - **Manivela** al lado de la puerta: gastar XP para ganar 1 Time (5 XP por 1 Time, según GAME_RULES). La puerta se abre un poco más.
-  - **Escalera hacia abajo**: descender a las profundidades de la cripta (todavía no hace nada).
+  - **Escalera hacia abajo**: descender a las profundidades de la cripta. Los escalones se hunden en un pozo bajo el arco (la escalera baja, no sube).
   - **Cuatro objetos de Deck** (todavía no hacen nada): libro de hechizos (Spells), cofre del tesoro (Items), altar (Prayers) y, para Tactics, una mesa de mapas con una daga clavada (propuesta de Claude, a confirmar).
   - **Tablón de corcho** con carteles de Heroes buscados y aventuras: reclutamiento (todavía no hace nada).
 - **Heroes abajo**: la Party se muestra en una fila horizontal abajo de todo, con las cartas en su vista colapsada (como en el combate).
+- **Descender, provisional** (Rodrigo, 2026-12-17): mientras no exista la navegación por Rooms, la escalera lleva directo a la pantalla de combate, con la Party de la partida (su HP y sus Attachments) contra el Encounter de prueba. Al ganar se vuelve automáticamente a la entrada de la cueva tras una pausa con el cartel de victoria. Si cae toda la Party, la partida fracasa (GAME_RULES) y se vuelve al menú.
+- **Sin botón de abandonar** (Rodrigo, 2026-12-17): la entrada no tiene botón "Abandonar partida"; la única salida es la puerta de la cripta. En el combate de la partida tampoco hay botón de menú.

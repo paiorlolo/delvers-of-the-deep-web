@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES } from '../content/provisional';
 import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, stateOf } from './bitacora';
-import { buyTime, canBuyTime, createSession, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
+import { buyTime, canBuyTime, createSession, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
+import { createCombatWith } from './combat';
 
 const TYPE_BY_CLASS = { warrior: 'item', rogue: 'tactic', mage: 'spell', cleric: 'prayer' } as const;
 
@@ -78,6 +79,31 @@ describe('Manivela: XP por Time', () => {
     expect(buyTime({ ...s, xp: 4 })).toEqual({ ...s, xp: 4 });
     expect(canBuyTime({ ...s, time: MAX_TIME })).toBe(false);
     expect(buyTime({ ...s, time: MAX_TIME }).xp).toBe(STARTING_XP);
+  });
+});
+
+describe('Descender (provisional: combate de prueba)', () => {
+  it('suma los Monsters a lo descubierto sin duplicar y no consume Time', () => {
+    const s = createSession(2);
+    const { session, monsters } = startDescent(s, ['mon.test.ghoul', 'mon.test.skeleton']);
+    expect(monsters).toEqual(['mon.test.ghoul', 'mon.test.skeleton']);
+    expect(session.discovered).toEqual([...s.discovered, 'mon.test.ghoul', 'mon.test.skeleton']);
+    expect(session.time).toBe(s.time);
+    expect(startDescent(session, ['mon.test.ghoul']).session.discovered).toEqual(session.discovered);
+  });
+
+  it('el combate usa la Party de la Session y al volver suma XP, cura y retira a los muertos', () => {
+    let s = createSession(2);
+    const extra = createSession(9).party[0]!;
+    s = { ...s, party: [{ ...s.party[0]!, hp: 1 }, extra] };
+    const c = createCombatWith(1, partyUnits(s), ['mon.test.ghoul']);
+    expect(c.units.find((u) => u.defId === s.party[0]!.heroId)!.hp).toBe(1);
+    const dead = c.units.map((u) => (u.defId === extra.heroId ? { ...u, hp: 0 } : u));
+    const back = returnFromCombat(s, { ...c, units: dead, xp: 7 });
+    expect(back.xp).toBe(s.xp + 7);
+    expect(back.party.map((m) => m.heroId)).toEqual([s.party[0]!.heroId]);
+    expect(back.party[0]!.hp).toBe(partyUnits(back)[0]!.maxHp);
+    expect(back.party[0]!.attachments).toEqual(s.party[0]!.attachments);
   });
 });
 
