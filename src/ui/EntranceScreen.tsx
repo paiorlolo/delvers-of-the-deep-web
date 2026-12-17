@@ -1,34 +1,84 @@
-// Entrada de la cueva: inicio de la Game Session con el Hero asignado.
-// Hall, Inn, compras y descenso todavía no existen (ROADMAP); sus botones se muestran deshabilitados.
+// Entrada de la cueva: escena interactiva donde cada objeto es una acción (Rodrigo, 2026-12-17).
+// Funcionan la manivela (XP → Time) y la puerta de salida (extracción). Descender, Decks y
+// reclutamiento ya están dibujados pero todavía no hacen nada (ROADMAP).
 
-import { CaveEntrance } from '../art/CaveEntrance';
+import { useState } from 'react';
 import { AttachmentsIcon, DiscoveryIcon, PartyIcon, TimeIcon, XpIcon } from '../art/Icons';
-import { getAttachment } from '../content/provisional';
+import { HallScene, type HallAction } from '../art/HallScene';
 import type { Bitacora } from '../domain/bitacora';
 import {
+  canBuyTime,
   MAX_PARTY_ATTACHMENTS,
   MAX_PARTY_SIZE,
   MAX_TIME,
   newDiscoveries,
   partyAttachmentCount,
   partyUnits,
+  TIME_COST_XP,
   type SessionState,
 } from '../domain/session';
 import { Stage } from './Stage';
 import { UnitCard } from './UnitCard';
 
-const TYPE_LABEL = { item: 'Item', tactic: 'Tactic', spell: 'Spell', prayer: 'Prayer' } as const;
+interface Props {
+  session: SessionState;
+  bitacora: Bitacora;
+  onBuyTime: () => void;
+  onExit: () => void;
+  onQuit: () => void;
+}
 
-export function EntranceScreen({ session, bitacora, onQuit }: { session: SessionState; bitacora: Bitacora; onQuit: () => void }) {
+const SOON = 'Todavía no está implementado.';
+
+export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onQuit }: Props) {
+  const [hover, setHover] = useState<HallAction | null>(null);
+  const [crankTurns, setCrankTurns] = useState(0);
+  const [confirmExit, setConfirmExit] = useState(false);
   const units = partyUnits(session);
-  const hero = units[0]!;
-  const att = getAttachment(session.party[0]!.attachments[0]!);
   const attCount = partyAttachmentCount(session);
   const discoveries = newDiscoveries(session, bitacora).length;
+  const canCrank = canBuyTime(session);
+
+  const crankWhy =
+    session.time >= MAX_TIME ? 'El Time ya está al máximo.' : session.xp < TIME_COST_XP ? `Hace falta ${TIME_COST_XP} XP.` : '';
+
+  const info: Record<HallAction, { title: string; text: string; enabled: boolean }> = {
+    exit: {
+      title: 'Salir de la cripta',
+      text: `Terminar la partida con éxito y registrar ${discoveries} ${discoveries === 1 ? 'descubrimiento' : 'descubrimientos'} en la Bitácora.`,
+      enabled: true,
+    },
+    crank: { title: 'Manivela de la puerta', text: `Gastar ${TIME_COST_XP} XP para ganar 1 Time. ${crankWhy}`, enabled: canCrank },
+    descend: { title: 'Descender', text: `Adentrarse en las profundidades de la cripta. ${SOON}`, enabled: false },
+    'deck-spell': { title: 'Libro de hechizos', text: `Robar un Spell. ${SOON}`, enabled: false },
+    'deck-item': { title: 'Cofre del tesoro', text: `Robar un Item. ${SOON}`, enabled: false },
+    'deck-prayer': { title: 'Altar', text: `Robar una Prayer. ${SOON}`, enabled: false },
+    'deck-tactic': { title: 'Mesa de mapas', text: `Robar una Tactic. ${SOON}`, enabled: false },
+    recruit: { title: 'Tablón de Heroes', text: `Reclutar nuevos Heroes para la Party. ${SOON}`, enabled: false },
+  };
+  const keys = Object.keys(info) as HallAction[];
+  const enabled = Object.fromEntries(keys.map((k) => [k, info[k].enabled])) as Record<HallAction, boolean>;
+  const labels = Object.fromEntries(keys.map((k) => [k, info[k].title])) as Record<HallAction, string>;
+
+  const onAction = (a: HallAction) => {
+    if (a === 'crank') {
+      setCrankTurns((n) => n + 1);
+      onBuyTime();
+    } else if (a === 'exit') setConfirmExit(true);
+  };
+
+  const shown = hover ? info[hover] : null;
 
   return (
     <Stage>
-      <CaveEntrance />
+      <HallScene
+        doorOpen={session.time / MAX_TIME}
+        crankTurns={crankTurns}
+        enabled={enabled}
+        labels={labels}
+        onAction={onAction}
+        onHover={setHover}
+      />
       <header className="topbar">
         <div className="logo">Delvers <i>of the</i> Deep</div>
         <div className="topbar__center">Entrada de la cueva</div>
@@ -49,27 +99,40 @@ export function EntranceScreen({ session, bitacora, onQuit }: { session: Session
         </div>
       </header>
 
-      <section className="entrance__party">
-        <div className="ribbon entrance__ribbon">Party · {units.length} {units.length === 1 ? 'Hero' : 'Heroes'}</div>
-        <div className="entrance__cards">
-          {units.map((u) => (
-            <UnitCard key={u.uid} unit={u} units={units} expanded state="idle" targetable={false} hovered={false} flashes={[]} />
-          ))}
-        </div>
+      <div className={`hall-caption ${shown ? '' : 'is-idle'}`} aria-live="polite">
+        {shown ? (
+          <>
+            <b>{shown.title}</b>
+            <span>{shown.text}</span>
+          </>
+        ) : (
+          <span>Elegí qué hacer: cada objeto de la entrada es una acción.</span>
+        )}
+      </div>
+
+      <section className="hall-party">
+        {units.map((u) => (
+          <UnitCard key={u.uid} unit={u} units={units} expanded={false} state="idle" targetable={false} hovered={false} flashes={[]} />
+        ))}
       </section>
 
-      <aside className="panel entrance__panel">
-        <h2>La expedición</h2>
-        <p>
-          La puerta de la cripta te espera. Tu primer Hero es <b>{hero.name}</b>, con <b>{att.name}</b> ({TYPE_LABEL[att.type]}) como
-          Attachment inicial.
-        </p>
-        <p className="hint">Cada paso consume Time. Volvé con vida y salí por la puerta para registrar lo descubierto en la Bitácora.</p>
-        <div className="entrance__actions">
-          <button className="btn" disabled title="Rooms y Depth todavía no están implementados">Descender</button>
-          <button className="btn btn--ghost" onClick={onQuit}>Abandonar partida</button>
+      <button className="btn btn--ghost btn--small hall-quit" onClick={onQuit}>Abandonar partida</button>
+
+      {confirmExit && (
+        <div className="overlay">
+          <div className="overlay__card">
+            <h1>Salir</h1>
+            <p>
+              La partida termina con éxito y se {discoveries === 1 ? 'registra' : 'registran'} <b>{discoveries}</b>{' '}
+              {discoveries === 1 ? 'descubrimiento' : 'descubrimientos'} en la Bitácora.
+            </p>
+            <div className="btn-row">
+              <button className="btn" onClick={onExit}>Salir de la cripta</button>
+              <button className="btn btn--ghost" onClick={() => setConfirmExit(false)}>Quedarse</button>
+            </div>
+          </div>
         </div>
-      </aside>
+      )}
     </Stage>
   );
 }

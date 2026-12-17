@@ -1,8 +1,8 @@
 // Navegación entre pantallas: menú principal, Bitácora, entrada de la cueva y combate de prueba.
 
 import { useState } from 'react';
-import { markSeen, type Bitacora } from '../domain/bitacora';
-import { createSession, type SessionState } from '../domain/session';
+import { markRegistered, markSeen, type Bitacora } from '../domain/bitacora';
+import { buyTime, createSession, type SessionState } from '../domain/session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { BitacoraScreen } from './BitacoraScreen';
 import { CombatScreen } from './CombatScreen';
@@ -29,11 +29,33 @@ export function App() {
     setScreen('entrance');
   };
 
+  const quit = () => {
+    setSession(null);
+    setScreen('menu');
+  };
+
+  // Salida por la puerta (extracción exitosa): registra lo descubierto en esta partida (GAME_RULES: Bitácora).
+  const extract = () => {
+    if (!session) return;
+    const b = markRegistered(bitacora, session.discovered);
+    saveBitacora(b);
+    setBitacora(b);
+    quit();
+  };
+
   switch (screen) {
     case 'bitacora':
       return <BitacoraScreen bitacora={bitacora} onBack={() => setScreen('menu')} />;
     case 'entrance':
-      return session ? <EntranceScreen session={session} bitacora={bitacora} onQuit={() => { setSession(null); setScreen('menu'); }} /> : null;
+      return session ? (
+        <EntranceScreen
+          session={session}
+          bitacora={bitacora}
+          onBuyTime={() => setSession(buyTime(session))}
+          onExit={extract}
+          onQuit={quit}
+        />
+      ) : null;
     case 'combat':
       return <CombatScreen onExit={() => setScreen('menu')} />;
     default:

@@ -14,7 +14,7 @@ const MOUTH = '#07090a';
 const GROUND = '#1b2327';
 
 /** Boca de la cueva: arco irregular centrado. */
-function arch(cx: number, base: number, w: number, h: number, seed: number): string {
+export function arch(cx: number, base: number, w: number, h: number, seed: number): string {
   const pts: Pt[] = [];
   const steps = 10;
   for (let i = 0; i <= steps; i++) {
@@ -25,7 +25,7 @@ function arch(cx: number, base: number, w: number, h: number, seed: number): str
   return organic(pts, seed, 9, 1, 0.55);
 }
 
-function Torch({ x, y, seed }: { x: number; y: number; seed: number }) {
+export function Torch({ x, y, seed }: { x: number; y: number; seed: number }) {
   const fire = HUES.yellow;
   return (
     <g>

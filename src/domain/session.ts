@@ -85,3 +85,16 @@ export const partyAttachmentCount = (s: SessionState): number =>
  */
 export const newDiscoveries = (s: SessionState, b: Bitacora): string[] =>
   s.discovered.filter((id) => stateOf(b, id) !== 'registered');
+
+/** XP que cuesta 1 Time (GAME_RULES: Session y Hall). */
+export const TIME_COST_XP = 5;
+
+/**
+ * Se puede canjear XP por Time si alcanza el XP y no se está en el máximo.
+ * Canjear en Time 9 queda bloqueado mientras no se decida si se pierde (OPEN_QUESTIONS).
+ */
+export const canBuyTime = (s: SessionState): boolean => s.xp >= TIME_COST_XP && s.time < MAX_TIME;
+
+/** Manivela de la puerta: 5 XP por 1 Time. Sin efecto si no se puede. */
+export const buyTime = (s: SessionState): SessionState =>
+  canBuyTime(s) ? { ...s, xp: s.xp - TIME_COST_XP, time: s.time + 1 } : s;

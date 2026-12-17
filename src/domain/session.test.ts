@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES } from '../content/provisional';
 import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, stateOf } from './bitacora';
-import { createSession, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
+import { buyTime, canBuyTime, createSession, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 
 const TYPE_BY_CLASS = { warrior: 'item', rogue: 'tactic', mage: 'spell', cleric: 'prayer' } as const;
@@ -62,6 +62,22 @@ describe('Barra de la entrada', () => {
     expect(newDiscoveries(s, emptyBitacora())).toEqual([hero, att]);
     expect(newDiscoveries(s, markSeen(emptyBitacora(), [hero, att]))).toEqual([hero, att]);
     expect(newDiscoveries(s, markRegistered(emptyBitacora(), [hero]))).toEqual([att]);
+  });
+});
+
+describe('Manivela: XP por Time', () => {
+  it('canjea 5 XP por 1 Time', () => {
+    const s = buyTime(createSession(1));
+    expect(s.xp).toBe(STARTING_XP - 5);
+    expect(s.time).toBe(STARTING_TIME + 1);
+  });
+
+  it('no canjea sin XP suficiente ni en el Time máximo', () => {
+    const s = createSession(1);
+    expect(canBuyTime({ ...s, xp: 4 })).toBe(false);
+    expect(buyTime({ ...s, xp: 4 })).toEqual({ ...s, xp: 4 });
+    expect(canBuyTime({ ...s, time: MAX_TIME })).toBe(false);
+    expect(buyTime({ ...s, time: MAX_TIME }).xp).toBe(STARTING_XP);
   });
 });
 

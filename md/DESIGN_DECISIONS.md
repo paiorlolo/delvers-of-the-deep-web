@@ -35,3 +35,10 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Máximo de Attachments de la Party**: 10 en total, sumando los de la Bag y los equipados por todos los Heroes.
 - **Barra superior de la entrada de la cueva**: muestra Time (actual/máx.), Attachments de la Party (actual/10), Heroes de la Party (actual/5), XP y cantidad de descubrimientos nuevos.
 - **Descubrimientos nuevos**: lo que se escribiría en la Bitácora como conocido si se saliera de la partida con éxito en ese momento, descontando lo que ya está registrado. Interpretación de trabajo: "ya escrito" = Registered; lo que está solo Seen de partidas anteriores sigue contando como nuevo.
+- **Entrada de la cueva como escena interactiva**: en el centro, una ilustración donde cada objeto es a la vez dibujo y botón de una acción:
+  - **Puerta de salida al exterior** (centro): dos hojas que se abren o cierran horizontalmente según el Time de la Party (abiertas del todo con Time 9, cerradas con 0). Hacer click es salir definitivamente: confirma, registra los descubrimientos en la Bitácora y termina la partida con éxito.
+  - **Manivela** al lado de la puerta: gastar XP para ganar 1 Time (5 XP por 1 Time, según GAME_RULES). La puerta se abre un poco más.
+  - **Escalera hacia abajo**: descender a las profundidades de la cripta (todavía no hace nada).
+  - **Cuatro objetos de Deck** (todavía no hacen nada): libro de hechizos (Spells), cofre del tesoro (Items), altar (Prayers) y, para Tactics, una mesa de mapas con una daga clavada (propuesta de Claude, a confirmar).
+  - **Tablón de corcho** con carteles de Heroes buscados y aventuras: reclutamiento (todavía no hace nada).
+- **Heroes abajo**: la Party se muestra en una fila horizontal abajo de todo, con las cartas en su vista colapsada (como en el combate).
