@@ -32,6 +32,13 @@ Contenido solo para validar el combate y el motor de efectos. No es roster ni ba
 | att.test.vengeful_blessing | Prayer | Pasivo | Cada vez que muere un Monster, el portador cura 1 HP | **Sinergia** (Trigger por Event) |
 Asignación inicial del combate de prueba: cada Hero lleva su Starting Attachment; Focus Amulet en el Mage, Mark Prey en el Rogue y Vengeful Blessing en el Cleric. En una Nueva partida el Attachment inicial no es este: se sortea entre los del tipo de la clase (DESIGN_DECISIONS 2026-12-15).
 
+### Mazos de prueba (2026-12-17)
+Rodrigo pidió 30 Items, 30 Tactics, 30 Spells y 30 Prayers "para poder hacer mejores pruebas". Están en `src/content/decks.ts` (PROVISIONAL), generados por un script que deriva el texto de cada carta de su efecto. Usan solo piezas del motor existentes:
+- **Pasivos**: +/− N o Accuracy de uno o varios atributos del portador (a veces con contrapartida).
+- **Activables**: daño por éxito (1 o 2), curación por éxito a un Hero elegido, y estados con mínimo de éxitos: sobre un Monster (los Checks contra él ganan N o Accuracy), sobre un Hero (los Checks contra él pierden N o Accuracy, o su próximo Attack tira el doble de N), o daño más estado.
+- **Disparadores**: al empezar cada ronda o cuando muere un Monster o un Hero, cura al portador o al Hero vivo con menos HP.
+- Los Spells piden Magic N ≥ 1 y las Prayers Holiness N ≥ 1. Cada carta tiene icono propio (`src/art/deckEmblems.ts`).
+
 ### Micro-reglas de combate aprobadas (solo prototipo)
 1. Una unidad muerta pierde sus activaciones pendientes; la alternancia sigue entre las vivas.
 2. Los Monsters atacan al Hero vivo de menor Current HP y se activan en orden de aparición. Empate de menor HP: al azar (RNG seedable).
@@ -65,72 +72,138 @@ Iconos únicos (ART_DIRECTION): Shield Wall = escudo, Opportunist = gota de sang
 - **Habilidades sin implementar** (Rodrigo, 2026-12-17): conservan el texto del Excel adaptado y una nota (`unimplemented`) que explica qué falta: Move, acciones "Turn", reclutamiento, robar cartas del Inn o de los Decks, CM y otros jugadores, Rooms, descartar Attachments, o una elección todavía no definida. La carta de la habilidad muestra la nota. Se resolverán más adelante.
 - **Términos del Excel** usados en los textos: Wound = 1 de daño; roll (TN 3) = Check contra Target Number; "Monsters are revealed" = inicio del combate; Enter the Tomb = descender.
 
-| Hero | Fila del Excel | Clase | HP | Attack | Skill | Magic | Holiness | Habilidad | Implementada |
-|---|---|---|---|---|---|---|---|---|---|
-| Maren Quickwhistle | 2 (Rogue) | Rogue | 2 | 2/50 | 3/35 | 0/0 | 0/0 | Helping Hand | Sí |
-| Brogan Hask | 3 (Fighter) | Warrior | 2 | 7/35 | 0/0 | 0/0 | 0/0 | Eager Start | No |
-| Velko Shade | 4 (Rogue) | Rogue | 3 | 3/35 | 6/45 | 0/0 | 0/0 | Stall Tactics | No |
-| Huntress Kesra | 5 (Cleric/Fighter) | Cleric | 3 | 4/50 | 0/0 | 0/0 | 4/50 | Last Gift | No |
-| Corvin the Herald | 6 (Fighter/Rogue) | Warrior | 3 | 6/45 | 4/40 | 0/0 | 0/0 | Opening Volley | No |
-| Morvath | 7 (Wizard) | Mage | 2 | 1/30 | 1/30 | 5/30 | 0/0 | Coven | Sí |
-| Sir Edric of Valmont | 8 (Fighter) | Warrior | 4 | 3/50 | 1/30 | 0/0 | 1/30 | Wounded Fury | Sí |
-| Nyssa Fen | 9 (Rogue) | Rogue | 2 | 2/50 | 5/55 | 0/0 | 0/0 | Ambush Sense | No |
-| Elowen | 10 (Cleric) | Cleric | 2 | 2/50 | 1/50 | 1/50 | 5/45 | Second Breath | Sí |
-| Lady Ashcombe | 13 (Fighter) | Warrior | 3 | 4/55 | 1/30 | 0/0 | 2/40 | Iron Will | Sí |
-| Tobin Larkspur | 14 (Rogue) | Rogue | 3 | 3/50 | 5/45 | 0/0 | 0/0 | Swift Feet | No |
-| Vessa Thornclaw | 15 (Rogue) | Rogue | 3 | 3/50 | 5/40 | 0/0 | 0/0 | Light Fingers | No |
-| Brother Calix | 16 (Cleric) | Cleric | 2 | 3/50 | 1/30 | 0/0 | 4/55 | Blood Toll | No |
-| Sir Gaspard Montclair | 17 (Fighter) | Warrior | 3 | 4/45 | 0/0 | 0/0 | 0/0 | Turncoat | No |
-| Ormund Emberward | 18 (Wizard) | Mage | 2 | 2/60 | 1/30 | 3/50 | 0/0 | First Flame | Sí |
-| Hollis Spellbreaker | 19 (Rogue) | Rogue | 5 | 3/70 | 3/70 | 2/50 | 1/50 | Null Ward | No |
-| Kezzik | 20 (Rogue) | Rogue | 3 | 4/40 | 6/35 | 0/0 | 0/0 | Strike First | No |
-| Talvar | 21 (Wizard) | Mage | 2 | 1/50 | 0/0 | 5/45 | 0/0 | Lent Spells | No |
-| Sabine Thorne | 22 (Rogue) | Rogue | 3 | 4/40 | 4/35 | 1/30 | 0/0 | Vengeance | Parcial |
-| Oskar Pell | 23 (Rogue) | Rogue | 3 | 2/50 | 4/50 | 0/0 | 0/0 | Well Connected | No |
-| Father Lucian Vell | 24 (Cleric/Wizard) | Mage | 3 | 1/30 | 0/0 | 3/70 | 3/65 | Twin Rites | No |
-| Lady Hartwell | 25 (Fighter) | Warrior | 3 | 5/40 | 0/0 | 0/0 | 0/0 | Cleave | Sí |
-| Baron Aldous | 26 (Fighter) | Warrior | 3 | 3/50 | 2/50 | 0/0 | 0/0 | Hanger-On | No |
-| Garrok | 27 (Fighter) | Warrior | 4 | 5/55 | 1/30 | 0/0 | 0/0 | Reshuffle | No |
-| Wendel Ashby | 28 (Rogue) | Rogue | 2 | 1/70 | 5/40 | 0/0 | 0/0 | Usurper | No |
-| The Granite Earl | 29 (Fighter) | Warrior | 3 | 4/50 | 1/30 | 0/0 | 0/0 | Crushing Blows | Sí |
-| Sorceress Melisande | 30 (Fighter/Wizard) | Mage | 3 | 3/50 | 0/0 | 4/50 | 0/0 | Quickcast | Sí |
-| Wren | 31 (Wizard) | Mage | 3 | 2/30 | 0/0 | 4/50 | 0/0 | Recruiter | No |
-| Vaila | 33 (Wizard) | Mage | 2 | 1/30 | 1/30 | 6/60 | 0/0 | Bound Thralls | No |
-| Lady Corisande | 35 (Rogue) | Rogue | 3 | 3/50 | 3/50 | 3/50 | 3/50 | Road Friends | No |
-| Fennick | 36 (Wizard) | Mage | 3 | 2/30 | 0/0 | 4/60 | 0/0 | Far Sight | No |
-| Ansel Lightbearer | 37 (Cleric) | Cleric | 3 | 2/50 | 0/0 | 0/0 | 6/45 | Ward of Faith | Sí |
-| Dario Vesk | 38 (Rogue) | Rogue | 3 | 2/30 | 6/50 | 1/30 | 0/0 | Sacrifice Gear | No |
-| Margaux Montclair | 39 (Rogue) | Rogue | 2 | 3/30 | 5/40 | 0/0 | 0/0 | Scavenger | No |
-| Halvard | 40 (Wizard) | Mage | 3 | 2/30 | 0/0 | 3/50 | 0/0 | Arcane Font | Sí |
-| Silas the Venomer | 41 (Rogue) | Rogue | 2 | 4/40 | 8/45 | 0/0 | 0/0 | Thin the Crowd | No |
-| Gaunt | 42 (Cleric) | Cleric | 3 | 4/35 | 0/0 | 0/0 | 4/55 | Pain Gives Strength | Sí |
-| Brother Mott | 43 (Cleric) | Cleric | 2 | 2/40 | 0/0 | 0/0 | 4/40 | Lent Prayers | No |
-| Pip Tallow | 44 (Rogue) | Rogue | 2 | 3/50 | 6/35 | 0/0 | 0/0 | Trailblazer | Parcial |
-| Aurelian | 45 (Cleric/Fighter/Wizard) | Cleric | 3 | 2/50 | 2/50 | 2/50 | 2/50 | Reckless Oath | No |
-| Elias Greywood | 46 (Cleric) | Cleric | 3 | 2/50 | 0/0 | 1/50 | 5/50 | Sheltering Hand | Sí |
-| Fenwick the Ashen | 47 (Wizard) | Mage | 2 | 0/0 | 0/0 | 6/50 | 0/0 | Scorched Earth | No |
-| Stray | 48 (Rogue) | Rogue | 2 | 2/50 | 5/45 | 0/0 | 0/0 | Finder's Luck | No |
-| Verity | 49 (Cleric) | Cleric | 3 | 2/30 | 0/0 | 0/0 | 4/30 | Righteous Host | Sí |
-| Red Jory | 50 (Rogue) | Rogue | 2 | 2/50 | 7/40 | 0/0 | 0/0 | Ill Omen | No |
-| Bram Hollow | 51 (Cleric) | Cleric | 3 | 2/60 | 1/30 | 0/0 | 5/50 | Scrounger | No |
-| Osric Mildhand | 52 (Cleric) | Cleric | 3 | 2/30 | 1/30 | 0/0 | 3/50 | After the Storm | No |
-| Torvald Stonefoot | 53 (Cleric) | Cleric | 3 | 3/45 | 1/30 | 0/0 | 5/50 | Heavy Pack | No |
-| Milo Crane | 54 (Rogue) | Rogue | 3 | 4/40 | 5/45 | 0/0 | 0/0 | Scout Ahead | No |
-| Acolyte Teodor | 55 (Wizard) | Mage | 3 | 2/40 | 1/50 | 3/35 | 1/30 | Rebound | No |
-| Rowan Blackfox | 56 (Rogue) | Rogue | 3 | 2/50 | 5/60 | 1/30 | 1/30 | Second Chance | No |
-| Sir Lionel Montclair | 57 (Fighter) | Warrior | 4 | 2/70 | 1/30 | 0/0 | 3/50 | Devout | No |
-| Penitent | 58 (Cleric) | Cleric | 3 | 2/50 | 2/40 | 0/0 | 6/50 | Holy Retribution | No |
-| Castor | 59 (Cleric/Fighter) | Warrior | 3 | 4/60 | 2/50 | 0/0 | 2/50 | Pilgrim's Blessing | No |
-| Squire Hob | 60 (Fighter) | Warrior | 4 | 2/50 | 1/30 | 0/0 | 1/30 | Shield Bearer | No |
-| Ambrose | 61 (Wizard) | Mage | 2 | 2/50 | 1/30 | 5/50 | 0/0 | Many Friends | No |
-| Nim Quickstep | 62 (Rogue) | Rogue | 2 | 1/30 | 6/35 | 0/0 | 0/0 | Sabotage | No |
-| Barrow | 63 (Fighter) | Warrior | 3 | 4/50 | 1/30 | 1/30 | 0/0 | Grave Swap | No |
-| Corbin Duskwood | 64 (Wizard) | Mage | 2 | 1/30 | 1/30 | 4/50 | 0/0 | Command | Sí |
-| Malric the Cruel | 65 (Wizard) | Mage | 2 | 1/30 | 0/0 | 7/65 | 0/0 | Blood Magic | No |
-| Ingrid Varr | 66 (Fighter) | Warrior | 3 | 4/55 | 1/50 | 1/30 | 1/30 | Caravan | No |
-| Caelum Ardent | 67 (Cleric) | Cleric | 4 | 2/30 | 0/0 | 0/0 | 3/45 | Lone Zealot | Sí |
-| Lady Celestine | 68 (Wizard) | Mage | 2 | 2/30 | 0/0 | 5/50 | 0/0 | Hoarder's Might | Parcial |
-| Craven | 69 (Rogue) | Rogue | 3 | 3/30 | 6/50 | 0/0 | 0/0 | Cut and Run | No |
+| Hero | Fila del Excel | Clase | HP | Attack | Skill | Magic | Holiness | Habilidad | Implementada |
+
+|---|---|---|---|---|---|---|---|---|---|
+
+| Maren Quickwhistle | 2 (Rogue) | Rogue | 2 | 2/50 | 3/35 | 0/0 | 0/0 | Helping Hand | Sí |
+
+| Brogan Hask | 3 (Fighter) | Warrior | 2 | 7/35 | 0/0 | 0/0 | 0/0 | Eager Start | No |
+
+| Velko Shade | 4 (Rogue) | Rogue | 3 | 3/35 | 6/45 | 0/0 | 0/0 | Stall Tactics | No |
+
+| Huntress Kesra | 5 (Cleric/Fighter) | Cleric | 3 | 4/50 | 0/0 | 0/0 | 4/50 | Last Gift | No |
+
+| Corvin the Herald | 6 (Fighter/Rogue) | Warrior | 3 | 6/45 | 4/40 | 0/0 | 0/0 | Opening Volley | No |
+
+| Morvath | 7 (Wizard) | Mage | 2 | 1/30 | 1/30 | 5/30 | 0/0 | Coven | Sí |
+
+| Sir Edric of Valmont | 8 (Fighter) | Warrior | 4 | 3/50 | 1/30 | 0/0 | 1/30 | Wounded Fury | Sí |
+
+| Nyssa Fen | 9 (Rogue) | Rogue | 2 | 2/50 | 5/55 | 0/0 | 0/0 | Ambush Sense | No |
+
+| Elowen | 10 (Cleric) | Cleric | 2 | 2/50 | 1/50 | 1/50 | 5/45 | Second Breath | Sí |
+
+| Lady Ashcombe | 13 (Fighter) | Warrior | 3 | 4/55 | 1/30 | 0/0 | 2/40 | Iron Will | Sí |
+
+| Tobin Larkspur | 14 (Rogue) | Rogue | 3 | 3/50 | 5/45 | 0/0 | 0/0 | Swift Feet | No |
+
+| Vessa Thornclaw | 15 (Rogue) | Rogue | 3 | 3/50 | 5/40 | 0/0 | 0/0 | Light Fingers | No |
+
+| Brother Calix | 16 (Cleric) | Cleric | 2 | 3/50 | 1/30 | 0/0 | 4/55 | Blood Toll | No |
+
+| Sir Gaspard Montclair | 17 (Fighter) | Warrior | 3 | 4/45 | 0/0 | 0/0 | 0/0 | Turncoat | No |
+
+| Ormund Emberward | 18 (Wizard) | Mage | 2 | 2/60 | 1/30 | 3/50 | 0/0 | First Flame | Sí |
+
+| Hollis Spellbreaker | 19 (Rogue) | Rogue | 5 | 3/70 | 3/70 | 2/50 | 1/50 | Null Ward | No |
+
+| Kezzik | 20 (Rogue) | Rogue | 3 | 4/40 | 6/35 | 0/0 | 0/0 | Strike First | No |
+
+| Talvar | 21 (Wizard) | Mage | 2 | 1/50 | 0/0 | 5/45 | 0/0 | Lent Spells | No |
+
+| Sabine Thorne | 22 (Rogue) | Rogue | 3 | 4/40 | 4/35 | 1/30 | 0/0 | Vengeance | Parcial |
+
+| Oskar Pell | 23 (Rogue) | Rogue | 3 | 2/50 | 4/50 | 0/0 | 0/0 | Well Connected | No |
+
+| Father Lucian Vell | 24 (Cleric/Wizard) | Mage | 3 | 1/30 | 0/0 | 3/70 | 3/65 | Twin Rites | No |
+
+| Lady Hartwell | 25 (Fighter) | Warrior | 3 | 5/40 | 0/0 | 0/0 | 0/0 | Cleave | Sí |
+
+| Baron Aldous | 26 (Fighter) | Warrior | 3 | 3/50 | 2/50 | 0/0 | 0/0 | Hanger-On | No |
+
+| Garrok | 27 (Fighter) | Warrior | 4 | 5/55 | 1/30 | 0/0 | 0/0 | Reshuffle | No |
+
+| Wendel Ashby | 28 (Rogue) | Rogue | 2 | 1/70 | 5/40 | 0/0 | 0/0 | Usurper | No |
+
+| The Granite Earl | 29 (Fighter) | Warrior | 3 | 4/50 | 1/30 | 0/0 | 0/0 | Crushing Blows | Sí |
+
+| Sorceress Melisande | 30 (Fighter/Wizard) | Mage | 3 | 3/50 | 0/0 | 4/50 | 0/0 | Quickcast | Sí |
+
+| Wren | 31 (Wizard) | Mage | 3 | 2/30 | 0/0 | 4/50 | 0/0 | Recruiter | No |
+
+| Vaila | 33 (Wizard) | Mage | 2 | 1/30 | 1/30 | 6/60 | 0/0 | Bound Thralls | No |
+
+| Lady Corisande | 35 (Rogue) | Rogue | 3 | 3/50 | 3/50 | 3/50 | 3/50 | Road Friends | No |
+
+| Fennick | 36 (Wizard) | Mage | 3 | 2/30 | 0/0 | 4/60 | 0/0 | Far Sight | No |
+
+| Ansel Lightbearer | 37 (Cleric) | Cleric | 3 | 2/50 | 0/0 | 0/0 | 6/45 | Ward of Faith | Sí |
+
+| Dario Vesk | 38 (Rogue) | Rogue | 3 | 2/30 | 6/50 | 1/30 | 0/0 | Sacrifice Gear | No |
+
+| Margaux Montclair | 39 (Rogue) | Rogue | 2 | 3/30 | 5/40 | 0/0 | 0/0 | Scavenger | No |
+
+| Halvard | 40 (Wizard) | Mage | 3 | 2/30 | 0/0 | 3/50 | 0/0 | Arcane Font | Sí |
+
+| Silas the Venomer | 41 (Rogue) | Rogue | 2 | 4/40 | 8/45 | 0/0 | 0/0 | Thin the Crowd | No |
+
+| Gaunt | 42 (Cleric) | Cleric | 3 | 4/35 | 0/0 | 0/0 | 4/55 | Pain Gives Strength | Sí |
+
+| Brother Mott | 43 (Cleric) | Cleric | 2 | 2/40 | 0/0 | 0/0 | 4/40 | Lent Prayers | No |
+
+| Pip Tallow | 44 (Rogue) | Rogue | 2 | 3/50 | 6/35 | 0/0 | 0/0 | Trailblazer | Parcial |
+
+| Aurelian | 45 (Cleric/Fighter/Wizard) | Cleric | 3 | 2/50 | 2/50 | 2/50 | 2/50 | Reckless Oath | No |
+
+| Elias Greywood | 46 (Cleric) | Cleric | 3 | 2/50 | 0/0 | 1/50 | 5/50 | Sheltering Hand | Sí |
+
+| Fenwick the Ashen | 47 (Wizard) | Mage | 2 | 0/0 | 0/0 | 6/50 | 0/0 | Scorched Earth | No |
+
+| Stray | 48 (Rogue) | Rogue | 2 | 2/50 | 5/45 | 0/0 | 0/0 | Finder's Luck | No |
+
+| Verity | 49 (Cleric) | Cleric | 3 | 2/30 | 0/0 | 0/0 | 4/30 | Righteous Host | Sí |
+
+| Red Jory | 50 (Rogue) | Rogue | 2 | 2/50 | 7/40 | 0/0 | 0/0 | Ill Omen | No |
+
+| Bram Hollow | 51 (Cleric) | Cleric | 3 | 2/60 | 1/30 | 0/0 | 5/50 | Scrounger | No |
+
+| Osric Mildhand | 52 (Cleric) | Cleric | 3 | 2/30 | 1/30 | 0/0 | 3/50 | After the Storm | No |
+
+| Torvald Stonefoot | 53 (Cleric) | Cleric | 3 | 3/45 | 1/30 | 0/0 | 5/50 | Heavy Pack | No |
+
+| Milo Crane | 54 (Rogue) | Rogue | 3 | 4/40 | 5/45 | 0/0 | 0/0 | Scout Ahead | No |
+
+| Acolyte Teodor | 55 (Wizard) | Mage | 3 | 2/40 | 1/50 | 3/35 | 1/30 | Rebound | No |
+
+| Rowan Blackfox | 56 (Rogue) | Rogue | 3 | 2/50 | 5/60 | 1/30 | 1/30 | Second Chance | No |
+
+| Sir Lionel Montclair | 57 (Fighter) | Warrior | 4 | 2/70 | 1/30 | 0/0 | 3/50 | Devout | No |
+
+| Penitent | 58 (Cleric) | Cleric | 3 | 2/50 | 2/40 | 0/0 | 6/50 | Holy Retribution | No |
+
+| Castor | 59 (Cleric/Fighter) | Warrior | 3 | 4/60 | 2/50 | 0/0 | 2/50 | Pilgrim's Blessing | No |
+
+| Squire Hob | 60 (Fighter) | Warrior | 4 | 2/50 | 1/30 | 0/0 | 1/30 | Shield Bearer | No |
+
+| Ambrose | 61 (Wizard) | Mage | 2 | 2/50 | 1/30 | 5/50 | 0/0 | Many Friends | No |
+
+| Nim Quickstep | 62 (Rogue) | Rogue | 2 | 1/30 | 6/35 | 0/0 | 0/0 | Sabotage | No |
+
+| Barrow | 63 (Fighter) | Warrior | 3 | 4/50 | 1/30 | 1/30 | 0/0 | Grave Swap | No |
+
+| Corbin Duskwood | 64 (Wizard) | Mage | 2 | 1/30 | 1/30 | 4/50 | 0/0 | Command | Sí |
+
+| Malric the Cruel | 65 (Wizard) | Mage | 2 | 1/30 | 0/0 | 7/65 | 0/0 | Blood Magic | No |
+
+| Ingrid Varr | 66 (Fighter) | Warrior | 3 | 4/55 | 1/50 | 1/30 | 1/30 | Caravan | No |
+
+| Caelum Ardent | 67 (Cleric) | Cleric | 4 | 2/30 | 0/0 | 0/0 | 3/45 | Lone Zealot | Sí |
+
+| Lady Celestine | 68 (Wizard) | Mage | 2 | 2/30 | 0/0 | 5/50 | 0/0 | Hoarder's Might | Parcial |
+
+| Craven | 69 (Rogue) | Rogue | 3 | 3/30 | 6/50 | 0/0 | 0/0 | Cut and Run | No |
+
 | Tagg | 70 (Fighter) | Warrior | 3 | 4/40 | 1/30 | 0/0 | 0/0 | Replaceable | No |
 
 ### Habilidades implementadas (2026-12-17)

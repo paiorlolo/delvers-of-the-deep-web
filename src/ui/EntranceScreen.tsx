@@ -41,7 +41,6 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
   const [hover, setHover] = useState<HallAction | null>(null);
   const [crankTurns, setCrankTurns] = useState(0);
   const [confirmExit, setConfirmExit] = useState(false);
-  const [recruiting, setRecruiting] = useState(false);
   const recruitWhy = recruitBlocker(session);
   const units = partyUnits(session);
   const attCount = partyAttachmentCount(session);
@@ -65,7 +64,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
     'deck-tactic': { title: 'Mesa de mapas', text: `Robar una Tactic. ${SOON}`, enabled: false },
     recruit: {
       title: 'Tablón de Heroes',
-      text: `Ver 3 Heroes del pool y reclutar uno por ${RECRUIT_COST_TIME} Time. ${recruitWhy}`,
+      text: `Ver 3 Heroes del pool y reclutar uno por ${RECRUIT_COST_TIME} Time. Una vez abierto hay que elegir. ${recruitWhy}`,
       enabled: !recruitWhy,
     },
   };
@@ -81,11 +80,11 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
     else if (a === 'descend') onDescend();
     else if (a === 'recruit') {
       onOpenRecruit();
-      setRecruiting(true);
     }
   };
 
-  const offer = recruiting && session.recruitOffer ? session.recruitOffer.map((id) => heroUnit(id, [])) : [];
+  // Mientras haya oferta, el tablón queda abierto: hay que reclutar a uno (Rodrigo, 2026-12-17).
+  const offer = (session.recruitOffer ?? []).map((o) => heroUnit(o.heroId, o.attachmentId ? [o.attachmentId] : []));
 
   const shown = hover ? info[hover] : null;
 
@@ -141,7 +140,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
           <div className="overlay__card recruit">
             <h1>Tablón de Heroes</h1>
             <p>
-              Elegí un Hero para sumar a la Party. Cuesta <b>{RECRUIT_COST_TIME} Time</b> y llega sin Attachments.
+              Elegí un Hero para sumar a la Party. Cuesta <b>{RECRUIT_COST_TIME} Time</b> y llega con su Attachment.
             </p>
             <div className="recruit__offer">
               {offer.map((u) => (
@@ -157,18 +156,12 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
                   />
                   <button
                     className="btn"
-                    onClick={() => {
-                      onRecruit(u.defId);
-                      setRecruiting(false);
-                    }}
+                    onClick={() => onRecruit(u.defId)}
                   >
                     Reclutar
                   </button>
                 </div>
               ))}
-            </div>
-            <div className="btn-row">
-              <button className="btn btn--ghost" onClick={() => setRecruiting(false)}>Ahora no</button>
             </div>
           </div>
         </div>

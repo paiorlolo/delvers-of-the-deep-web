@@ -3,7 +3,7 @@ No resolver silenciosamente. Priorizar las que bloqueen la siguiente implementac
 - ~~XP inicial~~ (resuelto 2026-12-17: 30), Level inicial, incrementos y máximo de Level, HP al entrenar.
 - Time de descenso/avance y fórmula de regreso; cuándo se puede comprar Time; resolución al llegar a cero durante acciones.
 - Depth inicial, incremento al volver a descender, cantidad inicial y distribución de Encounters; límite de Monsters (5 histórico).
-- Decks: reposición, (duplicados: resuelto, no existen; ver DESIGN_DECISIONS), descarte, agotamiento, distribución de dado 1–4; reclutas con Starting Attachment o no, reemplazo (duplicados: resuelto, no existen).
+- Decks: reposición, (duplicados: resuelto, no existen; ver DESIGN_DECISIONS), descarte, agotamiento, distribución de dado 1–4; ~~reclutas con Starting Attachment o no~~ (resuelto 2026-12-17: sí, uno del mazo de su clase), reemplazo (duplicados: resuelto, no existen).
 - Equipamiento: timing de intercambio, capacidad llena, Curse obligatoria sin slot, Treasure ocupa slot o no, Bag llena, requisitos por Stats base o modificados y pérdida de requisito.
 - Combate: AI/orden de Monsters, acciones especiales, activación de muertos, pasar turno, timing y asignación de resultados, duración/stacking de efectos.
 - Traps: cantidad exacta vs máxima de participantes, falta de elegibles, penalidades y XP; Curses: recompensas y efectos.
@@ -47,7 +47,8 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Objeto de Tactics**: implementado como mesa de mapas con una daga clavada (propuesta de Claude). Confirmar o reemplazar.
 - **Manivela con Time 9**: queda deshabilitada (no se canjea) mientras no se decida si se prohíbe o se pierde el Time (ver "Time máximo 9" arriba). También queda deshabilitada con menos de 5 XP.
 - **Entrenar**: ¿qué objeto de la escena lo representa?
-- **Reclutamiento (implementación provisional)**: el recluta llega sin Attachments, porque "reclutas con Starting Attachment o no" sigue pendiente (ver Decks). Con Time 1 el tablón queda bloqueado, como la compra con Time 1 (pendiente). Los Heroes ofrecidos quedan Seen; los no elegidos pueden volver a salir en otra oferta. Un Hero que estuvo en la Party (vivo o muerto) no vuelve a salir. Confirmar estos criterios.
+- **Reclutamiento (implementación provisional)**: con Time 1 el tablón queda bloqueado, como la compra con Time 1 (pendiente). Los Heroes ofrecidos y sus Attachments quedan Seen; los no elegidos (y sus Attachments) vuelven al pool y pueden salir en otra oferta. Un Hero o Attachment que estuvo en la Party (vivo o muerto) no vuelve a salir. El Time se paga al elegir; como no se puede cancelar, da lo mismo que pagarlo al abrir. Confirmar estos criterios.
+- **Mazos de prueba**: 120 Attachments provisionales (30 por tipo) armados solo con efectos que el motor ya tiene. Varios repiten mecánica con otros valores; no son contenido final ni están balanceados.
 - **Volver del combate (implementación provisional)**: al ganar se suma el XP del combate, los Heroes muertos salen de la Party con sus Attachments y los sobrevivientes se curan del todo (como en el regreso al Hall). Los Monsters enfrentados quedan Seen y cuentan como descubrimientos. Descender no consume Time todavía. Cada descenso repite el mismo Encounter de prueba, lo que choca con la unicidad por Session; se resuelve con las Rooms.
 
 ## Roster de Heroes (2026-12-17)

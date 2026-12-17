@@ -26,6 +26,8 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [bitacora, setBitacora] = useState<Bitacora>(() => loadBitacora());
   const [session, setSession] = useState<SessionState | null>(null);
+  /** Debug de la Bitácora: revelar todo (solo vista, no se guarda). */
+  const [revealAll, setRevealAll] = useState(false);
   /** Monsters del combate al que se descendió (provisional hasta que existan Rooms). */
   const [descent, setDescent] = useState<{ id: number; monsters: string[] } | null>(null);
 
@@ -67,12 +69,12 @@ export function App() {
     setScreen('descent');
   };
 
-  // Tablón: los Heroes ofrecidos quedan Seen en la Bitácora (criterio provisional de "visto").
+  // Tablón: los Heroes ofrecidos y sus Attachments quedan Seen en la Bitácora (criterio provisional de "visto").
   const openRecruit = () => {
     if (!session) return;
     const s = openRecruitBoard(session);
     if (s.recruitOffer && s.recruitOffer !== session.recruitOffer) {
-      const b = markSeen(bitacora, s.recruitOffer);
+      const b = markSeen(bitacora, s.recruitOffer.flatMap((o) => (o.attachmentId ? [o.heroId, o.attachmentId] : [o.heroId])));
       saveBitacora(b);
       setBitacora(b);
     }
@@ -81,7 +83,14 @@ export function App() {
 
   switch (screen) {
     case 'bitacora':
-      return <BitacoraScreen bitacora={bitacora} onBack={() => setScreen('menu')} />;
+      return (
+        <BitacoraScreen
+          bitacora={bitacora}
+          revealAll={revealAll}
+          onToggleRevealAll={() => setRevealAll((v) => !v)}
+          onBack={() => setScreen('menu')}
+        />
+      );
     case 'entrance':
       return session ? (
         <EntranceScreen

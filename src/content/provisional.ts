@@ -2,6 +2,7 @@
 // Solo para validar combate y motor de efectos: no es roster ni balance final.
 
 import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '../domain/types';
+import { DECK_ATTACHMENTS } from './decks';
 import { ROSTER_HEROES, ROSTER_PASSIVES } from './roster';
 
 const s = (
@@ -30,7 +31,7 @@ export const MONSTERS: MonsterDef[] = [
   { id: 'mon.test.crypt_rat', name: 'Crypt Rat', art: 'rat', maxHp: 2, stats: s([3, 40], [2, 60], [0, 0], [0, 0]), xp: 1, passive: 'pas.test.skitter', provisional: true },
 ];
 
-export const ATTACHMENTS: AttachmentDef[] = [
+const TEST_ATTACHMENTS: AttachmentDef[] = [
   {
     id: 'att.test.broadsword', name: 'Broadsword', type: 'item', icon: 'sword', provisional: true,
     text: '+1 Attack N.',
@@ -76,6 +77,9 @@ export const ATTACHMENTS: AttachmentDef[] = [
     triggers: [{ on: 'unitDied', filter: { side: 'monster' }, actions: [{ kind: 'healBearer', amount: 1 }] }],
   },
 ];
+
+/** Todos los Attachments: los de prueba originales y los mazos de prueba (Rodrigo, 2026-12-17). */
+export const ATTACHMENTS: AttachmentDef[] = [...TEST_ATTACHMENTS, ...DECK_ATTACHMENTS];
 
 /** Habilidades pasivas (aprobadas 2026-12-15, md/CONTENT_DESIGN.md). */
 const TEST_PASSIVES: PassiveDef[] = [

@@ -686,6 +686,10 @@ html, body, #root {
 .btn:disabled { background: #8a8272; cursor: not-allowed; transform: none; opacity: 0.7; }
 .btn--small { font-size: 20px; padding: 6px 20px; }
 .btn--ghost { background: var(--paper); }
+/* Herramientas de debug: rayado de advertencia para que no se confundan con acciones del juego. */
+.btn--debug { background: repeating-linear-gradient(-45deg, var(--paper) 0 10px, #e3d5b5 10px 20px); }
+.btn--debug.is-on { background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #b8432e 10px 20px); color: var(--paper); }
+.debug-tag { color: var(--red); }
 .btn-row { display: flex; gap: 22px; justify-content: center; }
 .link--light { color: var(--muted); }
 .link--light:hover { color: var(--cream); }
@@ -790,6 +794,9 @@ html, body, #root {
 .recruit { padding-bottom: 24px; }
 .recruit__offer { display: flex; gap: 28px; align-items: flex-end; justify-content: center; margin: 10px 0 18px; }
 .recruit__slot { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+/* En el tablón no hay lugar arriba: la carta del efecto sale al costado (a la izquierda en la última). */
+.recruit__slot .pop { left: calc(100% + 14px); top: 0; bottom: auto; transform: none; animation: popSide 140ms ease-out; }
+.recruit__slot:last-child .pop { left: auto; right: calc(100% + 14px); }
 
 /* ---------- Bitácora ---------- */
 .tabs {

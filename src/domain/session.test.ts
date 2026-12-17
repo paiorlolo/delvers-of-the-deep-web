@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES } from '../content/provisional';
-import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, stateOf } from './bitacora';
+import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, revealedBitacora, stateOf } from './bitacora';
 import { buyTime, canBuyTime, createSession, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { createCombatWith } from './combat';
@@ -31,10 +31,13 @@ describe('Nueva partida', () => {
   });
 
   it('sortea entre todos los Attachments del tipo de la clase', () => {
+    // Por clase: con 30+ cartas por mazo, por Hero no alcanzaría la muestra.
     const sessions = Array.from({ length: 6000 }, (_, i) => createSession(i));
-    for (const h of HEROES) {
-      const got = new Set(sessions.filter((s) => s.party[0]!.heroId === h.id).map((s) => s.party[0]!.attachments[0]));
-      const pool = ATTACHMENTS.filter((a) => a.type === TYPE_BY_CLASS[h.heroClass]).map((a) => a.id);
+    for (const cls of ['warrior', 'rogue', 'mage', 'cleric'] as const) {
+      const got = new Set(
+        sessions.filter((s) => HEROES.find((h) => h.id === s.party[0]!.heroId)!.heroClass === cls).map((s) => s.party[0]!.attachments[0]),
+      );
+      const pool = ATTACHMENTS.filter((a) => a.type === TYPE_BY_CLASS[cls]).map((a) => a.id);
       expect(got).toEqual(new Set(pool));
     }
   });
@@ -134,5 +137,15 @@ describe('Bitácora', () => {
     expect(loadBitacora(store)).toEqual(b);
     expect(parseBitacora({ version: 2, entries: { a: 'seen' } })).toEqual(emptyBitacora());
     expect(parseBitacora({ version: 1, entries: { a: 'bogus', b: 'seen' } }).entries).toEqual({ b: 'seen' });
+  });
+});
+
+describe('Bitácora: revelar todo (debug)', () => {
+  it('registra todo el catálogo sin tocar la Bitácora original', () => {
+    const saved = markSeen(emptyBitacora(), ['hero.test.warrior']);
+    const copy = structuredClone(saved);
+    const shown = revealedBitacora();
+    for (const c of BITACORA_CATEGORIES) for (const e of catalog()[c]) expect(stateOf(shown, e.id)).toBe('registered');
+    expect(saved).toEqual(copy);
   });
 });

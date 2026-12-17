@@ -28,6 +28,7 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
   - Nueva partida lleva a la **entrada de la cueva** y asigna automáticamente un Hero con su Attachment inicial correspondiente.
   - **Attachment inicial sorteado por tipo** (Rodrigo, 2026-12-15): se sortea entre todos los Attachments del tipo de su clase (Warrior/Item, Rogue/Tactic, Mage/Spell, Cleric/Prayer), como dice GAME_RULES. El `startingAttachment` fijo del contenido de prueba solo se usa en el combate de prueba de Etapa 1.
   - La **Bitácora** tiene una pestaña por tipo de entidad (Heroes, Items, Tactics, Spells, Prayers, Monsters, Traps, Curses, Treasures). Las habilidades pasivas no tienen pestaña.
+  - **Debug: revelar todo** (Rodrigo, 2026-12-17): botón de la Bitácora, rayado para distinguirlo de las acciones del juego, que muestra todas las entidades como Registered. Es solo una vista: no se guarda ni modifica el progreso, y al apagarlo cada entrada vuelve a su estado real. Dura mientras la pestaña esté abierta.
   - Cada pestaña muestra todas las entidades existentes: Registered en color, Seen como silueta (sombra), Unknown con signo de pregunta.
 
 ## 2026-12-17 — aprobadas por Rodrigo
@@ -40,7 +41,7 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
   - **Manivela** al lado de la puerta: gastar XP para ganar 1 Time (5 XP por 1 Time, según GAME_RULES). La puerta se abre un poco más.
   - **Escalera hacia abajo**: descender a las profundidades de la cripta. Los escalones se hunden en un pozo bajo el arco (la escalera baja, no sube).
   - **Cuatro objetos de Deck** (todavía no hacen nada): libro de hechizos (Spells), cofre del tesoro (Items), altar (Prayers) y, para Tactics, una mesa de mapas con una daga clavada (propuesta de Claude, a confirmar).
-  - **Tablón de corcho** con carteles de Heroes buscados y aventuras: reclutamiento. Al hacer clic muestra 3 Heroes del pool y se elige 1 para sumarlo a la Party (Rodrigo, 2026-12-17). Detalle en GAME_RULES (Inn).
+  - **Tablón de corcho** con carteles de Heroes buscados y aventuras: reclutamiento. Al hacer clic muestra 3 Heroes del pool, cada uno con un Attachment de su mazo, y hay que elegir 1 para sumarlo a la Party: no se puede cancelar porque ya se reveló información (Rodrigo, 2026-12-17). Detalle en GAME_RULES (Inn).
 - **Heroes abajo**: la Party se muestra en una fila horizontal abajo de todo, con las cartas en su vista colapsada (como en el combate).
 - **Descender, provisional** (Rodrigo, 2026-12-17): mientras no exista la navegación por Rooms, la escalera lleva directo a la pantalla de combate, con la Party de la partida (su HP y sus Attachments) contra el Encounter de prueba. Al ganar se vuelve automáticamente a la entrada de la cueva tras una pausa con el cartel de victoria. Si cae toda la Party, la partida fracasa (GAME_RULES) y se vuelve al menú.
 - **Sin botón de abandonar** (Rodrigo, 2026-12-17): la entrada no tiene botón "Abandonar partida"; la única salida es la puerta de la cripta. En el combate de la partida tampoco hay botón de menú.

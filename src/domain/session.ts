@@ -34,6 +34,13 @@ export interface PartyMember {
   attachments: string[];
 }
 
+/** Un Hero del tablón con el Attachment de su mazo que trae incorporado. */
+export interface RecruitOption {
+  heroId: string;
+  /** Ausente solo si el mazo de su tipo no tiene cartas disponibles. */
+  attachmentId?: string;
+}
+
 export interface SessionState {
   seed: number;
   rng: RngState;
@@ -45,10 +52,10 @@ export interface SessionState {
   /** Entidades encontradas en esta Session (candidatas a Seen/Registered en la Bitácora). */
   discovered: string[];
   /**
-   * Heroes ofrecidos en el tablón y todavía sin elegir. Se conserva hasta reclutar uno, para que
-   * cerrar y volver a abrir el tablón no sortee otros tres gratis.
+   * Oferta del tablón todavía sin elegir. Mientras exista hay que reclutar a uno: la información
+   * ya se reveló y no se puede cancelar (Rodrigo, 2026-12-17).
    */
-  recruitOffer?: string[];
+  recruitOffer?: RecruitOption[];
 }
 
 /**
@@ -139,32 +146,45 @@ export function recruitBlocker(s: SessionState, heroes: readonly HeroDef[] = HER
 }
 
 /**
- * Abre el tablón: si no hay oferta pendiente, sortea hasta 3 Heroes distintos del pool con el RNG
- * de la Session. Si ya había una, la devuelve igual.
+ * Abre el tablón: si no hay oferta pendiente, sortea hasta 3 Heroes distintos del pool y, para cada
+ * uno, un Attachment del mazo de su clase (Rodrigo, 2026-12-17), con el RNG de la Session. Los
+ * Attachments salen de los que nunca estuvieron en la Party en esta Session y no se repiten en la
+ * oferta. Si ya había una oferta, la devuelve igual.
  */
-export function openRecruitBoard(s: SessionState, heroes: readonly HeroDef[] = HEROES): SessionState {
+export function openRecruitBoard(
+  s: SessionState,
+  heroes: readonly HeroDef[] = HEROES,
+  attachments: readonly AttachmentDef[] = ATTACHMENTS,
+): SessionState {
   if (s.recruitOffer || recruitBlocker(s, heroes)) return s;
   const rng = { ...s.rng };
   const pool = [...recruitPool(s, heroes)];
-  const offer: string[] = [];
+  const taken = new Set(s.discovered);
+  const offer: RecruitOption[] = [];
   while (offer.length < RECRUIT_OFFER_SIZE && pool.length > 0) {
-    offer.push(pool.splice(nextInt(rng, 0, pool.length - 1), 1)[0]!.id);
+    const hero = pool.splice(nextInt(rng, 0, pool.length - 1), 1)[0]!;
+    const deck = attachments.filter((a) => a.type === STARTING_TYPE[hero.heroClass] && !taken.has(a.id));
+    const att = deck.length > 0 ? pick(rng, deck) : undefined;
+    if (att) taken.add(att.id);
+    offer.push(att ? { heroId: hero.id, attachmentId: att.id } : { heroId: hero.id });
   }
   return { ...s, rng, recruitOffer: offer };
 }
 
 /**
- * Recluta un Hero de la oferta: cuesta 1 Time y entra con HP completo y sin Attachments (si los
- * reclutas traen Starting Attachment está pendiente, OPEN_QUESTIONS). La oferta se descarta.
+ * Recluta un Hero de la oferta: cuesta 1 Time y entra con HP completo y el Attachment que traía.
+ * La oferta se descarta; los Attachments de los no elegidos vuelven a su mazo.
  */
 export function recruitHero(s: SessionState, heroId: string, heroes: readonly HeroDef[] = HEROES): SessionState {
-  if (!s.recruitOffer?.includes(heroId) || recruitBlocker(s, heroes)) return s;
-  const unit = heroUnit(heroId, []);
+  const option = s.recruitOffer?.find((o) => o.heroId === heroId);
+  if (!option || recruitBlocker(s, heroes)) return s;
+  const attachments = option.attachmentId ? [option.attachmentId] : [];
+  const unit = heroUnit(heroId, attachments);
   return {
     ...s,
     time: s.time - RECRUIT_COST_TIME,
-    party: [...s.party, { heroId, hp: unit.maxHp, attachments: [] }],
-    discovered: [...s.discovered, heroId],
+    party: [...s.party, { heroId, hp: unit.maxHp, attachments }],
+    discovered: [...s.discovered, heroId, ...attachments],
     recruitOffer: undefined,
   };
 }

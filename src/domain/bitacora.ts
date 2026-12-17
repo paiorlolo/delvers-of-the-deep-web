@@ -33,6 +33,15 @@ export function catalog(): Record<BitacoraCategory, CatalogEntry[]> {
   return out;
 }
 
+/**
+ * Debug (Rodrigo, 2026-12-17): vista con todas las entidades registradas. Es solo una vista:
+ * no se guarda ni toca el progreso real, así que al apagarla todo vuelve a su estado anterior.
+ */
+export function revealedBitacora(): Bitacora {
+  const ids = BITACORA_CATEGORIES.flatMap((c) => catalog()[c].map((e) => e.id));
+  return { version: 1, entries: Object.fromEntries(ids.map((id) => [id, 'registered' as const])) };
+}
+
 export const stateOf = (b: Bitacora, id: string): EntryState => b.entries[id] ?? 'unknown';
 
 const RANK: Record<EntryState, number> = { unknown: 0, seen: 1, registered: 2 };

@@ -10,6 +10,7 @@ import { ATTACHMENT_BY_ID, HERO_BY_ID } from '../content/provisional';
 import {
   BITACORA_CATEGORIES,
   catalog,
+  revealedBitacora,
   stateOf,
   type Bitacora,
   type BitacoraCategory,
@@ -102,8 +103,17 @@ function Detail({ entry, state }: { entry?: CatalogEntry; state: EntryState }) {
   );
 }
 
-export function BitacoraScreen({ bitacora, onBack }: { bitacora: Bitacora; onBack: () => void }) {
+interface Props {
+  bitacora: Bitacora;
+  /** Debug: muestra todas las entidades como registradas sin tocar el progreso guardado. */
+  revealAll: boolean;
+  onToggleRevealAll: () => void;
+  onBack: () => void;
+}
+
+export function BitacoraScreen({ bitacora: saved, revealAll, onToggleRevealAll, onBack }: Props) {
   const all = catalog();
+  const bitacora = revealAll ? revealedBitacora() : saved;
   const [tab, setTab] = useState<BitacoraCategory>('hero');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const entries = all[tab];
@@ -118,9 +128,18 @@ export function BitacoraScreen({ bitacora, onBack }: { bitacora: Bitacora; onBac
       <header className="topbar">
         <div className="logo">Bitácora</div>
         <div className="topbar__center">
+          {revealAll && <b className="debug-tag">DEBUG · </b>}
           {count(everything, 'registered')} registradas · {count(everything, 'seen')} vistas · {everything.length} en total
         </div>
         <div className="topbar__right">
+          <button
+            className={`btn btn--small btn--debug ${revealAll ? 'is-on' : ''}`}
+            onClick={onToggleRevealAll}
+            aria-pressed={revealAll}
+            title="Herramienta de debug: muestra todas las entidades. No cambia el progreso guardado."
+          >
+            {revealAll ? 'Debug: ocultar' : 'Debug: revelar todo'}
+          </button>
           <button className="btn btn--small" onClick={onBack}>Menú</button>
         </div>
       </header>
