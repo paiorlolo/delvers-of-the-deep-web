@@ -9,6 +9,7 @@ import { HallScene, type HallAction } from '../art/HallScene';
 import type { Bitacora } from '../domain/bitacora';
 import {
   canBuyTime,
+  descendBlocker,
   MAX_PARTY_ATTACHMENTS,
   MAX_PARTY_SIZE,
   MAX_TIME,
@@ -42,6 +43,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
   const [crankTurns, setCrankTurns] = useState(0);
   const [confirmExit, setConfirmExit] = useState(false);
   const recruitWhy = recruitBlocker(session);
+  const descendWhy = descendBlocker(session);
   const units = partyUnits(session);
   const attCount = partyAttachmentCount(session);
   const discoveries = newDiscoveries(session, bitacora).length;
@@ -57,7 +59,11 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
       enabled: true,
     },
     crank: { title: 'Manivela de la puerta', text: `Gastar ${TIME_COST_XP} XP para ganar 1 Time. ${crankWhy}`, enabled: canCrank },
-    descend: { title: 'Descender', text: 'Adentrarse en las profundidades de la cripta. Por ahora lleva directo a un combate.', enabled: true },
+    descend: {
+      title: 'Descender',
+      text: `Adentrarse en las profundidades de la cripta. Por ahora lleva directo a un combate contra 3 Monsters que todavía no enfrentaste. ${descendWhy}`,
+      enabled: !descendWhy,
+    },
     'deck-spell': { title: 'Libro de hechizos', text: `Robar un Spell. ${SOON}`, enabled: false },
     'deck-item': { title: 'Cofre del tesoro', text: `Robar un Item. ${SOON}`, enabled: false },
     'deck-prayer': { title: 'Altar', text: `Robar una Prayer. ${SOON}`, enabled: false },

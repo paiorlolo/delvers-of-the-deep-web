@@ -2,6 +2,7 @@
 // Solo para validar combate y motor de efectos: no es roster ni balance final.
 
 import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '../domain/types';
+import { BESTIARY_MONSTERS, BESTIARY_PASSIVES } from './bestiary';
 import { DECK_ATTACHMENTS } from './decks';
 import { ROSTER_HEROES, ROSTER_PASSIVES } from './roster';
 
@@ -25,11 +26,14 @@ export const TEST_HEROES: HeroDef[] = [
   { id: 'hero.test.cleric', name: 'Cleric', heroClass: 'cleric', maxHp: 7, stats: s([2, 60], [0, 0], [0, 0], [3, 70]), startingAttachment: 'att.test.mend', passive: 'pas.test.shepherd', provisional: true },
 ];
 
-export const MONSTERS: MonsterDef[] = [
+const TEST_MONSTERS: MonsterDef[] = [
   { id: 'mon.test.ghoul', name: 'Ghoul', art: 'ghoul', maxHp: 5, stats: s([2, 65], [1, 50], [0, 0], [0, 0]), xp: 2, passive: 'pas.test.ravenous', provisional: true },
   { id: 'mon.test.skeleton', name: 'Skeleton', art: 'skeleton', maxHp: 3, stats: s([2, 50], [0, 0], [0, 0], [0, 0]), xp: 1, passive: 'pas.test.bone_rattle', provisional: true },
   { id: 'mon.test.crypt_rat', name: 'Crypt Rat', art: 'rat', maxHp: 2, stats: s([3, 40], [2, 60], [0, 0], [0, 0]), xp: 1, passive: 'pas.test.skitter', provisional: true },
 ];
+
+/** Todos los Monsters: los del combate de prueba y el bestiario (Rodrigo, 2026-12-17). */
+export const MONSTERS: MonsterDef[] = [...TEST_MONSTERS, ...BESTIARY_MONSTERS];
 
 const TEST_ATTACHMENTS: AttachmentDef[] = [
   {
@@ -122,7 +126,7 @@ const TEST_PASSIVES: PassiveDef[] = [
 
 /** Pool completo de Heroes: los de prueba y el roster (Rodrigo, 2026-12-17). */
 export const HEROES: HeroDef[] = [...TEST_HEROES, ...ROSTER_HEROES];
-export const PASSIVES: PassiveDef[] = [...TEST_PASSIVES, ...ROSTER_PASSIVES];
+export const PASSIVES: PassiveDef[] = [...TEST_PASSIVES, ...ROSTER_PASSIVES, ...BESTIARY_PASSIVES];
 
 /** Equipamiento inicial de la Party de prueba (además del Starting Attachment). */
 export const EXTRA_LOADOUT: Record<string, string[]> = {

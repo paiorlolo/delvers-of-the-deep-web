@@ -2,11 +2,11 @@
 // un Hero aleatorio de todo el pool con un Attachment aleatorio de su tipo y Time 5.
 // XP inicial 30 (Rodrigo, 2026-12-17). Pendientes (OPEN_QUESTIONS): Level, Depth inicial, guardado/reanudación.
 
-import { ATTACHMENTS, HEROES, TEST_ENCOUNTER } from '../content/provisional';
+import { ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
 import { heroUnit, withAllyMaxHp, type CombatState } from './combat';
 import { createRng, nextInt, pick, type RngState } from './rng';
-import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, Unit } from './types';
+import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, MonsterDef, Unit } from './types';
 
 /** Tipo de Attachment inicial de cada clase (GAME_RULES: Session y Hall). */
 export const STARTING_TYPE: Record<HeroClass, AttachmentType> = {
@@ -112,14 +112,38 @@ export const canBuyTime = (s: SessionState): boolean => s.xp >= TIME_COST_XP && 
 export const buyTime = (s: SessionState): SessionState =>
   canBuyTime(s) ? { ...s, xp: s.xp - TIME_COST_XP, time: s.time + 1 } : s;
 
+/** Monsters por Encounter al descender (regla provisional, Rodrigo 2026-12-17). */
+export const ENCOUNTER_SIZE = 3;
+
+/** Monsters que todavía no se enfrentaron en esta Session (entidades únicas). */
+export const encounterPool = (s: SessionState, monsters: readonly MonsterDef[] = MONSTERS): MonsterDef[] =>
+  monsters.filter((m) => !s.discovered.includes(m.id));
+
+/** Por qué no se puede descender, o '' si se puede. */
+export const descendBlocker = (s: SessionState, monsters: readonly MonsterDef[] = MONSTERS): string =>
+  encounterPool(s, monsters).length === 0 ? 'Ya enfrentaste a todos los Monsters de la cripta.' : '';
+
 /**
- * Descender (provisional, Rodrigo 2026-12-17): mientras no existan Rooms, lleva directo al
- * combate contra el Encounter de prueba. Los Monsters quedan entre lo descubierto en la Session.
- * Costo en Time de descender: pendiente (OPEN_QUESTIONS); por ahora no consume Time.
+ * Descender (provisional, Rodrigo 2026-12-17): mientras no existan Rooms, lleva directo a un combate.
+ * Encounter: 3 Monsters al azar (RNG de la Session) entre los que todavía no se enfrentaron en esta
+ * partida; si quedan menos, salen los que queden. `monsters` fija el Encounter (pruebas).
+ * Los Monsters quedan entre lo descubierto en la Session. Costo en Time: pendiente (OPEN_QUESTIONS).
  */
-export function startDescent(s: SessionState, monsters: readonly string[] = TEST_ENCOUNTER): { session: SessionState; monsters: string[] } {
-  const discovered = [...s.discovered, ...monsters.filter((id) => !s.discovered.includes(id))];
-  return { session: { ...s, discovered }, monsters: [...monsters] };
+export function startDescent(
+  s: SessionState,
+  monsters?: readonly string[],
+  pool: readonly MonsterDef[] = MONSTERS,
+): { session: SessionState; monsters: string[] } {
+  const rng = { ...s.rng };
+  let encounter: string[];
+  if (monsters) encounter = [...monsters];
+  else {
+    const left = [...encounterPool(s, pool)];
+    encounter = [];
+    while (encounter.length < ENCOUNTER_SIZE && left.length > 0) encounter.push(left.splice(nextInt(rng, 0, left.length - 1), 1)[0]!.id);
+  }
+  const discovered = [...s.discovered, ...encounter.filter((id) => !s.discovered.includes(id))];
+  return { session: { ...s, rng, discovered }, monsters: encounter };
 }
 
 /** Heroes que ofrece el tablón (GAME_RULES: Inn). */

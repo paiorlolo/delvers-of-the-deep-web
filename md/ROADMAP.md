@@ -26,6 +26,7 @@ Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Tre
 **2026-12-17:** la entrada es una escena interactiva. Funcionan la manivela (5 XP → 1 Time) y la puerta de salida (extracción: registra en la Bitácora). La escalera lleva directo al combate de prueba con la Party de la partida; al ganar se vuelve sola a la entrada (provisional hasta la navegación por Rooms). Los 4 objetos de Deck están dibujados, sin acción todavía. Sin botón de abandonar: se sale por la puerta. La Party aparece abajo en cartas colapsadas.
 **2026-12-17:** el tablón recluta: muestra 3 Heroes del pool en cartas completas, cada uno con un Attachment de su mazo; hay que elegir uno (sin cancelar) y se suma a la Party por 1 Time. Mazos de prueba: 30 Items, 30 Tactics, 30 Spells y 30 Prayers con icono propio.
 **2026-12-17:** botón de debug en la Bitácora para revelar todas las entidades y volver al estado real (solo vista).
+**2026-12-17:** bestiario de prueba: 30 Monsters con retrato, pasiva y emblema propios. Descender sortea 3 Monsters que todavía no se enfrentaron en la partida (regla provisional).
 
 ## Roster de Heroes (2026-12-17)
 **Estado:** 65 Heroes del Excel en el pool con retrato y emblema propios; 19 habilidades implementadas (3 de ellas parcialmente) y el resto documentadas sin efecto. 77 tests.

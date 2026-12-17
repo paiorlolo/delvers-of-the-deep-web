@@ -3,6 +3,7 @@
 import { memo, useId } from 'react';
 import { ClericArt, SilhouetteContext, GhoulArt, MageArt, RatArt, RogueArt, SkeletonArt, WarriorArt } from './characters';
 import { HERO_PORTRAITS, SpecPortrait } from './heroPortraits';
+import { MONSTER_ART } from './monsterPortraits';
 import { CLASS_HUE } from './palette';
 import { hashSeed } from './shapes';
 
@@ -14,6 +15,8 @@ const ART: Record<string, (p: { seed: number }) => React.ReactElement> = {
   ghoul: GhoulArt,
   skeleton: SkeletonArt,
   rat: RatArt,
+  // Bestiario de prueba (2026-12-17).
+  ...MONSTER_ART,
 };
 
 /** Silueta: la figura como una sola masa plana (Bitácora: Seen). */

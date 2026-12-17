@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES } from '../content/provisional';
+import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, revealedBitacora, stateOf } from './bitacora';
-import { buyTime, canBuyTime, createSession, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
+import { buyTime, canBuyTime, createSession, descendBlocker, ENCOUNTER_SIZE, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { createCombatWith } from './combat';
 
@@ -85,7 +85,7 @@ describe('Manivela: XP por Time', () => {
   });
 });
 
-describe('Descender (provisional: combate de prueba)', () => {
+describe('Descender (provisional: Encounter de 3 Monsters al azar)', () => {
   it('suma los Monsters a lo descubierto sin duplicar y no consume Time', () => {
     const s = createSession(2);
     const { session, monsters } = startDescent(s, ['mon.test.ghoul', 'mon.test.skeleton']);
@@ -93,6 +93,26 @@ describe('Descender (provisional: combate de prueba)', () => {
     expect(session.discovered).toEqual([...s.discovered, 'mon.test.ghoul', 'mon.test.skeleton']);
     expect(session.time).toBe(s.time);
     expect(startDescent(session, ['mon.test.ghoul']).session.discovered).toEqual(session.discovered);
+  });
+
+  it('sortea 3 Monsters distintos que todavía no se enfrentaron, de forma determinista', () => {
+    let s = createSession(4);
+    expect(descendBlocker(s)).toBe('');
+    const seen = new Set<string>();
+    while (!descendBlocker(s)) {
+      const d = startDescent(s);
+      const left = MONSTERS.length - seen.size;
+      expect(d.monsters).toHaveLength(Math.min(ENCOUNTER_SIZE, left));
+      for (const id of d.monsters) {
+        expect(MONSTERS.some((m) => m.id === id)).toBe(true);
+        expect(seen.has(id)).toBe(false);
+        seen.add(id);
+      }
+      expect(startDescent(s)).toEqual(d);
+      s = d.session;
+    }
+    // Sin Monsters por enfrentar no se puede descender.
+    expect(seen.size).toBe(MONSTERS.length);
   });
 
   it('el combate usa la Party de la Session y al volver suma XP, cura y retira a los muertos', () => {

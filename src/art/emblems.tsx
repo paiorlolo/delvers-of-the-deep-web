@@ -6,6 +6,7 @@
 import { useId } from 'react';
 import { HUES, type HueName } from './palette';
 import { blob, organic, stroke } from './shapes';
+import { BESTIARY_EMBLEMS } from './bestiaryEmblems';
 import { DECK_EMBLEMS } from './deckEmblems';
 import { ROSTER_EMBLEMS } from './rosterEmblems';
 
@@ -130,6 +131,8 @@ export const EMBLEMS: Record<string, Part[]> = {
   ...ROSTER_EMBLEMS,
   // ---------- Mazos de prueba (2026-12-17) ----------
   ...DECK_EMBLEMS,
+  // ---------- Bestiario de prueba (2026-12-17) ----------
+  ...BESTIARY_EMBLEMS,
 };
 
 function renderPart(p: Part, i: number, fill: (p: Part) => string, ink?: (p: Part) => string) {

@@ -39,6 +39,46 @@ Rodrigo pidió 30 Items, 30 Tactics, 30 Spells y 30 Prayers "para poder hacer me
 - **Disparadores**: al empezar cada ronda o cuando muere un Monster o un Hero, cura al portador o al Hero vivo con menos HP.
 - Los Spells piden Magic N ≥ 1 y las Prayers Holiness N ≥ 1. Cada carta tiene icono propio (`src/art/deckEmblems.ts`).
 
+### Bestiario de prueba (2026-12-17)
+Rodrigo pidió 30 Monsters. Están en `src/content/bestiary.ts` (PROVISIONAL, sin balance): HP 2–8, XP 1–3 según dureza, Stats en N/Accuracy (múltiplos de 5). Cada uno tiene retrato propio (`src/art/monsterPortraits.tsx`, colores propios; el marco de la carta sigue gris) y una pasiva propia con emblema (`src/art/bestiaryEmblems.ts`), hecha solo con piezas del motor existentes:
+- **Defensas**: −N o −Accuracy a los Checks dirigidos a él (en general o por atributo); algunos con debilidad (+N o +Accuracy).
+- **Ataque**: dados extra, daño por éxito, daño extra con 1+ éxito, daño según HP perdido, ventaja contra Heroes heridos.
+- **Apoyo**: auras para los demás Monsters, dados para los demás, curar al Monster con menos HP, proteger aliados (Check para reducir daño), venganza.
+- **Supervivencia**: regenerar al empezar la ronda, curarse cuando muere un Hero, esquivar la muerte con un Check.
+
+| Monster | HP | XP | Pasiva |
+|---|---|---|---|
+| Grave Hound | 3 | 1 | Blood Scent |
+| Cave Bat | 2 | 1 | Erratic Flight |
+| Bog Slime | 4 | 1 | Ooze Regrowth |
+| Goblin Cutthroat | 3 | 1 | Dirty Blade |
+| Cave Troll | 8 | 3 | Thick Hide |
+| Giant Spider | 4 | 2 | Eight Legs |
+| Wraith | 3 | 2 | Incorporeal |
+| Bone Archer | 2 | 1 | Steady Aim |
+| Crypt Knight | 6 | 3 | Unyielding |
+| Necromancer | 3 | 2 | Dark Ritual |
+| Plague Swarm | 3 | 2 | Swarm |
+| Mimic | 5 | 2 | Hidden Teeth |
+| Gargoyle | 5 | 2 | Stone Skin |
+| Banshee | 3 | 2 | Dread Wail |
+| Orc Berserker | 6 | 3 | Bloodrage |
+| Fire Imp | 2 | 1 | Searing Claws |
+| Ghast | 5 | 2 | Gorge |
+| Shadow Stalker | 3 | 2 | Lurk |
+| Cultist Fanatic | 3 | 1 | Zealot's Ward |
+| Ogre Brute | 7 | 3 | Crushing Blow |
+| Basilisk | 5 | 2 | Cold Blood |
+| Ratling Shaman | 3 | 1 | Mend Kin |
+| Carrion Crow | 2 | 1 | Pick the Weak |
+| Iron Golem | 8 | 3 | Spellproof |
+| Vampire Thrall | 4 | 2 | Thirst |
+| Bog Hag | 4 | 2 | Witch Curse |
+| Wyrmling | 6 | 3 | Dragon Scales |
+| Mushroom Creeper | 4 | 1 | Spore Cloud |
+| Headless Knight | 6 | 3 | Reckless Charge |
+| Watcher | 3 | 2 | All-Seeing |
+
 ### Micro-reglas de combate aprobadas (solo prototipo)
 1. Una unidad muerta pierde sus activaciones pendientes; la alternancia sigue entre las vivas.
 2. Los Monsters atacan al Hero vivo de menor Current HP y se activan en orden de aparición. Empate de menor HP: al azar (RNG seedable).
