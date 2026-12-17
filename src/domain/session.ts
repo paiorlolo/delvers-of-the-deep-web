@@ -5,7 +5,7 @@
 import { ATTACHMENTS, HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
 import { heroUnit, withAllyMaxHp, type CombatState } from './combat';
-import { createRng, pick, type RngState } from './rng';
+import { createRng, nextInt, pick, type RngState } from './rng';
 import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, Unit } from './types';
 
 /** Tipo de Attachment inicial de cada clase (GAME_RULES: Session y Hall). */
@@ -44,6 +44,11 @@ export interface SessionState {
   bag: string[];
   /** Entidades encontradas en esta Session (candidatas a Seen/Registered en la Bitácora). */
   discovered: string[];
+  /**
+   * Heroes ofrecidos en el tablón y todavía sin elegir. Se conserva hasta reclutar uno, para que
+   * cerrar y volver a abrir el tablón no sortee otros tres gratis.
+   */
+  recruitOffer?: string[];
 }
 
 /**
@@ -108,6 +113,60 @@ export const buyTime = (s: SessionState): SessionState =>
 export function startDescent(s: SessionState, monsters: readonly string[] = TEST_ENCOUNTER): { session: SessionState; monsters: string[] } {
   const discovered = [...s.discovered, ...monsters.filter((id) => !s.discovered.includes(id))];
   return { session: { ...s, discovered }, monsters: [...monsters] };
+}
+
+/** Heroes que ofrece el tablón (GAME_RULES: Inn). */
+export const RECRUIT_OFFER_SIZE = 3;
+/** Time que cuesta reclutar (GAME_RULES: Inn). */
+export const RECRUIT_COST_TIME = 1;
+
+/**
+ * Heroes que pueden aparecer en el tablón: los del pool que nunca estuvieron en la Party en esta
+ * Session (entidades únicas). Los Heroes de la Party, vivos o muertos, quedan en `discovered`.
+ */
+export const recruitPool = (s: SessionState, heroes: readonly HeroDef[] = HEROES): HeroDef[] =>
+  heroes.filter((h) => !s.discovered.includes(h.id));
+
+/**
+ * Por qué no se puede reclutar, o '' si se puede. Con Time 1 queda bloqueado: gastarlo llevaría
+ * la partida a 0 dentro del Hall, caso pendiente (OPEN_QUESTIONS).
+ */
+export function recruitBlocker(s: SessionState, heroes: readonly HeroDef[] = HEROES): string {
+  if (s.party.length >= MAX_PARTY_SIZE) return `La Party ya tiene ${MAX_PARTY_SIZE} Heroes.`;
+  if (s.time <= RECRUIT_COST_TIME) return `Hace falta más de ${RECRUIT_COST_TIME} Time.`;
+  if (recruitPool(s, heroes).length === 0) return 'No quedan Heroes en el pool.';
+  return '';
+}
+
+/**
+ * Abre el tablón: si no hay oferta pendiente, sortea hasta 3 Heroes distintos del pool con el RNG
+ * de la Session. Si ya había una, la devuelve igual.
+ */
+export function openRecruitBoard(s: SessionState, heroes: readonly HeroDef[] = HEROES): SessionState {
+  if (s.recruitOffer || recruitBlocker(s, heroes)) return s;
+  const rng = { ...s.rng };
+  const pool = [...recruitPool(s, heroes)];
+  const offer: string[] = [];
+  while (offer.length < RECRUIT_OFFER_SIZE && pool.length > 0) {
+    offer.push(pool.splice(nextInt(rng, 0, pool.length - 1), 1)[0]!.id);
+  }
+  return { ...s, rng, recruitOffer: offer };
+}
+
+/**
+ * Recluta un Hero de la oferta: cuesta 1 Time y entra con HP completo y sin Attachments (si los
+ * reclutas traen Starting Attachment está pendiente, OPEN_QUESTIONS). La oferta se descarta.
+ */
+export function recruitHero(s: SessionState, heroId: string, heroes: readonly HeroDef[] = HEROES): SessionState {
+  if (!s.recruitOffer?.includes(heroId) || recruitBlocker(s, heroes)) return s;
+  const unit = heroUnit(heroId, []);
+  return {
+    ...s,
+    time: s.time - RECRUIT_COST_TIME,
+    party: [...s.party, { heroId, hp: unit.maxHp, attachments: [] }],
+    discovered: [...s.discovered, heroId],
+    recruitOffer: undefined,
+  };
 }
 
 /**

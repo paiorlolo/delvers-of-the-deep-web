@@ -1,7 +1,7 @@
 // Carta de Hero o Monster en el tablero: blockout completo reducido (ART_DIRECTION 2026-12-15).
 // La pasiva y los Attachments se muestran como iconos; su carta aparece al pasar el mouse.
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { getPassive } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
@@ -39,6 +39,15 @@ interface Props {
   flashes: Flash[];
   onClick?: () => void;
   onHover?: (hover: boolean) => void;
+}
+
+/** Letras de la palabra más larga que entran en una línea del nombre sin achicarlo. */
+const NAME_FIT_CHARS = 8;
+
+/** Achica el nombre si alguna palabra no entra en una línea (evita cortes como "QUICKSTE-P"). */
+function nameFit(name: string): CSSProperties | undefined {
+  const longest = Math.max(...name.split(/\s+/).map((w) => w.length));
+  return longest > NAME_FIT_CHARS ? ({ '--fit': NAME_FIT_CHARS / longest } as CSSProperties) : undefined;
 }
 
 export function unitHue(unit: Unit): HueName {
@@ -135,7 +144,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
           <div className="card__top">
             {art}
             <div className="card__head">
-              <div className="card__name">{unit.name}</div>
+              <div className="card__name" style={nameFit(unit.name)}>{unit.name}</div>
               <Pill>{unit.side === 'hero' ? unit.art : 'Monster'}</Pill>
               <div className="card__extras">
                 <span className="passive" {...popAt('passive')}>
@@ -166,7 +175,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
           <div className="card__top">
             {art}
             <div className="card__head">
-              <div className="card__name">{unit.name}</div>
+              <div className="card__name" style={nameFit(unit.name)}>{unit.name}</div>
               {hp}
               <div className="card__mini">
                 <span className="mini-passive" {...popAt('passive')}>

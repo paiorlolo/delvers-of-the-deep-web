@@ -47,6 +47,7 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Objeto de Tactics**: implementado como mesa de mapas con una daga clavada (propuesta de Claude). Confirmar o reemplazar.
 - **Manivela con Time 9**: queda deshabilitada (no se canjea) mientras no se decida si se prohíbe o se pierde el Time (ver "Time máximo 9" arriba). También queda deshabilitada con menos de 5 XP.
 - **Entrenar**: ¿qué objeto de la escena lo representa?
+- **Reclutamiento (implementación provisional)**: el recluta llega sin Attachments, porque "reclutas con Starting Attachment o no" sigue pendiente (ver Decks). Con Time 1 el tablón queda bloqueado, como la compra con Time 1 (pendiente). Los Heroes ofrecidos quedan Seen; los no elegidos pueden volver a salir en otra oferta. Un Hero que estuvo en la Party (vivo o muerto) no vuelve a salir. Confirmar estos criterios.
 - **Volver del combate (implementación provisional)**: al ganar se suma el XP del combate, los Heroes muertos salen de la Party con sus Attachments y los sobrevivientes se curan del todo (como en el regreso al Hall). Los Monsters enfrentados quedan Seen y cuentan como descubrimientos. Descender no consume Time todavía. Cada descenso repite el mismo Encounter de prueba, lo que choca con la unicidad por Session; se resuelve con las Rooms.
 
 ## Roster de Heroes (2026-12-17)

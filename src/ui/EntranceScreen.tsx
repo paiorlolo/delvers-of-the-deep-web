@@ -1,6 +1,7 @@
 // Entrada de la cueva: escena interactiva donde cada objeto es una acción (Rodrigo, 2026-12-17).
 // Funcionan la manivela (XP → Time), la puerta de salida (extracción) y la escalera (por ahora,
-// combate directo). Decks y reclutamiento ya están dibujados pero todavía no hacen nada (ROADMAP).
+// combate directo) y el tablón (reclutar 1 de 3 Heroes del pool). Los Decks están dibujados pero
+// todavía no hacen nada (ROADMAP).
 
 import { useState } from 'react';
 import { AttachmentsIcon, DiscoveryIcon, PartyIcon, TimeIcon, XpIcon } from '../art/Icons';
@@ -14,10 +15,13 @@ import {
   newDiscoveries,
   partyAttachmentCount,
   partyUnits,
+  RECRUIT_COST_TIME,
+  recruitBlocker,
   TIME_COST_XP,
   type SessionState,
 } from '../domain/session';
 import { Stage } from './Stage';
+import { heroUnit } from '../domain/combat';
 import { UnitCard } from './UnitCard';
 
 interface Props {
@@ -26,14 +30,19 @@ interface Props {
   onBuyTime: () => void;
   onExit: () => void;
   onDescend: () => void;
+  /** Abre el tablón (sortea la oferta si no hay una pendiente). */
+  onOpenRecruit: () => void;
+  onRecruit: (heroId: string) => void;
 }
 
 const SOON = 'Todavía no está implementado.';
 
-export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend }: Props) {
+export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend, onOpenRecruit, onRecruit }: Props) {
   const [hover, setHover] = useState<HallAction | null>(null);
   const [crankTurns, setCrankTurns] = useState(0);
   const [confirmExit, setConfirmExit] = useState(false);
+  const [recruiting, setRecruiting] = useState(false);
+  const recruitWhy = recruitBlocker(session);
   const units = partyUnits(session);
   const attCount = partyAttachmentCount(session);
   const discoveries = newDiscoveries(session, bitacora).length;
@@ -54,7 +63,11 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
     'deck-item': { title: 'Cofre del tesoro', text: `Robar un Item. ${SOON}`, enabled: false },
     'deck-prayer': { title: 'Altar', text: `Robar una Prayer. ${SOON}`, enabled: false },
     'deck-tactic': { title: 'Mesa de mapas', text: `Robar una Tactic. ${SOON}`, enabled: false },
-    recruit: { title: 'Tablón de Heroes', text: `Reclutar nuevos Heroes para la Party. ${SOON}`, enabled: false },
+    recruit: {
+      title: 'Tablón de Heroes',
+      text: `Ver 3 Heroes del pool y reclutar uno por ${RECRUIT_COST_TIME} Time. ${recruitWhy}`,
+      enabled: !recruitWhy,
+    },
   };
   const keys = Object.keys(info) as HallAction[];
   const enabled = Object.fromEntries(keys.map((k) => [k, info[k].enabled])) as Record<HallAction, boolean>;
@@ -66,7 +79,13 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
       onBuyTime();
     } else if (a === 'exit') setConfirmExit(true);
     else if (a === 'descend') onDescend();
+    else if (a === 'recruit') {
+      onOpenRecruit();
+      setRecruiting(true);
+    }
   };
+
+  const offer = recruiting && session.recruitOffer ? session.recruitOffer.map((id) => heroUnit(id, [])) : [];
 
   const shown = hover ? info[hover] : null;
 
@@ -116,6 +135,44 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
           <UnitCard key={u.uid} unit={u} units={units} expanded={false} state="idle" targetable={false} hovered={false} flashes={[]} />
         ))}
       </section>
+
+      {offer.length > 0 && (
+        <div className="overlay">
+          <div className="overlay__card recruit">
+            <h1>Tablón de Heroes</h1>
+            <p>
+              Elegí un Hero para sumar a la Party. Cuesta <b>{RECRUIT_COST_TIME} Time</b> y llega sin Attachments.
+            </p>
+            <div className="recruit__offer">
+              {offer.map((u) => (
+                <div key={u.uid} className="recruit__slot">
+                  <UnitCard
+                    unit={u}
+                    units={offer}
+                    expanded
+                    state="idle"
+                    targetable={false}
+                    hovered={false}
+                    flashes={[]}
+                  />
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      onRecruit(u.defId);
+                      setRecruiting(false);
+                    }}
+                  >
+                    Reclutar
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="btn-row">
+              <button className="btn btn--ghost" onClick={() => setRecruiting(false)}>Ahora no</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirmExit && (
         <div className="overlay">

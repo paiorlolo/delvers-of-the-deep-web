@@ -2,7 +2,16 @@
 
 import { useState } from 'react';
 import { markRegistered, markSeen, type Bitacora } from '../domain/bitacora';
-import { buyTime, createSession, partyUnits, returnFromCombat, startDescent, type SessionState } from '../domain/session';
+import {
+  buyTime,
+  createSession,
+  openRecruitBoard,
+  partyUnits,
+  recruitHero,
+  returnFromCombat,
+  startDescent,
+  type SessionState,
+} from '../domain/session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { BitacoraScreen } from './BitacoraScreen';
 import { CombatScreen } from './CombatScreen';
@@ -58,6 +67,18 @@ export function App() {
     setScreen('descent');
   };
 
+  // Tablón: los Heroes ofrecidos quedan Seen en la Bitácora (criterio provisional de "visto").
+  const openRecruit = () => {
+    if (!session) return;
+    const s = openRecruitBoard(session);
+    if (s.recruitOffer && s.recruitOffer !== session.recruitOffer) {
+      const b = markSeen(bitacora, s.recruitOffer);
+      saveBitacora(b);
+      setBitacora(b);
+    }
+    setSession(s);
+  };
+
   switch (screen) {
     case 'bitacora':
       return <BitacoraScreen bitacora={bitacora} onBack={() => setScreen('menu')} />;
@@ -69,6 +90,8 @@ export function App() {
           onBuyTime={() => setSession(buyTime(session))}
           onExit={extract}
           onDescend={descend}
+          onOpenRecruit={openRecruit}
+          onRecruit={(heroId) => setSession(recruitHero(session, heroId))}
         />
       ) : null;
     case 'descent':
