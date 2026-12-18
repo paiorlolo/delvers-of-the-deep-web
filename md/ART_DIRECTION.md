@@ -56,7 +56,8 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 
 ## Ajustes del 2026-12-15 (segunda revisión de Rodrigo)
 - **Retratos**: vuelven al UPA clásico (masas planas monocromas, sin contorno, fondo casi negro; `art/characters.tsx`). El estilo cartoon tipo Orc ya no se usa en retratos. Los popovers y las ilustraciones de Attachments (`art/emblems.tsx`) se mantienen tal cual.
-- **Pasiva**: el nombre de la habilidad va arriba de su icono en la carta expandida.
+- **Pasiva**: el nombre de la habilidad va arriba de su icono en la carta expandida. Nombre e icono se centran juntos en el ancho de la columna derecha; si el nombre no entra, pasa a dos líneas (Rodrigo, 2026-12-18).
+- **XP del Monster**: en la carta expandida va en un pie abajo de los Attachments, como en los Treasures; en la colapsada sigue en la fila de iconos (Rodrigo, 2026-12-18).
 - **XP**: la estrella lleva "XP" escrito adentro; al lado va el número.
 - **Cartas colapsables**: una sola carta expandida a la vez: el Monster que actúa, el Hero elegido o la carta que se hizo click para inspeccionar (otro click la cierra). La carta colapsada (250 px) muestra retrato chico, nombre, HP segmentada, icono de pasiva, iconos de Attachments, XP (Monsters) y los 4 atributos `N | %`; sigue mostrando estados, el porcentaje de preview y los números de daño o curación.
 - Las cartas de Monster expandidas también tienen la sección ATTACHMENTS con 5 lugares, como los Heroes.

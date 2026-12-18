@@ -78,3 +78,5 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Registro**: los nombres de las entidades van en negrita y en el color de su carta (Hero según su clase, Monster gris).
 - **Bitácora**: el detalle de la derecha se elige con click y queda fijo; el hover ya no lo cambia.
 - **Nombres largos** en la carta de Hero o Monster: máximo 2 líneas, sin cortar palabras; si no entra, se achica la fuente lo mínimo necesario (se mide en pantalla, no se estima por cantidad de letras).
+- **Pasiva centrada**: en la carta expandida, el nombre y el icono de la pasiva se centran juntos en su espacio.
+- **XP del Monster abajo**: en la carta expandida, el XP pasa a un pie bajo los Attachments, como en los Treasures, para que se lea bien.
