@@ -1,7 +1,7 @@
 // Carta de Hero o Monster en el tablero: blockout completo reducido (ART_DIRECTION 2026-12-15).
 // La pasiva y los Attachments se muestran como iconos; su carta aparece al pasar el mouse.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getPassive, isClaudeMade } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
@@ -10,6 +10,7 @@ import { derivedStat, describeLine } from '../engine/modifiers';
 import { ATTRIBUTES, type Unit } from '../domain/types';
 import { CardShell, Pill, Ribbon } from './CardShell';
 import { ATTR_LABEL, pct } from './format';
+import { useNameFit } from './useNameFit';
 import { AttachmentCard, AttachmentIcon, PassiveCard, PassiveIcon } from './Popovers';
 
 /**
@@ -43,40 +44,6 @@ interface Props {
 
 /** El nombre ocupa como máximo 2 líneas y nunca corta una palabra al medio. */
 const NAME_MAX_LINES = 2;
-/** Paso con el que se achica la fuente: lo mínimo necesario para que entre. */
-const NAME_FIT_STEP = 0.02;
-const NAME_FIT_MIN = 0.4;
-
-/**
- * Mide el nombre ya renderizado y achica la fuente (--fit) solo si hace falta:
- * si ocupa más de NAME_MAX_LINES líneas o si una palabra no entra en el ancho.
- */
-function useNameFit(name: string, layoutKey: string) {
-  const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const fit = () => {
-      let f = 1;
-      el.style.setProperty('--fit', '1');
-      const overflows = () => {
-        const fontPx = parseFloat(getComputedStyle(el).fontSize);
-        const lineH = parseFloat(getComputedStyle(el).lineHeight) || fontPx;
-        return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > lineH * NAME_MAX_LINES + 2;
-      };
-      while (overflows() && f > NAME_FIT_MIN) {
-        f -= NAME_FIT_STEP;
-        el.style.setProperty('--fit', f.toFixed(2));
-      }
-    };
-    fit();
-    // La fuente del título puede cargar después del primer render.
-    let alive = true;
-    document.fonts?.ready.then(() => alive && fit());
-    return () => { alive = false; };
-  }, [name, layoutKey]);
-  return ref;
-}
 
 export function unitHue(unit: Unit): HueName {
   return unit.side === 'hero' ? CLASS_HUE[unit.art]! : 'grey';
@@ -89,7 +56,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
   useEffect(() => setPop(null), [expanded]);
   const dead = unit.hp <= 0;
   const hue = unitHue(unit);
-  const nameRef = useNameFit(unit.name, expanded ? 'expanded' : 'compact');
+  const nameRef = useNameFit(unit.name, NAME_MAX_LINES, expanded ? 'expanded' : 'compact');
   const cls = [
     'card',
     `card--${unit.side}`,

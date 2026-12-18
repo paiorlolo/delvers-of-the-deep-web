@@ -893,7 +893,11 @@ html, body, #root {
 .entry__art { width: 200px; height: 200px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2b3439; }
 .entry__art .portrait { width: 200px; height: 200px; display: block; }
 .entry__art .emblem-art { width: 200px; height: 200px; display: block; }
-.entry__name { font-family: var(--font-title); font-size: 26px; letter-spacing: 1px; text-transform: uppercase; line-height: 1.05; }
+.entry__name {
+  /* --fit lo calcula BitacoraScreen midiendo: 1 línea, así todas las cartas tienen la misma altura. */
+  font-family: var(--font-title); font-size: calc(26px * var(--fit, 1)); letter-spacing: 1px; text-transform: uppercase;
+  width: 100%; text-align: center; white-space: nowrap; height: 27px; line-height: 27px;
+}
 .entry__q {
   font-family: var(--font-title);
   font-size: 140px;
