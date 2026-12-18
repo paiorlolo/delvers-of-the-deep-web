@@ -1,6 +1,7 @@
 // Bitácora (GAME_RULES: "Bitácora"): progreso permanente, separado del estado de Session.
 // Tres estados por entidad: Unknown (?), Seen (silueta) y Registered (visible). Nunca retroceden.
 
+import { CURSES, TRAPS, TREASURES } from '../content/encounters';
 import { ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 
 /** Una pestaña por tipo. Las habilidades pasivas no tienen pestaña propia. */
@@ -29,7 +30,9 @@ export function catalog(): Record<BitacoraCategory, CatalogEntry[]> {
   for (const h of HEROES) out.hero.push({ id: h.id, name: h.name, category: 'hero' });
   for (const a of ATTACHMENTS) out[a.type].push({ id: a.id, name: a.name, category: a.type });
   for (const m of MONSTERS) out.monster.push({ id: m.id, name: m.name, category: 'monster' });
-  // Traps, Curses y Treasures: todavía no hay contenido.
+  for (const t of TRAPS) out.trap.push({ id: t.id, name: t.name, category: 'trap' });
+  for (const c of CURSES) out.curse.push({ id: c.id, name: c.name, category: 'curse' });
+  for (const t of TREASURES) out.treasure.push({ id: t.id, name: t.name, category: 'treasure' });
   return out;
 }
 

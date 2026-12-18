@@ -27,6 +27,7 @@ Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Tre
 **2026-12-17:** el tablón recluta: muestra 3 Heroes del pool en cartas completas (desde el 2026-12-18 sin Attachment: se sortea uno de su mazo al elegirlo); hay que elegir uno (sin cancelar) y se suma a la Party por 1 Time. Mazos de prueba: 30 Items, 30 Tactics, 30 Spells y 30 Prayers con icono propio.
 **2026-12-17:** botón de debug en la Bitácora para revelar todas las entidades y volver al estado real (solo vista).
 **2026-12-18:** roca en la puerta de salida: no se puede salir hasta descender al menos una vez y volver; al volver, un mensaje avisa que la roca ya no está. Flujo de descenso del diagrama de Rodrigo documentado en GAME_RULES (sin implementar). Threat visible en el Inn y en la Crypt; sube 1 por combate ganado (sin Cryptmaster Roll todavía).
+**2026-12-18:** 30 Traps, 30 Curses y 30 Treasures de prueba con emblema y carta propios, visibles en la Bitácora. Todavía no aparecen en las Crypts.
 **2026-12-17:** bestiario de prueba: 30 Monsters con retrato, pasiva y emblema propios. Descender sortea 3 Monsters que todavía no se enfrentaron en la partida (regla provisional).
 
 ## Roster de Heroes (2026-12-17)

@@ -171,7 +171,7 @@ describe('Bitácora', () => {
     const c = catalog();
     expect(c.hero).toHaveLength(HEROES.length);
     expect(c.item.map((e) => e.id)).toContain('att.test.broadsword');
-    expect(c.trap).toEqual([]);
+    expect(c.trap).toHaveLength(30);
   });
 
   it('los estados no retroceden', () => {

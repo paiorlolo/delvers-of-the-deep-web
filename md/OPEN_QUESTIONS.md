@@ -87,3 +87,11 @@ Prototipo de la propuesta de Rodrigo. Ninguna está resuelta; el prototipo usa l
 - **Subir de nivel**: depende de las reglas de Level (pendientes desde antes). ¿Elige el jugador qué Hero sube?
 - **Time**: ¿cuesta moverse por el mapa o entrar a un lugar?
 - **HP entre Crypts**: el prototipo no cura al ganar una Crypt. Confirmar.
+
+## Traps, Curses y Treasures de prueba (2026-12-18)
+Contenido provisional (CONTENT_DESIGN). Ninguna está resuelta; el contenido usa estas interpretaciones de trabajo.
+- **¿Un Treasure equipado tiene efecto?** Propuesta de Claude (preguntada a Rodrigo): sí, un efecto tipo Item mientras está equipado, a cambio de no canjearlo todavía. Si se decide que no, se quita el efecto y queda solo el XP. Afecta también a Hollis Spellbreaker.
+- **Participantes de una Trap**: el número se lee como "hasta N" o "exactamente N" (sigue abierto). Con restricción de clase, ¿qué pasa si no hay Heroes elegibles?
+- **Penalidades de Trap**: se usaron daño, Modifier negativo hasta volver al Inn, perder Time y perder XP. ¿Perder XP puede dejar la Party en negativo? ¿Perder Time puede llevarlo a 0 (fracaso)?
+- **Curses**: efectos solo de Stats y Max HP. ¿Quién elige qué Hero recibe la Curse (jugador o azar)? ¿Hay otra forma de quitarla, que sí dé su XP? ("no ganan su xp eliminándolas de esta forma" sugiere que sí.)
+- **Valores**: TN, XP y efectos son una primera pasada sin balance.
