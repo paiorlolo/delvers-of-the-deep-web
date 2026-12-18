@@ -66,10 +66,11 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 
 ## Flujo de descenso (2026-12-18)
 Surgen del diagrama y las respuestas de Rodrigo (GAME_RULES: Flujo de descenso). Ninguna está resuelta.
-- **Threat entre descensos**: ¿el Threat se conserva al volver al Inn o vuelve a 0? ¿Hay Cryptmaster Roll antes de la primera Crypt de cada descenso (con Threat 0 nunca dispararía)?
+- ~~**Threat entre descensos**~~ (resuelto 2026-12-18: se conserva al volver al Inn). Sigue abierto: ¿hay Cryptmaster Roll antes de la primera Crypt de cada descenso? Con el Threat conservado, importa.
 - **Cryptmaster Events**: catálogo, duración (¿solo esa Crypt?) y si se muestran antes de entrar.
 - **Heal Party vs Level Up Hero**: ¿Heal Party cura del todo y quita Curses? ¿Level Up cuesta XP o es gratis? ¿Qué mejora el Level (pendiente desde antes)?
 - **Bank Treasure**: XP por Treasure (¿valor propio de cada uno?). ¿Un Treasure equipado ocupa slot y cuenta para el tope de 10 Attachments?
 - **Draw Card**: ¿cuál de los dos modos cuesta XP y cuál Time? Interpretación de trabajo: los de GAME_RULES (1 XP robar 1; 1 Time elegir entre 1–4).
-- **Roca**: ¿huir de un combate o volver sin terminar una Crypt cuenta como "haber descendido"? Implementado: hoy volver del único combate de Descender quita la roca.
+- **Roca**: ~~huir de un combate~~ (resuelto 2026-12-18: no se puede huir de un combate). Sigue abierto: ¿volver al Inn sin haber terminado ninguna Crypt cuenta como "haber descendido"? Implementado: hoy volver del único combate de Descender quita la roca.
+- **Craven** (roster): su habilidad habla de huir del combate, lo que choca con la regla nueva. ¿Se reemplaza la habilidad?
 - **Time**: costo de Open Crypt, de seguir a la próxima y de volver al Inn (ya pendiente arriba).
