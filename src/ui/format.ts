@@ -49,6 +49,10 @@ export function describeEventParts(s: CombatState, e: DomainEvent): LogPart[] | 
       return [name(e.uid), ' pierde sus Attachments'];
     case 'combatEnded':
       return [e.outcome === 'victory' ? 'Victoria' : 'Derrota'];
+    case 'cmTriggered':
+      return [`Cryptmaster · ${e.event}: `, ...(e.uid ? [name(e.uid), ' '] : []), e.text];
+    case 'unitSpawned':
+      return [name(e.unit.uid), ' entra al combate del lado de los Monsters'];
   }
 }
 

@@ -82,6 +82,8 @@ export interface SessionState {
   map?: DescentMap;
   /** Crypt que se está resolviendo (domain/crypt.ts). */
   crypt?: CryptState;
+  /** Heroes muertos en esta partida (el cementerio de Raise from the Dead). */
+  fallen?: string[];
 }
 
 /**
@@ -107,6 +109,7 @@ export function createSession(
     discovered: [hero.id, att.id],
     exitBlocked: true,
     threat: 0,
+    fallen: [],
   };
 }
 
@@ -275,9 +278,11 @@ const baseMaxHp = (u: Unit) => u.maxHp - (u.hpBonus ?? 0);
 export function applyCombat(s: SessionState, c: CombatState): SessionState {
   const survivors = c.units.filter((u) => u.side === 'hero' && u.hp > 0);
   const penaltiesOf = new Map(s.party.map((m) => [m.heroId, m.penalties]));
+  const dead = s.party.filter((m) => !survivors.some((u) => u.defId === m.heroId)).map((m) => m.heroId);
   return {
     ...s,
     xp: s.xp + c.xp,
+    ...(dead.length && { fallen: [...(s.fallen ?? []), ...dead] }),
     party: survivors.map((u) => {
       const penalties = penaltiesOf.get(u.defId);
       return {

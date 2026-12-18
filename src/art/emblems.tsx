@@ -119,6 +119,16 @@ export const EMBLEMS: Record<string, Part[]> = {
       { d: blob(x - 2, y + (y < 24 ? -2 : 2), 4, 4, 50 + i, 0.05, 7), mat: 'bone' as Mat, hl: true },
     ]),
   ],
+  // Pasiva de los Heroes levantados como Monster (Cryptmaster Events, 2026-12-18): mano saliendo de la tierra.
+  grave_hand: [
+    { d: o([[4, 38], [44, 38], [46, 46], [2, 46]], 91, 0.3, 1), mat: 'dark' },
+    { d: o([[17, 38], [17, 22], [31, 22], [31, 38]], 92, 0.2, 1), mat: 'bone', hl: true },
+    { line: [[19, 23], [17, 6]], w: 4, mat: 'bone', hl: true },
+    { line: [[23, 22], [23, 4]], w: 4, mat: 'bone', hl: true },
+    { line: [[27, 22], [28, 6]], w: 4, mat: 'bone', hl: true },
+    { line: [[31, 25], [36, 12]], w: 4, mat: 'bone', hl: true },
+    { line: [[17, 30], [9, 22]], w: 4, mat: 'bone', hl: true },
+  ],
   paw_prints: [
     ...([[14, 32], [34, 16]] as Pt[]).flatMap(([x, y], i) => [
       { d: blob(x, y + 4, 7, 6, 60 + i, 0.08, 8), mat: 'dark' as Mat },

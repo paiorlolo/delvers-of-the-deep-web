@@ -1043,3 +1043,15 @@ html, body, #root {
 .map-caption .pcheck span { display: inline; }
 .map-caption .pcheck .pcheck__meta { margin-left: auto; white-space: nowrap; font-size: 15px; }
 .map-caption .pcheck .pcheck__hits { font-family: var(--font-title); font-size: 22px; }
+
+/* ---------- Cryptmaster Events (2026-12-18) ---------- */
+.crypt-cm { min-height: 0; background: #2a1416; color: var(--cream); border-left: 8px solid var(--red); margin-bottom: 14px; }
+.crypt-cm span { font-size: 18px; }
+.crypt-cm b { display: inline; font-size: 24px; color: var(--red); }
+.crypt-cm em { color: #e8c9a8; font-size: 17px; }
+.cm-event { max-width: 760px; }
+.cm-event .cm-event__name { font-family: var(--font-title); font-size: 44px; letter-spacing: 2px; text-transform: uppercase; color: var(--red); margin: 6px 0; }
+.cm-event .cm-event__text { font-size: 26px; color: var(--ink); }
+.panel--cm { background: #2a1416; color: var(--cream); margin-bottom: 14px; }
+.panel--cm h2 { background: var(--red); color: var(--paper); font-size: 24px; }
+.panel--cm .hint { color: #e8c9a8; }

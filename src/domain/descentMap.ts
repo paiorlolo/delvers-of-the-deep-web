@@ -244,3 +244,14 @@ export const resolveNode = (m: DescentMap): DescentMap => (m.resolved ? m : { ..
 
 /** Profundidad de la Party en el mapa (filas bajadas desde la escalera). */
 export const mapDepth = (m: DescentMap): number => parseId(m.current)[0];
+
+/**
+ * Deshace la entrada al lugar actual sin resolverlo (Dwarven Doors fallida, Entrapment): la Party
+ * vuelve al lugar anterior del camino, ya resuelto, y puede volver a elegir salida.
+ */
+export function retreatNode(m: DescentMap): DescentMap {
+  if (m.resolved || m.path.length < 2) return m;
+  const path = m.path.slice(0, -1);
+  while (path.length > 1 && findNode(m, path[path.length - 1]!).kind === 'corridor') path.pop();
+  return { ...m, current: path[path.length - 1]!, resolved: true, path };
+}

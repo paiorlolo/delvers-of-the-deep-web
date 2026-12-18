@@ -109,7 +109,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
 
   const art = (
     <div className="card__art">
-      <Portrait art={unit.art} id={unit.uid} />
+      <Portrait art={unit.art} id={unit.defId} />
       {unit.statuses.map((st) => (
         <span key={st.def.id} className="card__status" title={`${st.def.name}: aplicado por ${st.sourceAttachment}`}>
           {st.def.name}

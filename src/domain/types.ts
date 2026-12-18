@@ -214,6 +214,10 @@ export interface Unit {
   hpBonus?: number;
   /** Modifiers negativos de Traps que duran hasta volver al Inn. */
   penalties?: StatModifierDef[];
+  /** Entrapment (Cryptmaster Event): no puede actuar ni ser atacado durante el combate. */
+  sidelined?: boolean;
+  /** Dados de color extra en todas sus tiradas (p. ej. Dragon's Strength). */
+  bonusDice?: { color: DiceColor; count: number; source: string }[];
 }
 
 // ---------- Events ----------
@@ -240,7 +244,11 @@ export type DomainEvent =
   | { type: 'maxHpChanged'; uid: string; delta: number }
   | { type: 'deathAverted'; uid: string; source: string }
   | { type: 'damagePrevented'; uid: string; amount: number; source: string }
-  | { type: 'combatEnded'; outcome: 'victory' | 'defeat' };
+  | { type: 'combatEnded'; outcome: 'victory' | 'defeat' }
+  /** Un Cryptmaster Event actúa en el combate (para el registro). */
+  | { type: 'cmTriggered'; event: string; text: string; uid?: string }
+  /** Aparece una unidad nueva en el combate (p. ej. un Hero levantado como Monster). */
+  | { type: 'unitSpawned'; unit: Unit };
 
 // ---------- Traps, Curses y Treasures (contenido de prueba, 2026-12-18) ----------
 // Se resuelven dentro de cada Crypt (domain/crypt.ts).

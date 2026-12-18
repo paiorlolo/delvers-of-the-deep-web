@@ -38,6 +38,10 @@ export function holdAfter(e: DomainEvent): number {
       return 1200;
     case 'combatEnded':
       return 300;
+    case 'cmTriggered':
+      return 1300;
+    case 'unitSpawned':
+      return 1000;
   }
 }
 
@@ -85,6 +89,9 @@ export function project(p: Playback, final: CombatState): CombatState {
         break;
       case 'roundStarted':
         s.round = e.round;
+        break;
+      case 'unitSpawned':
+        if (!unit(e.unit.uid)) s.units.push(structuredClone(e.unit));
         break;
       default:
         break;

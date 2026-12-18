@@ -5,6 +5,7 @@ import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '
 import { BESTIARY_MONSTERS, BESTIARY_PASSIVES } from './bestiary';
 import { DECK_ATTACHMENTS } from './decks';
 import { CURSE_BY_ID, TREASURE_BY_ID } from './encounters';
+import { GENERIC_ZOMBIE, UNDEAD_PASSIVE } from './cryptmaster';
 import { ROSTER_HEROES, ROSTER_PASSIVES } from './roster';
 
 const s = (
@@ -127,7 +128,7 @@ const TEST_PASSIVES: PassiveDef[] = [
 
 /** Pool completo de Heroes: los de prueba y el roster (Rodrigo, 2026-12-17). */
 export const HEROES: HeroDef[] = [...TEST_HEROES, ...ROSTER_HEROES];
-export const PASSIVES: PassiveDef[] = [...TEST_PASSIVES, ...ROSTER_PASSIVES, ...BESTIARY_PASSIVES];
+export const PASSIVES: PassiveDef[] = [...TEST_PASSIVES, ...ROSTER_PASSIVES, ...BESTIARY_PASSIVES, UNDEAD_PASSIVE];
 
 /** Equipamiento inicial de la Party de prueba (además del Starting Attachment). */
 export const EXTRA_LOADOUT: Record<string, string[]> = {
@@ -141,7 +142,8 @@ export const TEST_ENCOUNTER = ['mon.test.ghoul', 'mon.test.skeleton', 'mon.test.
 const byId = <T extends { id: string }>(list: T[]) => new Map(list.map((x) => [x.id, x]));
 export const ATTACHMENT_BY_ID = byId(ATTACHMENTS);
 export const HERO_BY_ID = byId(HEROES);
-export const MONSTER_BY_ID = byId(MONSTERS);
+/** Incluye al Generic Zombie de Raise from the Dead, que no está en el bestiario. */
+export const MONSTER_BY_ID = byId([...MONSTERS, GENERIC_ZOMBIE]);
 export const PASSIVE_BY_ID = byId(PASSIVES);
 
 export function getPassive(id: string): PassiveDef {

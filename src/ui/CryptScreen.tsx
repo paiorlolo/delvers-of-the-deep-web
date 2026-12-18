@@ -6,12 +6,15 @@ import { useEffect, useState } from 'react';
 import { EmblemIcon } from '../art/emblems';
 import { HUES, CREAM, type HueName } from '../art/palette';
 import { CURSE_BY_ID, TRAP_BY_ID, TREASURE_BY_ID } from '../content/encounters';
-import { HERO_BY_ID, MONSTER_BY_ID } from '../content/provisional';
+import { HERO_BY_ID } from '../content/provisional';
+import { CM_EVENT_BY_ID } from '../content/cryptmaster';
 import type { Bitacora } from '../domain/bitacora';
 import { monsterUnit } from '../domain/combat';
 import {
   currentEncounter,
+  needsEntrapment,
   partyWiped,
+  trapTn,
   stepEncounters,
   trapEligible,
   treasureBlocker,
@@ -38,6 +41,9 @@ interface Props {
   onFight: () => void;
   onTreasure: (choice: TreasureChoice) => void;
   onDefeat: () => void;
+  onDismissEvent: () => void;
+  onRollDoors: () => void;
+  onEntrap: (heroId: string) => void;
 }
 
 const KIND: Record<EncounterKind, { label: string; hue: HueName }> = {
@@ -53,18 +59,23 @@ function entityName(kind: EncounterKind, id: string): string {
   if (kind === 'curse') return CURSE_BY_ID.get(id)!.name;
   if (kind === 'trap') return TRAP_BY_ID.get(id)!.name;
   if (kind === 'treasure') return TREASURE_BY_ID.get(id)!.name;
-  return MONSTER_BY_ID.get(id)!.name;
+  return monsterUnit(id).name;
 }
 
 function entityIcon(kind: EncounterKind, id: string): string | undefined {
   return kind === 'curse' ? CURSE_BY_ID.get(id)!.icon : kind === 'trap' ? TRAP_BY_ID.get(id)!.icon : kind === 'treasure' ? TREASURE_BY_ID.get(id)!.icon : undefined;
 }
 
-export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onRollTrap, onContinue, onFight, onTreasure, onDefeat }: Props) {
+export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onRollTrap, onContinue, onFight, onTreasure, onDefeat, onDismissEvent, onRollDoors, onEntrap }: Props) {
   const crypt = session.crypt;
-  const cur = currentEncounter(crypt);
-  const step = stepEncounters(crypt);
+  // Dwarven Doors: mientras no se fuerce la puerta no se ve ningún Encounter.
+  const gate = crypt.gate;
+  const cur = gate ? undefined : currentEncounter(crypt);
+  const step = gate ? [] : stepEncounters(crypt);
   const outcome = crypt.outcome;
+  const event = crypt.event ? CM_EVENT_BY_ID.get(crypt.event) : undefined;
+  const hiddenTreasure = crypt.event === 'hidden_treasure';
+  const entrapping = needsEntrapment(session);
   const units = partyUnits(session);
   const [picked, setPicked] = useState<string[]>([]);
   // Al cambiar de Encounter se limpia la selección de Heroes.
@@ -74,9 +85,10 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
   const eligible = trap ? trapEligible(session, trap) : [];
   const assigning = outcome?.needsAssign === true;
   const choosingTrap = !!trap && !outcome;
-  const choosingTreasure = cur?.kind === 'treasure';
+  const choosingTreasure = cur?.kind === 'treasure' && !hiddenTreasure;
 
   const clickHero = (id: string) => {
+    if (entrapping) return onEntrap(id);
     if (assigning) return shown && onAssignCurse(id);
     if (choosingTrap && eligible.includes(id)) {
       setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < trap!.participants ? [...p, id] : [...p.slice(1), id]));
@@ -85,10 +97,12 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
     if (choosingTreasure && !treasureBlocker(session, { to: 'hero', heroId: id })) onTreasure({ to: 'hero', heroId: id });
   };
   const heroTargetable = (id: string) =>
-    (assigning && shown) || (choosingTrap && eligible.includes(id)) || (choosingTreasure && !treasureBlocker(session, { to: 'hero', heroId: id }));
+    entrapping || (assigning && shown) || (choosingTrap && eligible.includes(id)) || (choosingTreasure && !treasureBlocker(session, { to: 'hero', heroId: id }));
 
   // El resumen y las decisiones aparecen recién cuando termina la animación del Check.
   const shown = usePartyCheckDone(outcome?.checks);
+  const gateCheck = typeof gate === 'object' ? gate : undefined;
+  const gateShown = usePartyCheckDone(gateCheck?.checks);
   const wiped = partyWiped(session) && shown;
 
   return (
@@ -106,7 +120,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
             unit={u}
             units={units}
             expanded={false}
-            state={picked.includes(u.defId) ? 'selected' : 'idle'}
+            state={picked.includes(u.defId) || crypt.entrapped === u.defId ? 'selected' : 'idle'}
             targetable={heroTargetable(u.defId)}
             hovered={false}
             flashes={[]}
@@ -116,7 +130,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
       </section>
 
       <ol className="crypt-track" aria-label="Encounters de la Crypt, en orden">
-        {crypt.encounters.filter((e, i) => i < crypt.step || step.includes(e)).map((e, i) => {
+        {crypt.encounters.filter((e, i) => !gate && (i < crypt.step || step.includes(e))).map((e, i) => {
           const done = i < crypt.step;
           const now = step.includes(e);
           const known = done || now;
@@ -132,7 +146,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
             </li>
           );
         })}
-        {crypt.step + step.length < crypt.encounters.length && (
+        {(gate ? crypt.encounters.length > 0 : crypt.step + step.length < crypt.encounters.length) && (
           <li className="crypt-chip crypt-chip--more" title="Hay más Encounters después, todavía ocultos.">
             <span className="crypt-chip__kind">Después</span>
             <span className="crypt-chip__body"><span className="crypt-chip__name">?</span></span>
@@ -142,7 +156,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
 
       <div className="crypt-stage">
         {cur?.kind === 'curse' && <div className="crypt-card"><CurseCard id={cur.id} /></div>}
-        {cur?.kind === 'trap' && <div className="crypt-card"><TrapCard id={cur.id} hidePenalty={!outcome} /></div>}
+        {cur?.kind === 'trap' && <div className="crypt-card"><TrapCard id={cur.id} hidePenalty={!outcome} tn={trapTn(crypt, TRAP_BY_ID.get(cur.id)!)} /></div>}
         {cur?.kind === 'treasure' && <div className="crypt-card"><TreasureCard id={cur.id} /></div>}
         {cur?.kind === 'monster' && (
           <div className="crypt-monsters">
@@ -155,7 +169,39 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
       </div>
 
       <aside className="map-side crypt-side">
+        {(crypt.cmRoll || crypt.notices?.length) && (
+          <div className="map-caption crypt-cm">
+            {crypt.cmRoll && (
+              <span>
+                Cryptmaster Roll: sacó {crypt.cmRoll.roll} contra Threat {crypt.cmRoll.threat}.{' '}
+                {event ? <b title={event.text}>{event.name}</b> : 'No pasa nada.'}
+              </span>
+            )}
+            {event && <em>{event.text}</em>}
+            {crypt.notices?.map((n) => <em key={n}>{n}</em>)}
+          </div>
+        )}
         <div className="map-caption crypt-panel" aria-live="polite">
+          {gate === 'pending' && (
+            <>
+              <b>Dwarven Doors</b>
+              <span>La puerta está trabada. Toda la Party hace un Attack Check y suma sus éxitos: hacen falta {3 * session.party.length}.</span>
+              <button className="btn" onClick={onRollDoors}>Forzar la puerta</button>
+            </>
+          )}
+          {gateCheck && (
+            <>
+              <b>{!gateShown ? 'Dwarven Doors: Check' : gateCheck.success ? 'La puerta cede' : 'La puerta no cede'}</b>
+              <PartyCheck checks={gateCheck.checks} />
+            </>
+          )}
+          {gateCheck && gateShown && (
+            <>
+              <span className="crypt-summary">Total {gateCheck.hits} contra {gateCheck.tn}.</span>
+              {!gateCheck.success && <em>La Party vuelve al Inn y pierde 1 Time. La Crypt queda sin explorar.</em>}
+              <button className="btn" onClick={onContinue}>{gateCheck.success ? 'Entrar' : 'Volver al Inn'}</button>
+            </>
+          )}
           {cur?.kind === 'curse' && !outcome && (
             <>
               <b>Curse</b>
@@ -169,7 +215,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
               {eligible.length > 0 ? (
                 <span>
                   Elegí hasta {trap.participants} {trap.participants === 1 ? 'Hero' : 'Heroes'} para el {ATTR_LABEL[trap.attribute]} Check
-                  (click en su carta). Sus éxitos se suman contra {trap.tn}.
+                  (click en su carta). Sus éxitos se suman contra {trapTn(crypt, trap)}.
                 </span>
               ) : (
                 <span>Ningún Hero de la Party puede participar: la Trap fracasa sola.</span>
@@ -206,7 +252,20 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
             <>
               <b>Monsters</b>
               <span>{step.length === 1 ? 'El Monster se enfrenta' : `Los ${step.length} Monsters se enfrentan juntos`} en un solo combate. No se puede huir.</span>
-              <button className="btn" onClick={onFight}>Combatir</button>
+              {entrapping && (
+                <em>
+                  Entrapment: elegí qué Hero queda atrapado (click en su carta). No puede actuar ni ser atacado.
+                  {crypt.entrapped && ` Atrapado: ${heroName(crypt.entrapped)}.`}
+                </em>
+              )}
+              <button className="btn" disabled={entrapping && !crypt.entrapped} onClick={onFight}>Combatir</button>
+            </>
+          )}
+          {cur?.kind === 'treasure' && hiddenTreasure && (
+            <>
+              <b>Treasure</b>
+              <span>Hidden Treasure: el azar decide si se canjea o se equipa, y a quién.</span>
+              <button className="btn" onClick={() => onTreasure({ to: 'bank' })}>Que decida el Cryptmaster</button>
             </>
           )}
           {choosingTreasure && (
@@ -223,9 +282,21 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
           )}
         </div>
         <p className="map-proto">
-          Orden: Curses, Traps, Monsters juntos y Treasures. Al terminar la Crypt, el Threat sube 1.
+          Orden: Curses, Traps, Monsters juntos y Treasures. Al terminar la Crypt, el Threat sube 1. Antes de cada Crypt, la Cryptmaster Roll.
         </p>
       </aside>
+
+      {event && crypt.announced === false && (
+        <div className="overlay">
+          <div className="overlay__card cm-event">
+            <h1>Cryptmaster</h1>
+            <p>Threat {crypt.cmRoll?.threat} de 5: el dado sacó {crypt.cmRoll?.roll}. El Threat vuelve a 0.</p>
+            <h2 className="cm-event__name">{event.name}</h2>
+            <p className="cm-event__text">{event.text}</p>
+            <button className="btn" onClick={onDismissEvent}>Seguir</button>
+          </div>
+        </div>
+      )}
 
       {wiped && (
         <div className="overlay">

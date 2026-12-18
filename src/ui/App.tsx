@@ -2,7 +2,23 @@
 
 import { useState } from 'react';
 import { markRegistered, markSeen, type Bitacora } from '../domain/bitacora';
-import { assignCurse, continueCrypt, openCrypt, rollCurse, rollTrap, stepEncounters, takeTreasure, winMonsters, type TreasureChoice } from '../domain/crypt';
+import {
+  assignCurse,
+  chooseEntrapped,
+  continueCrypt,
+  cryptCombat,
+  dismissCmEvent,
+  doorsFailed,
+  escapeEntrapment,
+  openCrypt,
+  rollCurse,
+  rollDoors,
+  rollTrap,
+  takeTreasure,
+  winMonsters,
+  type TreasureChoice,
+} from '../domain/crypt';
+import type { CombatSetup } from '../domain/combat';
 import { currentNode, enterNode, findNode, resolveNode } from '../domain/descentMap';
 import {
   buyTime,
@@ -35,7 +51,7 @@ export function App() {
   /** Debug de la Bitácora: revelar todo (solo vista, no se guarda). */
   const [revealAll, setRevealAll] = useState(false);
   /** Combate de los Monsters de la Crypt actual. */
-  const [descent, setDescent] = useState<{ id: number; monsters: string[] } | null>(null);
+  const [descent, setDescent] = useState<{ id: number; monsters: string[]; setup: CombatSetup } | null>(null);
 
   /**
    * Actualiza la Session y marca Seen en la Bitácora lo que se acaba de descubrir (criterio
@@ -105,10 +121,26 @@ export function App() {
     if (!next.crypt) setScreen('map');
   };
 
+  // Combate de los Monsters de la Crypt, con lo que agregue el Cryptmaster Event (Items, Treasures…).
   const fight = () => {
     if (!session?.crypt) return;
-    setDescent({ id: (descent?.id ?? 0) + 1, monsters: stepEncounters(session.crypt).map((e) => e.id) });
+    const { session: next, monsters, setup } = cryptCombat(session);
+    update(next);
+    setDescent({ id: (descent?.id ?? 0) + 1, monsters, setup });
     setScreen('descent');
+  };
+
+  // Seguir en la Crypt; si la puerta de Dwarven Doors no cedió, la Party vuelve al Inn.
+  const cryptContinue = () => {
+    if (!session) return;
+    const failed = doorsFailed(session.crypt);
+    const next = continueCrypt(session);
+    if (failed) {
+      update(next);
+      setScreen('entrance');
+      return;
+    }
+    cryptStep(next);
   };
 
   // Resolver un punto de descanso del mapa: curar, subir de nivel (sin efecto todavía) o volver al Inn.
@@ -184,10 +216,13 @@ export function App() {
           onRollCurse={() => cryptStep(rollCurse(session))}
           onAssignCurse={(heroId) => cryptStep(assignCurse(session, heroId))}
           onRollTrap={(ids) => cryptStep(rollTrap(session, ids))}
-          onContinue={() => cryptStep(continueCrypt(session))}
+          onContinue={cryptContinue}
           onFight={fight}
           onTreasure={(choice: TreasureChoice) => cryptStep(takeTreasure(session, choice))}
           onDefeat={quit}
+          onDismissEvent={() => setSession(dismissCmEvent(session))}
+          onRollDoors={() => setSession(rollDoors(session))}
+          onEntrap={(heroId) => setSession(chooseEntrapped(session, heroId))}
         />
       ) : null;
     case 'descent':
@@ -198,7 +233,12 @@ export function App() {
           session={{
             heroes: partyUnits(session),
             monsters: descent.monsters,
+            setup: descent.setup,
             threat: session.threat,
+            onEscape: (c) => {
+              update(escapeEntrapment(session, c));
+              setScreen('entrance');
+            },
             onVictory: (c) => {
               const next = winMonsters(session, c);
               update(next);
