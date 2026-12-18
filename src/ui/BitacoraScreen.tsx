@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
 import { EmblemArt } from '../art/emblems';
+import { useNameFit } from './useNameFit';
 import { ATTACHMENT_HUE, CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
 import { ATTACHMENT_BY_ID, HERO_BY_ID, isClaudeMade } from '../content/provisional';
@@ -56,6 +57,9 @@ function EntryArt({ entry, silhouette }: { entry: CatalogEntry; silhouette: bool
 
 function EntryTile({ entry, state, selected, onSelect }: { entry: CatalogEntry; state: EntryState; selected: boolean; onSelect: () => void }) {
   const hue: HueName = state === 'registered' ? entryHue(entry) : state === 'seen' ? 'grey' : 'slate';
+  const label = state === 'unknown' ? '???' : entry.name;
+  // Todas las cartas de la grilla miden lo mismo: el nombre va en 1 línea y achica la fuente si no entra.
+  const nameRef = useNameFit(label, 1);
   return (
     <button
       className={`entry entry--${state} ${selected ? 'is-selected' : ''}`}
@@ -66,7 +70,7 @@ function EntryTile({ entry, state, selected, onSelect }: { entry: CatalogEntry; 
         <div className={`entry__art ${isEmblem(entry) ? 'entry__art--emblem' : ''}`}>
           {state === 'unknown' ? <span className="entry__q">?</span> : <EntryArt entry={entry} silhouette={state === 'seen'} />}
         </div>
-        <div className="entry__name">{state === 'unknown' ? '???' : entry.name}</div>
+        <div className="entry__name" ref={nameRef}>{label}</div>
         <Pill>{STATE_LABEL[state]}</Pill>
       </CardShell>
     </button>

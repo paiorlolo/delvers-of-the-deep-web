@@ -81,6 +81,7 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
   - Registered: marco del color de la entidad e ilustración a color.
   - Seen: marco gris; la figura como una sola masa oscura sobre fondo pizarra (retratos) o papel apagado (emblemas).
   - Unknown: carta pizarra con un "?" grande y nombre "???".
+  - Todas las cartas de la grilla tienen la misma altura, en cualquier pestaña: el nombre va siempre en 1 línea y, si no entra, la fuente se achica lo mínimo necesario, medido en pantalla (Rodrigo, 2026-12-18).
   - A la derecha, un panel de detalle muestra la carta completa de lo registrado; de lo demás, solo la silueta y un texto. Se elige con click y queda fija; pasar el mouse por otras entradas no la cambia (Rodrigo, 2026-12-18).
 
 ## Retratos del roster (2026-12-17)
