@@ -1,7 +1,7 @@
 // Carta de Hero o Monster en el tablero: blockout completo reducido (ART_DIRECTION 2026-12-15).
 // La pasiva y los Attachments se muestran como iconos; su carta aparece al pasar el mouse.
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getPassive, isClaudeMade } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
@@ -84,6 +84,9 @@ export function unitHue(unit: Unit): HueName {
 
 export function UnitCard({ unit, units, expanded, state, struck, targetable, hovered, badge, flashes, onClick, onHover }: Props) {
   const [pop, setPop] = useState<string | null>(null);
+  // Al expandir o colapsar la carta, el icono bajo el mouse se desmonta sin disparar mouseleave:
+  // sin esto el popover quedaba fijo (bug 2026-12-18).
+  useEffect(() => setPop(null), [expanded]);
   const dead = unit.hp <= 0;
   const hue = unitHue(unit);
   const nameRef = useNameFit(unit.name, expanded ? 'expanded' : 'compact');
@@ -165,7 +168,10 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
       className={cls}
       onClick={dead ? undefined : onClick}
       onMouseEnter={() => onHover?.(true)}
-      onMouseLeave={() => onHover?.(false)}
+      onMouseLeave={() => {
+        setPop(null);
+        onHover?.(false);
+      }}
       role={onClick && !dead ? 'button' : undefined}
     >
       {expanded ? (
@@ -226,7 +232,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
           {stats}
         </CardShell>
       )}
-      {pop && (
+      {pop && (pop === 'passive' || unit.attachments.includes(pop)) && (
         <div className="pop">
           {pop === 'passive' ? <PassiveCard id={unit.passive} hue={hue} /> : <AttachmentCard id={pop} />}
         </div>

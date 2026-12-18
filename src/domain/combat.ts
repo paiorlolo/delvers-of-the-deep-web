@@ -242,6 +242,17 @@ export const activatableHeroes = (s: CombatState): Unit[] =>
   s.turn !== 'hero' ? [] : s.priority ? living(s, 'hero').filter((h) => h.uid === s.priority) : pendingUnits(s, 'hero');
 
 /**
+ * Por qué un Hero tiene prioridad ahora (para explicarlo en la UI): acción extra (Quickcast), sorteo
+ * del Cryptmaster (Advanced Tactics) o pasiva que actúa primero (First Flame).
+ */
+export function priorityCause(s: CombatState): 'extraAction' | 'tactics' | 'actsFirst' | null {
+  if (s.turn !== 'hero' || !s.priority) return null;
+  if (s.extraUsed.includes(s.priority)) return 'extraAction';
+  if (cmActive(s, 'advanced_tactics')) return 'tactics';
+  return 'actsFirst';
+}
+
+/**
  * Los Monsters no activan Attachments activables (DESIGN_DECISIONS 2026-12-15): solo atacan.
  * AI provisional (DESIGN_DECISIONS 2026-12-15): atacar al Hero vivo de menor Current HP.
  * Empate: al azar con el RNG del estado (muta `rng`).

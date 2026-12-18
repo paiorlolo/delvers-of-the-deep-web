@@ -11,6 +11,8 @@ interface Props {
   phase: 'monster' | 'hero' | 'over' | 'busy';
   actingMonster?: Unit;
   pendingHeroes: Unit[];
+  /** Si un Hero tiene que actuar sí o sí, por qué (First Flame, Quickcast, Advanced Tactics). */
+  priorityNote?: string;
   /** Command (Ravenwild): el jugador elige qué Monster actúa. */
   choosingMonster?: boolean;
   hero?: Unit;
@@ -20,7 +22,7 @@ interface Props {
   onCancel: () => void;
 }
 
-export function ActionPanel({ units, phase, actingMonster, pendingHeroes, choosingMonster, hero, action, target, onChooseAction, onCancel }: Props) {
+export function ActionPanel({ units, phase, actingMonster, pendingHeroes, priorityNote, choosingMonster, hero, action, target, onChooseAction, onCancel }: Props) {
   if (phase === 'over') return <div className="panel"><h2>Combate terminado</h2></div>;
   if (phase === 'busy') return <div className="panel"><h2>Resolviendo…</h2><p className="hint">Mirá la tirada y sus efectos.</p></div>;
 
@@ -39,7 +41,7 @@ export function ActionPanel({ units, phase, actingMonster, pendingHeroes, choosi
     return (
       <div className="panel">
         <h2>Turno de Heroes</h2>
-        <p>Elegí qué Hero se activa:</p>
+        {priorityNote ? <p>{priorityNote}</p> : <p>Elegí qué Hero se activa:</p>}
         <p className="hint">{pendingHeroes.map((h) => h.name).join(' · ')}</p>
       </div>
     );
@@ -55,6 +57,7 @@ export function ActionPanel({ units, phase, actingMonster, pendingHeroes, choosi
   return (
     <div className="panel">
       <h2>{hero.name}</h2>
+      {priorityNote && <p>{priorityNote}</p>}
       <p className="hint">Atacá o activá un Attachment (no ambos).</p>
       <div className="actions">
         <button className={`action ${isChosen({ kind: 'attack' }) ? 'is-chosen' : ''}`} onClick={() => onChooseAction({ kind: 'attack' })}>

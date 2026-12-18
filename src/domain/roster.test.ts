@@ -4,7 +4,7 @@ import { ROSTER_HEROES } from '../content/roster';
 import { EMBLEMS } from '../art/emblems';
 import { HERO_PORTRAITS } from '../art/heroPortraits';
 import { checkStat, derivedStat } from '../engine/modifiers';
-import { activatableHeroes, apply, attackDamage, createCombatWith, getUnit, heroUnit, withAllyMaxHp, type CombatState } from './combat';
+import { activatableHeroes, apply, attackDamage, createCombatWith, getUnit, heroUnit, priorityCause, withAllyMaxHp, type CombatState } from './combat';
 import { createSession, partyUnits, returnFromCombat } from './session';
 import type { Attribute } from './types';
 
@@ -171,6 +171,7 @@ describe('Habilidades de combate', () => {
     for (const h of ['hero.ormund_emberward', W]) setStat(s, h, 'attack', 0, 0);
     expect(s.turn).toBe('hero');
     expect(activatableHeroes(s).map((h) => h.uid)).toEqual(['hero.ormund_emberward']);
+    expect(priorityCause(s)).toBe('actsFirst');
     expect(() => apply(s, { type: 'heroAttack', heroUid: W, targetUid: GHOUL })).toThrow();
     s = apply(s, { type: 'heroAttack', heroUid: 'hero.ormund_emberward', targetUid: GHOUL });
     expect(s.turn).toBe('monster');
