@@ -131,5 +131,3 @@ Lecturas de trabajo de Claude al implementar la compra en el Inn (GAME_RULES: Co
 - **Sin lugar**: con la Bag llena y ningún Hero que pueda llevarlo, la compra queda bloqueada. ¿Debería poder descartarse algo para hacer lugar?
 - **Requisito**: se mira con los Stats modificados actuales (no los base) al equipar; qué pasa si después se pierde el requisito sigue pendiente.
 
-## Quién empieza el combate (2026-12-18)
-GAME_RULES dice que las activaciones alternan empezando por un Monster (salvo pasivas como First Flame). Rodrigo comentó que "en combate contra monstruos siempre juegan primero los monstruos". ¿Se mantiene la regla o cambia (empiezan los Heroes, o se sortea)? Pendiente de su respuesta; no se cambió nada.
