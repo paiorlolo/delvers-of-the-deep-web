@@ -157,7 +157,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
   );
 
   const xp = unit.side === 'monster' && (
-    <span className="card__xp" title={`${unit.xp} XP al derrotarlo`}><XpIcon size={expanded ? 40 : 30} />{unit.xp}</span>
+    <span className="card__xp" title={`${unit.xp} XP al derrotarlo`}><XpIcon size={30} />{unit.xp}</span>
   );
 
   return (
@@ -180,7 +180,6 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
                   <span className="passive__name">{passive.name}</span>
                   <PassiveIcon id={unit.passive} hue={hue} size={50} />
                 </span>
-                {xp}
               </div>
             </div>
           </div>
@@ -198,6 +197,11 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
               );
             })}
           </div>
+          {unit.side === 'monster' && (
+            <div className="mods card__foot ecard__foot">
+              <span className="mods__item" title={`${unit.xp} XP al derrotarlo`}><XpIcon size={24} />{unit.xp}</span>
+            </div>
+          )}
         </CardShell>
       ) : (
         <CardShell hue={hue} className="shell--compact">

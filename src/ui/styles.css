@@ -593,15 +593,18 @@ html, body, #root {
 .card__mini .card__xp { font-size: 19px; margin-left: auto; }
 .mini-att, .mini-passive { display: inline-flex; cursor: help; }
 
-.passive { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: help; }
+.passive { position: relative; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: help; }
 .passive__name {
   font-family: var(--font-title);
   font-size: 13px;
   letter-spacing: 1px;
   text-transform: uppercase;
-  white-space: nowrap;
+  text-align: center;
+  line-height: 1.1;
 }
-.card__extras { align-items: flex-end; }
+.card__extras { align-items: flex-end; align-self: stretch; justify-content: center; }
+/* XP del Monster en el pie de la carta expandida, como en los Treasures. */
+.card__foot { margin-top: 8px; }
 .card.is-collapsed.is-ready:hover { transform: translateY(-6px); }
 
 /* ---------- Layout con columna de control y cajón de Registro (2026-12-15) ---------- */
