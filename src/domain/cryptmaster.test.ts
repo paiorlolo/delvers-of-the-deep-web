@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CM_EVENT_IDS, CM_EVENTS, GENERIC_ZOMBIE, undeadId } from '../content/cryptmaster';
+import { CM_EVENT_IDS, CM_EVENTS, cmEntityId, GENERIC_ZOMBIE, undeadId } from '../content/cryptmaster';
+import { EMBLEMS } from '../art/emblems';
+import { catalog } from './bitacora';
 import { TRAPS, TREASURES } from '../content/encounters';
 import { MONSTERS, TEST_HEROES } from '../content/provisional';
 import { checkStat } from '../engine/modifiers';
@@ -64,6 +66,12 @@ describe('Catálogo de Cryptmaster Events', () => {
     expect(CM_EVENTS.map((e) => e.number)).toEqual(CM_EVENT_IDS.map((_, i) => i + 1));
     expect(new Set(CM_EVENTS.map((e) => e.name)).size).toBe(24);
   });
+
+  it('cada evento tiene un emblema propio y una entrada en la Bitácora', () => {
+    for (const e of CM_EVENTS) expect(EMBLEMS[e.icon]?.length).toBeGreaterThan(0);
+    expect(new Set(CM_EVENTS.map((e) => JSON.stringify(EMBLEMS[e.icon]))).size).toBe(24);
+    expect(catalog().event.map((x) => x.id)).toEqual(CM_EVENTS.map((e) => e.entityId));
+  });
 });
 
 describe('Cryptmaster Roll', () => {
@@ -96,6 +104,7 @@ describe('Cryptmaster Roll', () => {
     expect(s.crypt!.event).toBeDefined();
     expect(s.crypt!.announced).toBe(false);
     expect(s.threat).toBe(0);
+    expect(s.discovered).toContain(cmEntityId(s.crypt!.event!));
   });
 });
 

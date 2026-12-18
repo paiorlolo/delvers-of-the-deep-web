@@ -1,7 +1,7 @@
 // Bitácora (GAME_RULES): una pestaña por tipo de entidad. Cada entrada se muestra según su estado:
 // Registered en color, Seen como silueta y Unknown con un signo de pregunta.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
 import { EmblemArt } from '../art/emblems';
 import { ATTACHMENT_HUE, CLASS_HUE, type HueName } from '../art/palette';
@@ -19,19 +19,19 @@ import {
 } from '../domain/bitacora';
 import { heroUnit, monsterUnit } from '../domain/combat';
 import { CardShell, Pill, Ribbon } from './CardShell';
-import { CurseCard, TrapCard, TreasureCard, encounterIcon } from './EncounterCards';
+import { CurseCard, EventCard, TrapCard, TreasureCard, encounterIcon } from './EncounterCards';
 import { AttachmentCard } from './Popovers';
 import { Stage } from './Stage';
 import { UnitCard } from './UnitCard';
 
 const TAB_LABEL: Record<BitacoraCategory, string> = {
   hero: 'Heroes', item: 'Items', tactic: 'Tactics', spell: 'Spells', prayer: 'Prayers',
-  monster: 'Monsters', trap: 'Traps', curse: 'Curses', treasure: 'Treasures',
+  monster: 'Monsters', trap: 'Traps', curse: 'Curses', treasure: 'Treasures', event: 'Events',
 };
 
 const TAB_HUE: Record<BitacoraCategory, HueName> = {
   hero: 'bone', item: 'yellow', tactic: 'green', spell: 'red', prayer: 'blue',
-  monster: 'grey', trap: 'violet', curse: 'brown', treasure: 'gold',
+  monster: 'grey', trap: 'violet', curse: 'brown', treasure: 'gold', event: 'crimson',
 };
 
 const STATE_LABEL: Record<EntryState, string> = { registered: 'Registrada', seen: 'Vista', unknown: 'Desconocida' };
@@ -88,6 +88,7 @@ function Detail({ entry, state }: { entry?: CatalogEntry; state: EntryState }) {
     if (entry.category === 'trap') return <div className="bita__card"><TrapCard id={entry.id} /></div>;
     if (entry.category === 'curse') return <div className="bita__card"><CurseCard id={entry.id} /></div>;
     if (entry.category === 'treasure') return <div className="bita__card"><TreasureCard id={entry.id} /></div>;
+    if (entry.category === 'event') return <div className="bita__card"><EventCard id={entry.id} /></div>;
     return <div className="bita__card"><AttachmentCard id={entry.id} /></div>;
   }
   return (
@@ -122,6 +123,17 @@ export function BitacoraScreen({ bitacora: saved, revealAll, onToggleRevealAll, 
   const [tab, setTab] = useState<BitacoraCategory>('hero');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const entries = all[tab];
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const selectTab = (c: BitacoraCategory) => { setTab(c); setSelectedId(null); };
+  /** Flechas: pasan a la pestaña anterior o siguiente, dando la vuelta en los extremos. */
+  const cycle = (step: number) => {
+    const i = BITACORA_CATEGORIES.indexOf(tab);
+    selectTab(BITACORA_CATEGORIES[(i + step + BITACORA_CATEGORIES.length) % BITACORA_CATEGORIES.length]!);
+  };
+  // La pestaña activa siempre queda a la vista si la tira no entra entera.
+  useEffect(() => {
+    tabsRef.current?.querySelector('.tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  }, [tab]);
   const selected = entries.find((e) => e.id === selectedId);
 
   const count = (list: CatalogEntry[], st: EntryState) => list.filter((e) => stateOf(bitacora, e.id) === st).length;
@@ -149,19 +161,23 @@ export function BitacoraScreen({ bitacora: saved, revealAll, onToggleRevealAll, 
         </div>
       </header>
 
-      <nav className="tabs" role="tablist">
+      <nav className="tabs">
+        <button className="tabs__arrow" onClick={() => cycle(-1)} aria-label="Pestaña anterior" title="Pestaña anterior">‹</button>
+        <div className="tabs__strip" role="tablist" ref={tabsRef}>
         {BITACORA_CATEGORIES.map((c) => (
           <button
             key={c}
             role="tab"
             aria-selected={tab === c}
             className={`tab tab--${TAB_HUE[c]} ${tab === c ? 'is-active' : ''}`}
-            onClick={() => { setTab(c); setSelectedId(null); }}
+            onClick={() => selectTab(c)}
           >
             <span className="tab__label">{TAB_LABEL[c]}</span>
             <span className="tab__count">{count(all[c], 'registered')}/{all[c].length}</span>
           </button>
         ))}
+        </div>
+        <button className="tabs__arrow" onClick={() => cycle(1)} aria-label="Pestaña siguiente" title="Pestaña siguiente">›</button>
       </nav>
 
       <main className="bita__grid">

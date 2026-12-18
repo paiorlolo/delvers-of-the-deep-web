@@ -2,10 +2,11 @@
 // Tres estados por entidad: Unknown (?), Seen (silueta) y Registered (visible). Nunca retroceden.
 
 import { CURSES, TRAPS, TREASURES } from '../content/encounters';
+import { CM_EVENTS } from '../content/cryptmaster';
 import { ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 
 /** Una pestaña por tipo. Las habilidades pasivas no tienen pestaña propia. */
-export const BITACORA_CATEGORIES = ['hero', 'item', 'tactic', 'spell', 'prayer', 'monster', 'trap', 'curse', 'treasure'] as const;
+export const BITACORA_CATEGORIES = ['hero', 'item', 'tactic', 'spell', 'prayer', 'monster', 'trap', 'curse', 'treasure', 'event'] as const;
 export type BitacoraCategory = (typeof BITACORA_CATEGORIES)[number];
 
 export type EntryState = 'unknown' | 'seen' | 'registered';
@@ -33,6 +34,7 @@ export function catalog(): Record<BitacoraCategory, CatalogEntry[]> {
   for (const t of TRAPS) out.trap.push({ id: t.id, name: t.name, category: 'trap' });
   for (const c of CURSES) out.curse.push({ id: c.id, name: c.name, category: 'curse' });
   for (const t of TREASURES) out.treasure.push({ id: t.id, name: t.name, category: 'treasure' });
+  for (const ev of CM_EVENTS) out.event.push({ id: ev.entityId, name: ev.name, category: 'event' });
   return out;
 }
 

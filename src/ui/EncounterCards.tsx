@@ -6,6 +6,7 @@ import { EmblemArt } from '../art/emblems';
 import { AttributeIcon, PartyIcon, XpIcon } from '../art/Icons';
 import type { HueName } from '../art/palette';
 import { CURSE_BY_ID, TRAP_BY_ID, TREASURE_BY_ID } from '../content/encounters';
+import { CM_EVENT_BY_ENTITY, CM_EVENT_BY_ID, type CmEventId } from '../content/cryptmaster';
 import { CardShell, Pill, Ribbon } from './CardShell';
 import { ATTR_LABEL } from './format';
 
@@ -64,7 +65,17 @@ export function TreasureCard({ id }: { id: string }) {
   );
 }
 
-/** Ilustración (emblema) de una Trap, Curse o Treasure, o undefined si el ID no es de ninguno. */
+/** Carta de un Cryptmaster Event (rojo sangre), por id del evento o de entidad. */
+export function EventCard({ id }: { id: string }) {
+  const ev = CM_EVENT_BY_ID.get(id as CmEventId) ?? CM_EVENT_BY_ENTITY.get(id)!;
+  return (
+    <Card hue="crimson" icon={ev.icon} name={ev.name} kind="Cryptmaster Event" foot={<span className="mods__item">Nº {ev.number}</span>}>
+      <p>{ev.text}</p>
+    </Card>
+  );
+}
+
+/** Ilustración (emblema) de una Trap, Curse, Treasure o Cryptmaster Event, o undefined si el ID no es de ninguno. */
 export function encounterIcon(id: string): string | undefined {
-  return (TRAP_BY_ID.get(id) ?? CURSE_BY_ID.get(id) ?? TREASURE_BY_ID.get(id))?.icon;
+  return (TRAP_BY_ID.get(id) ?? CURSE_BY_ID.get(id) ?? TREASURE_BY_ID.get(id) ?? CM_EVENT_BY_ENTITY.get(id))?.icon;
 }

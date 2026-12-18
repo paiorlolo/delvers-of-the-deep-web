@@ -24,6 +24,8 @@ export const HUES = {
   violet: { fill: '#8a64a8', shade: '#6a4885', light: '#cdb6df', ink: '#2c1a3b' },
   brown: { fill: '#9a6a43', shade: '#784f2e', light: '#d8b896', ink: '#33200f' },
   gold: { fill: '#d6a93a', shade: '#a98224', light: '#f0d998', ink: '#3f2e06' },
+  /** Cryptmaster Events (2026-12-18): rojo sangre oscuro. */
+  crimson: { fill: '#9c2f33', shade: '#74201f', light: '#e09a94', ink: '#2a0a0c' },
   slate: { fill: '#2e4047', shade: '#22323a', light: '#456068', ink: '#11191d' },
 } satisfies Record<string, Hue>;
 

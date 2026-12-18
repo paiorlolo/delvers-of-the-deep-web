@@ -843,6 +843,16 @@ html, body, #root {
 .tab--violet { --tab: #8a64a8; }
 .tab--brown { --tab: #9a6a43; }
 .tab--gold { --tab: #d6a93a; }
+.tab--crimson { --tab: #9c2f33; }
+/* Pestañas en una tira con flechas que ciclan (2026-12-18): si no entran, la tira se desplaza. */
+.tabs__strip { flex: 1; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+.tabs__strip::-webkit-scrollbar { display: none; }
+.tabs__strip .tab { flex: 1 0 auto; }
+.tabs__arrow {
+  flex: none; width: 48px; border: none; border-radius: 3px; cursor: pointer;
+  background: var(--mass-2); color: var(--cream); font-family: var(--font-title); font-size: 34px; line-height: 1;
+}
+.tabs__arrow:hover { background: var(--mass-3); }
 
 .bita__grid {
   position: absolute;
