@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
-import { XpIcon } from '../art/Icons';
+import { ThreatIcon, XpIcon } from '../art/Icons';
+import { MAX_THREAT } from '../domain/session';
 import { TEST_HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import {
   activatableHeroes,
@@ -59,6 +60,8 @@ const RETURN_DELAY_MS = 2200;
 export interface SessionCombat {
   heroes: Unit[];
   monsters: string[];
+  /** Threat level de la partida, solo para mostrarlo. */
+  threat: number;
   /** Al ganar se vuelve solo a la entrada de la cueva. */
   onVictory: (result: CombatState) => void;
   /** Toda la Party cayó: la partida fracasa. */
@@ -258,6 +261,11 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
           </div>
           <div className="topbar__right">
             <span className="proto" title={`Semilla ${seed}`}>Prototipo · contenido provisional</span>
+            {session && (
+              <span className="xp" title={`Threat ${session.threat} de ${MAX_THREAT}`}>
+                <ThreatIcon size={44} /> {session.threat}<small className="xp__max">/{MAX_THREAT}</small>
+              </span>
+            )}
             <span className="xp"><XpIcon size={44} /> {view.xp}</span>
             {!session && <button className="btn btn--small" onClick={onExit}>Menú</button>}
           </div>

@@ -63,5 +63,6 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Draw Card**: dos modos, elegir 1 entre 1–4 cartas sorteadas o robar 1 directamente.
 - **Vuelta al Inn**: cura total y elimina Curses automáticamente, sin XP por las Curses.
 - **Muerte total**: termina la partida; nada queda descubierto (Registered), lo visto queda Seen.
+- **Threat en pantalla**: la barra superior del Inn (entrada de la cueva) y de la Crypt (combate) muestra el Threat actual/5 con un ojo rojo (icono propuesto por Claude).
 - **Sin huida**: no se puede huir de un combate.
 - Todo lo anterior salvo la roca queda **documentado, no implementado**; se consulta antes de implementar cada parte.

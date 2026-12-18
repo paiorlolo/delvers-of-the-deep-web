@@ -4,7 +4,7 @@
 // Heroes del pool). Los Decks están dibujados pero todavía no hacen nada (ROADMAP).
 
 import { useState } from 'react';
-import { AttachmentsIcon, DiscoveryIcon, PartyIcon, TimeIcon, XpIcon } from '../art/Icons';
+import { AttachmentsIcon, DiscoveryIcon, PartyIcon, ThreatIcon, TimeIcon, XpIcon } from '../art/Icons';
 import { HallScene, type HallAction } from '../art/HallScene';
 import type { Bitacora } from '../domain/bitacora';
 import {
@@ -13,6 +13,7 @@ import {
   exitBlocker,
   MAX_PARTY_ATTACHMENTS,
   MAX_PARTY_SIZE,
+  MAX_THREAT,
   MAX_TIME,
   newDiscoveries,
   partyAttachmentCount,
@@ -113,6 +114,9 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
         <div className="logo">Delvers <i>of the</i> Deep</div>
         <div className="topbar__center">Entrada de la cueva</div>
         <div className="topbar__right">
+          <span className="xp" title={`Threat ${session.threat} de ${MAX_THREAT}: antes de cada Crypt hay ${session.threat} en ${MAX_THREAT} de que el Cryptmaster dispare un evento.`}>
+            <ThreatIcon size={44} /> {session.threat}<small className="xp__max">/{MAX_THREAT}</small>
+          </span>
           <span className="xp" title={`Time ${session.time} de ${MAX_TIME}: al llegar a 0, la partida fracasa.`}>
             <TimeIcon size={44} /> {session.time}<small className="xp__max">/{MAX_TIME}</small>
           </span>

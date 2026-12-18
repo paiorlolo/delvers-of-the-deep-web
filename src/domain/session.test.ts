@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, revealedBitacora, stateOf } from './bitacora';
-import { buyTime, dismissRockNotice, exitBlocker, canBuyTime, createSession, descendBlocker, ENCOUNTER_SIZE, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
+import { MAX_THREAT, buyTime, dismissRockNotice, exitBlocker, canBuyTime, createSession, descendBlocker, ENCOUNTER_SIZE, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { createCombatWith } from './combat';
 
@@ -151,6 +151,17 @@ describe('Roca en la puerta de salida', () => {
 
   it('descender sin volver no quita la roca', () => {
     expect(startDescent(createSession(4)).session.exitBlocked).toBe(true);
+  });
+});
+
+describe('Threat level', () => {
+  it('empieza en 0, sube 1 por Crypt terminada hasta el máximo y se conserva al volver', () => {
+    let s = createSession(4);
+    expect(s.threat).toBe(0);
+    for (let i = 1; i <= MAX_THREAT + 2; i++) {
+      s = returnFromCombat(s, createCombatWith(i, partyUnits(s), ['mon.test.ghoul']));
+      expect(s.threat).toBe(Math.min(i, MAX_THREAT));
+    }
   });
 });
 

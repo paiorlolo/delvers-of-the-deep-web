@@ -125,6 +125,7 @@ export function App() {
           session={{
             heroes: partyUnits(session),
             monsters: descent.monsters,
+            threat: session.threat,
             onVictory: (c) => {
               setSession(returnFromCombat(session, c));
               setScreen('entrance');

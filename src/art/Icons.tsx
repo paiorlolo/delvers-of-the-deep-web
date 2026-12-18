@@ -198,3 +198,19 @@ export function DiscoveryIcon({ size = 30 }: { size?: number }) {
     </IconShell>
   );
 }
+
+/** Ojo del Cryptmaster: Threat level (Rodrigo, 2026-12-18). */
+export function ThreatIcon({ size = 30 }: { size?: number }) {
+  return (
+    <IconShell hue="red" size={size} title="Threat">
+      {(t) => (
+        <>
+          <path d={organic([[2, 16], [9, 8.5], [16, 6.5], [23, 8.5], [30, 16], [23, 23.5], [16, 25.5], [9, 23.5]], 95, 0.25, 0, 0.6)} fill={HUES.bone.light} />
+          <path d={blob(16, 16, 7, 7, 96, 0.06)} fill={t.fill} />
+          <path d={organic([[16, 10], [17.6, 16], [16, 22], [14.4, 16]], 97, 0.1, 0, 0.5)} fill={HUES.red.ink} />
+          <path d={blob(19, 13, 1.6, 1.6, 98, 0.05)} fill={t.light} />
+        </>
+      )}
+    </IconShell>
+  );
+}
