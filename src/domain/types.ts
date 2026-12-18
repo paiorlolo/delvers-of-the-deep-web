@@ -288,7 +288,7 @@ export interface TreasureDef {
   text: string;
   /** XP al canjearlo (Bank), en la Crypt o en el Inn. */
   xp: number;
-  /** Efecto mientras está equipado (propuesta, pendiente de confirmar). */
+  /** Efecto mientras está equipado (Rodrigo, 2026-12-18). */
   passives?: StatModifierDef[];
   triggers?: TriggerDef[];
   provisional: boolean;

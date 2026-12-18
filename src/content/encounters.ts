@@ -2,7 +2,7 @@
 // Siguen los lineamientos de GAME_RULES (Exploration) y CONTENT_DESIGN:
 //  - Trap: atributo, participantes, restricción de clase opcional, Target Number, penalidad oculta y XP.
 //  - Curse: Target Number del Holiness Check de la Party, efecto negativo como Attachment y XP.
-//  - Treasure: XP al canjearlo y efecto mientras está equipado (propuesta a confirmar).
+//  - Treasure: XP al canjearlo y efecto mientras está equipado (Rodrigo, 2026-12-18).
 // El texto de cada carta se deriva de sus datos, así que siempre coincide con el efecto.
 
 import type {
