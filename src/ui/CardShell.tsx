@@ -14,10 +14,14 @@ export function frameStyle(hue: HueName): CSSProperties {
   };
 }
 
-/** `claudeMade`: entidad creada por Claude; muestra el distintivo en la esquina (DESIGN_DECISIONS 2026-12-18). */
-export function CardShell({ hue, className = '', claudeMade = false, children }: { hue: HueName; className?: string; claudeMade?: boolean; children: ReactNode }) {
+/**
+ * `claudeMade`: entidad creada por Claude; muestra el distintivo en la esquina (DESIGN_DECISIONS 2026-12-18).
+ * `ink`: experimento de estilo tinta y acuarela (ART_DIRECTION 2026-12-18): papel blanco roto, filete naranja fino
+ * y títulos a mano.
+ */
+export function CardShell({ hue, className = '', claudeMade = false, ink = false, children }: { hue: HueName; className?: string; claudeMade?: boolean; ink?: boolean; children: ReactNode }) {
   return (
-    <div className={`shell ${claudeMade ? 'shell--claude' : ''} ${className}`} style={frameStyle(hue)}>
+    <div className={`shell ${claudeMade ? 'shell--claude' : ''} ${ink ? 'shell--ink' : ''} ${className}`} style={frameStyle(hue)}>
       <div className="shell__paper">
         {children}
         {claudeMade && <ClaudeMark />}

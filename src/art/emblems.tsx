@@ -11,6 +11,7 @@ import { DECK_EMBLEMS } from './deckEmblems';
 import { ENCOUNTER_EMBLEMS } from './encounterEmblems';
 import { CM_EMBLEMS } from './cmEmblems';
 import { ROSTER_EMBLEMS } from './rosterEmblems';
+import { INK_EMBLEM_ART } from './inkWash';
 
 type Pt = [number, number];
 export type Mat = 'steel' | 'gold' | 'wood' | 'flesh' | 'red' | 'blue' | 'green' | 'bone' | 'magic' | 'dark';
@@ -198,6 +199,14 @@ export function EmblemArt({ icon, hue, silhouette = false }: { icon: string; hue
       <svg viewBox="0 0 160 130" className="emblem-art" aria-hidden>
         <rect width={160} height={130} fill="#cbbd9c" />
         <g transform="translate(42 27) scale(1.6)">{parts.map((p, i) => renderPart(p, i, () => '#2b2420', () => '#2b2420'))}</g>
+      </svg>
+    );
+  }
+  const Ink = INK_EMBLEM_ART[icon]; // Experimento tinta y acuarela (ART_DIRECTION 2026-12-18).
+  if (Ink) {
+    return (
+      <svg viewBox="0 0 160 130" className="emblem-art emblem-art--ink" aria-hidden>
+        <Ink />
       </svg>
     );
   }

@@ -130,3 +130,6 @@ Lecturas de trabajo de Claude al implementar la compra en el Inn (GAME_RULES: Co
 - **Dado 2–4**: uniforme (1/3 cada resultado).
 - **Sin lugar**: con la Bag llena y ningún Hero que pueda llevarlo, la compra queda bloqueada. ¿Debería poder descartarse algo para hacer lugar?
 - **Requisito**: se mira con los Stats modificados actuales (no los base) al equipar; qué pasa si después se pierde el requisito sigue pendiente.
+
+## Experimento de estilo tinta y acuarela (2026-12-18)
+- ¿Se adopta el estilo de la prueba (Basilisk y Throwing Stars, ART_DIRECTION) para todas las cartas, solo para las ilustraciones, o se descarta? Si se adopta, ¿cambian también los retratos de Heroes, los iconos y la UI general (fondo oscuro, cintas negras, Impact)?
