@@ -100,7 +100,7 @@ Contenido provisional (CONTENT_DESIGN). Ninguna está resuelta; el contenido usa
 ## Crypts con Encounters aleatorios (2026-12-18)
 Rodrigo pidió que cada Encounter de una Crypt sea al azar Monster, Trap, Curse o Treasure, resuelto en orden, y que el Threat suba 1 por Crypt. Lo implementado usa estas interpretaciones de trabajo (GAME_RULES: Crypt con Encounters aleatorios). Ninguna está confirmada.
 - **Pesos del sorteo**: hoy 25 % cada tipo. ¿Más Monsters que el resto? ¿Puede haber Crypts sin Monsters?
-- **Qué se ve antes**: hoy la tira muestra el tipo de cada Encounter desde que se entra y el contenido se revela al llegar a él.
+- ~~**Qué se ve antes**~~ (resuelto 2026-12-18: no se muestran los Encounters futuros, solo que hay algo después).
 - **Curse**: elige el jugador quién la recibe; se asigna aunque el Hero no tenga slots libres; ¿cuenta para el tope de 10 Attachments? (hoy sí cuenta en el contador, pero no impide recibirla).
 - **Trap**: "hasta N" participantes; sin elegibles fracasa sola; perder Time no baja de 1 (evita el fracaso por Time, pendiente); habilidades de combate (p. ej. esquivar la muerte) no actúan en Traps.
 - **Treasure**: ocupa slot y cuenta para el tope de 10; desde la Bag no tiene efecto. Bank en el Inn todavía no está implementado.

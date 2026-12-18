@@ -24,6 +24,7 @@ import { BAG_CAPACITY, partyUnits, type SessionState } from '../domain/session';
 import { CurseCard, TrapCard, TreasureCard } from './EncounterCards';
 import { SessionStats } from './SessionStats';
 import { Stage } from './Stage';
+import { PartyCheck, usePartyCheckDone } from './PartyCheck';
 import { UnitCard } from './UnitCard';
 import { ATTR_LABEL } from './format';
 
@@ -76,7 +77,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
   const choosingTreasure = cur?.kind === 'treasure';
 
   const clickHero = (id: string) => {
-    if (assigning) return onAssignCurse(id);
+    if (assigning) return shown && onAssignCurse(id);
     if (choosingTrap && eligible.includes(id)) {
       setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < trap!.participants ? [...p, id] : [...p.slice(1), id]));
       return;
@@ -84,9 +85,11 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
     if (choosingTreasure && !treasureBlocker(session, { to: 'hero', heroId: id })) onTreasure({ to: 'hero', heroId: id });
   };
   const heroTargetable = (id: string) =>
-    assigning || (choosingTrap && eligible.includes(id)) || (choosingTreasure && !treasureBlocker(session, { to: 'hero', heroId: id }));
+    (assigning && shown) || (choosingTrap && eligible.includes(id)) || (choosingTreasure && !treasureBlocker(session, { to: 'hero', heroId: id }));
 
-  const wiped = partyWiped(session);
+  // El resumen y las decisiones aparecen recién cuando termina la animación del Check.
+  const shown = usePartyCheckDone(outcome?.checks);
+  const wiped = partyWiped(session) && shown;
 
   return (
     <Stage className="map-screen crypt-screen">
@@ -113,7 +116,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
       </section>
 
       <ol className="crypt-track" aria-label="Encounters de la Crypt, en orden">
-        {crypt.encounters.map((e, i) => {
+        {crypt.encounters.filter((e, i) => i < crypt.step || step.includes(e)).map((e, i) => {
           const done = i < crypt.step;
           const now = step.includes(e);
           const known = done || now;
@@ -129,6 +132,12 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
             </li>
           );
         })}
+        {crypt.step + step.length < crypt.encounters.length && (
+          <li className="crypt-chip crypt-chip--more" title="Hay más Encounters después, todavía ocultos.">
+            <span className="crypt-chip__kind">Después</span>
+            <span className="crypt-chip__body"><span className="crypt-chip__name">?</span></span>
+          </li>
+        )}
       </ol>
 
       <div className="crypt-stage">
@@ -172,15 +181,13 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
           )}
           {outcome && (
             <>
-              <b>{outcome.success ? 'Superada' : 'Fracaso'}</b>
-              <ul className="crypt-checks">
-                {outcome.checks.map((c) => (
-                  <li key={c.actorUid}>
-                    {heroName(c.actorUid)}: <strong>{c.hits}</strong> de {c.n} ({c.accuracy}%)
-                  </li>
-                ))}
-              </ul>
-              <span>
+              <b>{!shown ? `${outcome.kind === 'curse' ? 'Curse' : 'Trap'}: Check` : outcome.success ? 'Superada' : 'Fracaso'}</b>
+              <PartyCheck checks={outcome.checks} />
+            </>
+          )}
+          {outcome && shown && (
+            <>
+              <span className="crypt-summary">
                 Total {outcome.hits} contra {outcome.tn}. {outcome.success ? `+${outcome.xp} XP.` : ''}
               </span>
               {!outcome.success && outcome.kind === 'trap' && (
@@ -216,7 +223,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
           )}
         </div>
         <p className="map-proto">
-          Encounter {Math.min(crypt.step + 1, crypt.encounters.length)} de {crypt.encounters.length}. Orden: Curses, Traps, Monsters juntos y Treasures. Al terminar la Crypt, el Threat sube 1.
+          Orden: Curses, Traps, Monsters juntos y Treasures. Al terminar la Crypt, el Threat sube 1.
         </p>
       </aside>
 
