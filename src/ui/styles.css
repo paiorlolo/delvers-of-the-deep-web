@@ -1118,10 +1118,11 @@ html, body, #root {
    Solo para las cartas de INK_WASH_IDS (art/inkWash.tsx). Papel blanco roto con manchas suaves,
    filete naranja fino dibujado a mano, títulos con letra manuscrita y sin cintas negras. */
 .shell--ink {
-  --ink-paper: #f4f0e6;
+  /* Papel teñido con el color del tipo (Item amarillo, Monster gris), como una aguada (Rodrigo, 2026-12-18). */
+  --ink-paper: color-mix(in srgb, var(--frame-light) 72%, #f4f0e6);
   --ink-orange: #e0803a;
   --font-hand: 'Architects Daughter', 'Comic Sans MS', cursive;
-  background: #d9d1c2;
+  background: var(--frame);
   padding: 2px;
   border-radius: 13px;
   clip-path: none;
