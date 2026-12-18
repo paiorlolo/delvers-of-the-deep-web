@@ -157,7 +157,7 @@ export const descendBlocker = (s: SessionState, monsters: readonly MonsterDef[] 
 
 /**
  * Encounter de una Crypt del mapa de descenso (provisional, Rodrigo 2026-12-17; solo Monsters).
- * Encounter: 3 Monsters al azar (RNG de la Session) entre los que todavía no se enfrentaron en esta
+ * Encounter: `size` Monsters (3 por defecto; en el mapa, el número de Encounters de la Crypt) al azar (RNG de la Session) entre los que todavía no se enfrentaron en esta
  * partida; si quedan menos, salen los que queden. `monsters` fija el Encounter (pruebas).
  * Los Monsters quedan entre lo descubierto en la Session. Costo en Time: pendiente (OPEN_QUESTIONS).
  */
@@ -165,6 +165,7 @@ export function startDescent(
   s: SessionState,
   monsters?: readonly string[],
   pool: readonly MonsterDef[] = MONSTERS,
+  size: number = ENCOUNTER_SIZE,
 ): { session: SessionState; monsters: string[] } {
   const rng = { ...s.rng };
   let encounter: string[];
@@ -172,7 +173,7 @@ export function startDescent(
   else {
     const left = [...encounterPool(s, pool)];
     encounter = [];
-    while (encounter.length < ENCOUNTER_SIZE && left.length > 0) encounter.push(left.splice(nextInt(rng, 0, left.length - 1), 1)[0]!.id);
+    while (encounter.length < size && left.length > 0) encounter.push(left.splice(nextInt(rng, 0, left.length - 1), 1)[0]!.id);
   }
   const discovered = [...s.discovered, ...encounter.filter((id) => !s.discovered.includes(id))];
   return { session: { ...s, rng, discovered }, monsters: encounter };

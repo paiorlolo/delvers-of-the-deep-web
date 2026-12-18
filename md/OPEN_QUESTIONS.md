@@ -80,7 +80,8 @@ Prototipo de la propuesta de Rodrigo. Ninguna está resuelta; el prototipo usa l
 - **¿Reemplaza a la secuencia lineal de Rooms?** Y si es así, ¿Heal Party / Level Up dejan de ser una elección después de cada Crypt (diagrama) y pasan a ser solo lugares del mapa?
 - **Volver al Inn**: ¿solo desde un lugar de Regreso al Inn (prototipo) o también desde la Preparation Phase de cualquier Crypt (diagrama)?
 - **Volver a descender**: ¿la Party sigue desde donde volvió al Inn (prototipo) o empieza un mapa nuevo desde arriba? ¿Qué pasa con Depth?
-- **Depth vs fila del mapa**: ¿la cantidad de Encounters de una Crypt crece con la fila?
+- ~~**Depth vs fila del mapa**: ¿la cantidad de Encounters de una Crypt crece con la fila?~~ (resuelto 2026-12-18: sí, rango que sube al bajar). Abiertas: cada cuántas filas sube el rango (hoy 3), si tiene techo, y la composición (qué Encounters son Curses, Traps, Monsters o Treasures; hoy todos Monsters). ¿Se muestra solo el total o también el tipo?
+- **Pasadizos**: frecuencia (hoy 30 % de las filas desde la fila 3) y si el atajo tiene algún costo o riesgo.
 - **Información visible**: ¿se ve antes de entrar qué Encounters tiene una Crypt? ¿El Cryptmaster Event se anuncia en el mapa?
 - **Mezcla de lugares**: frecuencia de cada tipo (hoy ~55 % Crypts y 15 % de cada descanso), si dos descansos pueden ir seguidos (hoy no) y desde qué fila aparece el Inn (hoy 3).
 - **Fuente de curación**: ¿cura todo el HP (prototipo)? ¿Quita Curses, y con o sin XP?

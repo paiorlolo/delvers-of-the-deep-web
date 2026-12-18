@@ -7,12 +7,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 /** Filas que se dibujan debajo de la Party. */
 const LOOKAHEAD = 6;
-import { MAP_BG, MAP_W, MapCave, MapStairs, NODE_HUE, NODE_R, NodeGlyph, nodeXY, PartyToken, ROW_H, STAIRS_H, trailPath } from '../art/DescentMapArt';
+import { CorridorMark, EncounterBadge, MAP_BG, MAP_W, MapCave, MapStairs, NODE_HUE, NODE_R, NodeGlyph, nodeXY, PartyToken, ROW_H, STAIRS_H, trailPath } from '../art/DescentMapArt';
 import { CLASS_HUE, HUES } from '../art/palette';
 import { HEROES } from '../content/provisional';
 import type { Bitacora } from '../domain/bitacora';
-import { currentNode, findNode, isReachable, LANES, mapDepth, nodeAt, openExits, type DescentMap, type MapNode, type MapNodeKind } from '../domain/descentMap';
-import { ENCOUNTER_SIZE, partyUnits, type SessionState } from '../domain/session';
+import { currentNode, encounterRange, findNode, isReachable, mapDepth, mapRows, openExits, type DescentMap, type MapNode, type MapNodeKind } from '../domain/descentMap';
+import { partyUnits, type SessionState } from '../domain/session';
 import { SessionStats } from './SessionStats';
 import { Stage } from './Stage';
 import { UnitCard } from './UnitCard';
@@ -30,8 +30,9 @@ const KIND_INFO: Record<MapNodeKind, { title: string; text: string }> = {
   start: { title: 'Pie de la escalera', text: 'Por acá se baja desde el Inn. Elegí uno de los tres caminos.' },
   crypt: {
     title: 'Crypt',
-    text: `Una habitación: se enfrentan en orden Curses, Traps, todos los Monsters juntos y al final Treasures. En el prototipo solo hay Monsters: ${ENCOUNTER_SIZE} que todavía no enfrentaste.`,
+    text: 'Una habitación: se enfrentan en orden Curses, Traps, todos los Monsters juntos y al final Treasures. El número es la cantidad de Encounters; en el prototipo todos son Monsters que todavía no enfrentaste.',
   },
+  corridor: { title: 'Pasadizo', text: 'Un atajo sin habitación: lleva directo al lugar de abajo.' },
   inn: { title: 'Regreso al Inn', text: 'Una escalera de vuelta a la entrada. Podés volver (la Party se cura del todo) o seguir bajando. Al volver a descender seguís desde acá.' },
   heal: { title: 'Fuente de curación', text: 'La Party recupera todo el HP.' },
   levelup: { title: 'Subir de nivel', text: 'Un Hero sube de nivel. Las reglas de Level todavía están pendientes: por ahora no tiene efecto.' },
@@ -77,13 +78,9 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
   const stateOf = (n: MapNode): NodeState =>
     n.id === map.current ? 'current' : open.has(n.id) ? 'open' : walked.has(n.id) ? 'visited' : isReachable(map, n.id) ? 'ahead' : 'closed';
 
-  // Tres carriles fijos: se dibujan todas las filas hasta LOOKAHEAD debajo de la Party.
+  // Se dibujan todas las filas hasta LOOKAHEAD debajo de la Party.
   const lastRow = here.row + LOOKAHEAD;
-  const nodes = useMemo(() => {
-    const out: MapNode[] = [nodeAt(map.seed, 0, 1)];
-    for (let r = 1; r <= lastRow; r++) for (let i = 0; i < LANES; i++) out.push(nodeAt(map.seed, r, i));
-    return out;
-  }, [map.seed, lastRow]);
+  const nodes = useMemo(() => mapRows(map.seed, lastRow).flat(), [map.seed, lastRow]);
   const height = STAIRS_H + lastRow * ROW_H + ROW_H / 2;
   const shown = hover ? findNode(map, hover) : null;
   const restPending = !map.resolved && here.kind !== 'crypt' && here.kind !== 'start';
@@ -118,7 +115,7 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
                 const cls =
                   idx >= 0 && map.path[idx + 1] === e
                     ? 'walked'
-                    : n.id === map.current && map.resolved
+                    : map.resolved && (n.id === map.current || (n.kind === 'corridor' && here.exits.includes(n.id)))
                       ? 'open'
                       : isReachable(map, n.id) && isReachable(map, e)
                         ? 'ahead'
@@ -130,6 +127,12 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
           {nodes.map((n) => {
             const st = stateOf(n);
             const [x, y] = nodeXY(n);
+            if (n.kind === 'corridor')
+              return (
+                <g key={n.id} className={`map-node map-corridor is-${st}`} transform={`translate(${x},${y})`} onMouseEnter={() => setHover(n.id)} onMouseLeave={() => setHover((h) => (h === n.id ? null : h))}>
+                  <CorridorMark />
+                </g>
+              );
             const enter = () => st === 'open' && onEnter(n.id);
             return (
               <g
@@ -151,6 +154,7 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
                     <circle r={NODE_R + 9} className={st === 'current' ? 'map-node__ring is-here' : 'map-node__ring'} />
                   )}
                   <NodeGlyph kind={n.kind} />
+                  {n.encounters !== undefined && <EncounterBadge count={n.encounters} />}
                 </g>
               </g>
             );
@@ -168,6 +172,11 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
             <>
               <b>{KIND_INFO[shown.kind].title}</b>
               <span>{KIND_INFO[shown.kind].text}</span>
+              {shown.encounters !== undefined && (
+                <em>
+                  {shown.encounters} Encounters (a esta altura salen de {encounterRange(shown.row)[0]} a {encounterRange(shown.row)[1]}).
+                </em>
+              )}
               <em>{STATE_TEXT[stateOf(shown)]}</em>
             </>
           ) : map.resolved ? (

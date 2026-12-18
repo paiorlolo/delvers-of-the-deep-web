@@ -75,11 +75,13 @@ export function App() {
     if (!session?.map) return;
     const map = enterNode(session.map, id);
     if (map === session.map) return;
-    if (findNode(map, id)!.kind !== 'crypt') {
+    const node = findNode(map, id);
+    if (node.kind !== 'crypt') {
       setSession({ ...session, map });
       return;
     }
-    const d = startDescent({ ...session, map });
+    // Mientras solo se resuelvan Monsters, cada Encounter de la Crypt es un Monster (provisional).
+    const d = startDescent({ ...session, map }, undefined, undefined, node.encounters);
     if (d.monsters.length === 0) {
       setSession({ ...d.session, map: resolveNode(map) });
       return;
