@@ -69,12 +69,24 @@ export function App() {
     setScreen('descent');
   };
 
-  // Tablón: los Heroes ofrecidos y sus Attachments quedan Seen en la Bitácora (criterio provisional de "visto").
+  // Tablón: los Heroes ofrecidos quedan Seen en la Bitácora (criterio provisional de "visto").
   const openRecruit = () => {
     if (!session) return;
     const s = openRecruitBoard(session);
     if (s.recruitOffer && s.recruitOffer !== session.recruitOffer) {
-      const b = markSeen(bitacora, s.recruitOffer.flatMap((o) => (o.attachmentId ? [o.heroId, o.attachmentId] : [o.heroId])));
+      const b = markSeen(bitacora, s.recruitOffer.map((o) => o.heroId));
+      saveBitacora(b);
+      setBitacora(b);
+    }
+    setSession(s);
+  };
+
+  // Al reclutar, el Attachment sorteado para el Hero elegido queda Seen.
+  const recruit = (heroId: string) => {
+    if (!session) return;
+    const s = recruitHero(session, heroId);
+    if (s !== session) {
+      const b = markSeen(bitacora, s.party[s.party.length - 1]!.attachments);
       saveBitacora(b);
       setBitacora(b);
     }
@@ -100,7 +112,7 @@ export function App() {
           onExit={extract}
           onDescend={descend}
           onOpenRecruit={openRecruit}
-          onRecruit={(heroId) => setSession(recruitHero(session, heroId))}
+          onRecruit={recruit}
         />
       ) : null;
     case 'descent':

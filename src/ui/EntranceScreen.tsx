@@ -90,7 +90,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
   };
 
   // Mientras haya oferta, el tablón queda abierto: hay que reclutar a uno (Rodrigo, 2026-12-17).
-  const offer = (session.recruitOffer ?? []).map((o) => heroUnit(o.heroId, o.attachmentId ? [o.attachmentId] : []));
+  const offer = (session.recruitOffer ?? []).map((o) => heroUnit(o.heroId, []));
 
   const shown = hover ? info[hover] : null;
 
@@ -146,7 +146,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
           <div className="overlay__card recruit">
             <h1>Tablón de Heroes</h1>
             <p>
-              Elegí un Hero para sumar a la Party. Cuesta <b>{RECRUIT_COST_TIME} Time</b> y llega con su Attachment.
+              Elegí un Hero para sumar a la Party. Cuesta <b>{RECRUIT_COST_TIME} Time</b>. Al elegirlo recibe un Attachment al azar del mazo de su clase.
             </p>
             <div className="recruit__offer">
               {offer.map((u) => (
