@@ -4,7 +4,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
 import { EmblemArt } from '../art/emblems';
-import { isInkWash } from '../art/inkWash';
 import { ATTACHMENT_HUE, CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
 import { ATTACHMENT_BY_ID, HERO_BY_ID, isClaudeMade } from '../content/provisional';
@@ -63,7 +62,7 @@ function EntryTile({ entry, state, selected, onSelect }: { entry: CatalogEntry; 
       onClick={onSelect}
       aria-label={state === 'unknown' ? 'Entrada desconocida' : `${entry.name} (${STATE_LABEL[state]})`}
     >
-      <CardShell hue={hue} className="entry__shell" claudeMade={state !== 'unknown' && isClaudeMade(entry.id)} ink={state === 'registered' && isInkWash(entry.id)}>
+      <CardShell hue={hue} className="entry__shell" claudeMade={state !== 'unknown' && isClaudeMade(entry.id)}>
         <div className={`entry__art ${isEmblem(entry) ? 'entry__art--emblem' : ''}`}>
           {state === 'unknown' ? <span className="entry__q">?</span> : <EntryArt entry={entry} silhouette={state === 'seen'} />}
         </div>

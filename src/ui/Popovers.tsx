@@ -2,7 +2,6 @@
 
 import { getAttachment, getPassive, isClaudeMade } from '../content/provisional';
 import { EmblemArt, EmblemIcon } from '../art/emblems';
-import { isInkWash } from '../art/inkWash';
 import { AttributeIcon } from '../art/Icons';
 import { ATTACHMENT_HUE, CREAM, HUES, type HueName } from '../art/palette';
 import { CardShell, Pill, Ribbon } from './CardShell';
@@ -15,7 +14,7 @@ export function AttachmentCard({ id }: { id: string }) {
   const def = getAttachment(id);
   const hue = ATTACHMENT_HUE[def.type]!;
   return (
-    <CardShell hue={hue} className="acard" claudeMade={isClaudeMade(id)} ink={isInkWash(id)}>
+    <CardShell hue={hue} className="acard" claudeMade={isClaudeMade(id)}>
       <div className="acard__art"><EmblemArt icon={def.icon} hue={hue} /></div>
       <div className="acard__title">{def.name}</div>
       <div className="acard__pill"><Pill>{TYPE_LABEL[def.type]} · Attachment</Pill></div>
