@@ -95,8 +95,10 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Lugares**: discos orgánicos planos de 48 px de radio con un pictograma en la tinta de su gama: Crypt gris (color de Monsters) con arco y calavera; Regreso al Inn marrón con casita y puerta encendida; Fuente de curación verde con corazón crema; Subir de nivel dorado con estrella y flecha. El inicio es pizarra con escalones.
 - **Estados**: la Party está en un anillo crema; las dos salidas abiertas tienen anillo punteado amarillo, flotan y su sendero marcha; lo alcanzable se ve apagado; lo que quedó en otra rama, casi transparente y sin color; el camino recorrido es un trazo crema lleno.
 - **Ficha de la Party**: un peón plano por Hero, del color de su clase, a la izquierda del lugar actual; se desliza al cambiar de lugar.
-- **Pantalla**: la Party a la izquierda en cartas colapsadas; el mapa en el centro (1100 px, tres carriles a 300 px, scroll vertical); a la derecha, el cartel de papel del lugar señalado y la leyenda. Los lugares de descanso se resuelven con un cartel central.
+- **Pantalla**: la Party a la izquierda en cartas colapsadas; el mapa en el centro (1100 px, scroll vertical, lugares repartidos por fila con un corrimiento irregular); a la derecha, el cartel de papel del lugar señalado y la leyenda. Los lugares de descanso se resuelven con un cartel central.
 
 ## Traps, Curses y Treasures (2026-12-18)
 - `art/encounterEmblems.ts`: un emblema único por Trap (`tr_`), Curse (`cu_`) y Treasure (`ts_`), en la misma grilla de 48×48 que los demás emblemas, con el fondo de la gama del tipo (violeta, marrón, dorado).
 - `ui/EncounterCards.tsx`: cartas según los blockouts. Trap: EFFECT con el Check y la penalidad oculta en una nota; pie con participantes, atributo + TN y XP. Curse: EFFECT; pie con Holiness + TN y XP. Treasure: EFFECT; pie con XP.
+
+- **Encounters y pasadizos** (2026-12-18): cada Crypt lleva abajo a la derecha una ficha crema con su número de Encounters en tinta. Un pasadizo es una boca chica de roca (óvalo claro con centro casi negro) por donde pasa el sendero, sin disco de lugar.

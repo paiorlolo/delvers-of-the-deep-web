@@ -13,17 +13,13 @@ export const MAP_W = 1100;
 /** Alto de la escalera; el nodo de inicio queda a sus pies. */
 export const STAIRS_H = 340;
 export const ROW_H = 190;
-/** Separación horizontal entre nodos vecinos de una fila. */
-export const COL_W = 300;
+const PAD_X = 110;
 export const NODE_R = 48;
 
-/** Centro de un nodo sin el corrimiento visual: sirve para centrar la cámara. */
-export const laneX = (n: { i: number; row: number }) => MAP_W / 2 + (n.i - 1) * COL_W;
-
-/** Centro de un nodo en el mundo del mapa (la escalera está centrada en MAP_W / 2). */
-export const nodeXY = (n: { i: number; row: number; jitter: [number, number] }): Pt => [
-  laneX(n) + n.jitter[0] * 50,
-  STAIRS_H + n.row * ROW_H + n.jitter[1] * 40,
+/** Centro de un lugar en el mapa (la escalera está centrada en MAP_W / 2). */
+export const nodeXY = (n: { x: number; row: number; dy: number }): Pt => [
+  PAD_X + n.x * (MAP_W - PAD_X * 2),
+  STAIRS_H + n.row * ROW_H + n.dy * 46,
 ];
 
 const ROCK = '#2a3338';
@@ -32,6 +28,7 @@ const ROCK_LIGHT = '#3a474e';
 
 /** Color de cada tipo de nodo. */
 export const NODE_HUE: Record<MapNodeKind, HueName> = {
+  corridor: 'slate',
   start: 'slate',
   crypt: 'grey',
   inn: 'brown',
@@ -184,3 +181,23 @@ export function PartyToken({ hues }: { hues: HueName[] }) {
 }
 
 export const MAP_BG = BG;
+
+/** Número de Encounters de una Crypt: ficha crema abajo a la derecha del lugar. */
+export function EncounterBadge({ count }: { count: number }) {
+  return (
+    <g transform={`translate(${NODE_R * 0.72},${NODE_R * 0.62})`} className="map-badge">
+      <path d={blob(0, 0, 19, 19, 120 + count, 0.06)} fill={CREAM} />
+      <text y={8} textAnchor="middle">{count}</text>
+    </g>
+  );
+}
+
+/** Pasadizo: boca chica en la roca por donde el sendero sigue sin habitación. */
+export function CorridorMark() {
+  return (
+    <g>
+      <path d={blob(0, 0, 20, 14, 130, 0.12)} fill={ROCK_LIGHT} />
+      <path d={blob(0, 2, 12, 8, 131, 0.12)} fill="#0b0e10" />
+    </g>
+  );
+}
