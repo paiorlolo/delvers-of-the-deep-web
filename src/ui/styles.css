@@ -1183,3 +1183,7 @@ html, body, #root {
 }
 /* La ilustración va directo sobre el papel, sin caja. */
 .shell--ink .acard__art, .shell--ink .entry__art { box-shadow: none; background: none; }
+.crypt-chip.is-future { opacity: 0.75; border-style: dashed; }
+.crypt-progress { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding-right: 10px; margin-right: 4px; border-right: 3px solid var(--offset); color: var(--muted); }
+.crypt-progress span { font-family: var(--font-title); font-size: 16px; letter-spacing: 2px; text-transform: uppercase; }
+.crypt-progress b { font-family: var(--font-title); font-weight: normal; font-size: 26px; letter-spacing: 1px; color: var(--cream); white-space: nowrap; }

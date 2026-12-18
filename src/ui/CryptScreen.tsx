@@ -76,6 +76,14 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
   const gate = crypt.gate;
   const cur = gate ? undefined : currentEncounter(crypt);
   const step = gate ? [] : stepEncounters(crypt);
+  const treasuresAhead = !!cur && (cur.kind === 'monster' || cur.kind === 'treasure');
+  // Progreso dentro de la Crypt: "3 de 5"; los Monsters juntos ocupan un rango ("3–4 de 5").
+  const total = crypt.encounters.length;
+  const progress = !cur
+    ? undefined
+    : step.length > 1
+      ? `${crypt.step + 1}–${crypt.step + step.length} de ${total}`
+      : `${crypt.step + 1} de ${total}`;
   const outcome = crypt.outcome;
   const event = crypt.event ? CM_EVENT_BY_ID.get(crypt.event) : undefined;
   const hiddenTreasure = crypt.event === 'hidden_treasure';
@@ -113,7 +121,9 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
     <Stage className="map-screen crypt-screen">
       <header className="topbar">
         <div className="logo">Delvers <i>of the</i> Deep</div>
-        <div className="topbar__center">Crypt · fila {mapDepth(session.map)}</div>
+        <div className="topbar__center">
+          Crypt · fila {mapDepth(session.map)}
+        </div>
         <SessionStats session={session} bitacora={bitacora} onBag={() => setBagOpen(true)} />
       </header>
 
@@ -134,6 +144,12 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
       </section>
 
       <ol className="crypt-track" aria-label="Encounters de la Crypt, en orden">
+        {progress && (
+          <li className="crypt-progress" title="Encounter actual y total de Encounters de esta Crypt">
+            <span>Encounter</span>
+            <b>{progress}</b>
+          </li>
+        )}
         {crypt.encounters.filter((e, i) => !gate && (i < crypt.step || step.includes(e))).map((e, i) => {
           const done = i < crypt.step;
           const now = step.includes(e);
@@ -150,7 +166,14 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
             </li>
           );
         })}
-        {(gate ? crypt.encounters.length > 0 : crypt.step + step.length < crypt.encounters.length) && (
+        {/* Después de los Monsters solo pueden quedar Treasures: es el único caso en que se muestra qué y cuántos vienen (Rodrigo, 2026-12-18). */}
+        {treasuresAhead && crypt.encounters.slice(crypt.step + step.length).map((e) => (
+          <li key={e.id} className="crypt-chip is-future" style={{ ['--chip' as string]: HUES[KIND.treasure.hue].fill }} title="Treasure todavía sin revelar">
+            <span className="crypt-chip__kind">{KIND.treasure.label}</span>
+            <span className="crypt-chip__body"><span className="crypt-chip__name">?</span></span>
+          </li>
+        ))}
+        {!treasuresAhead && (gate ? crypt.encounters.length > 0 : crypt.step + step.length < crypt.encounters.length) && (
           <li className="crypt-chip crypt-chip--more" title="Hay más Encounters después, todavía ocultos.">
             <span className="crypt-chip__kind">Después</span>
             <span className="crypt-chip__body"><span className="crypt-chip__name">?</span></span>
