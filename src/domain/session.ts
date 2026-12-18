@@ -5,6 +5,7 @@
 import { ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
 import { heroUnit, withAllyMaxHp, type CombatState } from './combat';
+import { createDescentMap, type DescentMap } from './descentMap';
 import { createRng, nextInt, pick, type RngState } from './rng';
 import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, MonsterDef, Unit } from './types';
 
@@ -70,6 +71,11 @@ export interface SessionState {
   threat: number;
   /** La roca acaba de desaparecer al volver al Hall: hay que avisarlo una vez. */
   rockGoneNotice?: boolean;
+  /**
+   * Mapa de descenso (prototipo, Rodrigo 2026-12-18). Se crea al descender por primera vez y se
+   * conserva al volver al Inn: al bajar de nuevo, la Party sigue desde donde quedó.
+   */
+  map?: DescentMap;
 }
 
 /**
@@ -150,7 +156,7 @@ export const descendBlocker = (s: SessionState, monsters: readonly MonsterDef[] 
   encounterPool(s, monsters).length === 0 ? 'Ya enfrentaste a todos los Monsters de la cripta.' : '';
 
 /**
- * Descender (provisional, Rodrigo 2026-12-17): mientras no existan Rooms, lleva directo a un combate.
+ * Encounter de una Crypt del mapa de descenso (provisional, Rodrigo 2026-12-17; solo Monsters).
  * Encounter: 3 Monsters al azar (RNG de la Session) entre los que todavía no se enfrentaron en esta
  * partida; si quedan menos, salen los que queden. `monsters` fija el Encounter (pruebas).
  * Los Monsters quedan entre lo descubierto en la Session. Costo en Time: pendiente (OPEN_QUESTIONS).
@@ -240,20 +246,54 @@ export function recruitHero(
 }
 
 /**
- * Vuelta a la entrada tras ganar (GAME_RULES: Return): suma el XP del combate, retira a los
- * Heroes muertos con sus Attachments y cura por completo a los sobrevivientes. La primera vuelta
- * quita la roca de la puerta y deja el aviso pendiente (Rodrigo, 2026-12-18). Mientras no existan
- * Rooms, ganar el combate cuenta como terminar una Crypt: el Threat sube 1 (tope MAX_THREAT).
+ * Bajar por la escalera al mapa de descenso. La primera vez crea el mapa con el RNG de la Session;
+ * después la Party sigue desde el nodo donde volvió al Inn. Costo en Time: pendiente (OPEN_QUESTIONS).
  */
-export function returnFromCombat(s: SessionState, c: CombatState): SessionState {
+export function enterMap(s: SessionState): SessionState {
+  if (s.map) return s;
+  const rng = { ...s.rng };
+  return { ...s, rng, map: createDescentMap(nextInt(rng, 0, 2 ** 31 - 1)) };
+}
+
+/** Max HP guardado de un Hero de combate (sin bonus de aliados: partyUnits los vuelve a sumar). */
+const baseMaxHp = (u: Unit) => u.maxHp - (u.hpBonus ?? 0);
+
+/**
+ * Crypt ganada (GAME_RULES: Flujo de descenso): suma el XP del combate y retira a los Heroes muertos
+ * con sus Attachments. Los sobrevivientes conservan el HP con que terminaron: dentro de la cripta no
+ * hay curación automática. El Threat sube 1 (tope MAX_THREAT).
+ */
+export function winCrypt(s: SessionState, c: CombatState): SessionState {
   const survivors = c.units.filter((u) => u.side === 'hero' && u.hp > 0);
   return {
     ...s,
     xp: s.xp + c.xp,
-    // Curados del todo; se guarda el Max HP sin bonus de aliados (partyUnits los vuelve a sumar).
-    party: survivors.map((u) => ({ heroId: u.defId, hp: u.maxHp - (u.hpBonus ?? 0), attachments: [...u.attachments] })),
-    exitBlocked: false,
+    party: survivors.map((u) => ({
+      heroId: u.defId,
+      hp: Math.max(1, Math.min(baseMaxHp(u), u.hp - (u.hpBonus ?? 0))),
+      attachments: [...u.attachments],
+    })),
     threat: Math.min(MAX_THREAT, s.threat + 1),
+  };
+}
+
+/** Cura por completo a la Party (nodo de curación del mapa y regreso al Inn). */
+export const healParty = (s: SessionState): SessionState => ({
+  ...s,
+  party: partyUnits(s).map((u) => ({ heroId: u.defId, hp: baseMaxHp(u), attachments: [...u.attachments] })),
+});
+
+/**
+ * Regreso al Inn (GAME_RULES: Return): cura por completo a la Party. La primera vuelta quita la roca
+ * de la puerta y deja el aviso pendiente (Rodrigo, 2026-12-18). El mapa se conserva.
+ */
+export function returnToInn(s: SessionState): SessionState {
+  return {
+    ...healParty(s),
+    exitBlocked: false,
     rockGoneNotice: s.exitBlocked || s.rockGoneNotice ? true : undefined,
   };
 }
+
+/** Ganar y volver directo a la entrada (combate de Descender anterior al mapa). */
+export const returnFromCombat = (s: SessionState, c: CombatState): SessionState => returnToInn(winCrypt(s, c));

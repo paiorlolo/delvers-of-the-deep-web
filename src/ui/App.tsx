@@ -1,16 +1,20 @@
-// Navegación entre pantallas: menú principal, Bitácora, entrada de la cueva y combate de prueba.
+// Navegación entre pantallas: menú principal, Bitácora, entrada de la cueva, mapa de descenso y combate.
 
 import { useState } from 'react';
 import { markRegistered, markSeen, type Bitacora } from '../domain/bitacora';
+import { currentNode, enterNode, findNode, resolveNode } from '../domain/descentMap';
 import {
   buyTime,
   createSession,
   dismissRockNotice,
+  enterMap,
+  healParty,
   openRecruitBoard,
   partyUnits,
   recruitHero,
-  returnFromCombat,
+  returnToInn,
   startDescent,
+  winCrypt,
   type SessionState,
 } from '../domain/session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
@@ -18,8 +22,9 @@ import { BitacoraScreen } from './BitacoraScreen';
 import { CombatScreen } from './CombatScreen';
 import { EntranceScreen } from './EntranceScreen';
 import { MainMenu } from './MainMenu';
+import { MapScreen } from './MapScreen';
 
-type Screen = 'menu' | 'bitacora' | 'entrance' | 'descent' | 'combat';
+type Screen = 'menu' | 'bitacora' | 'entrance' | 'map' | 'descent' | 'combat';
 
 const newSeed = () => Math.floor(Math.random() * 1_000_000);
 
@@ -57,17 +62,48 @@ export function App() {
     quit();
   };
 
-  // Descender: por ahora, combate directo contra el Encounter de prueba (Rodrigo, 2026-12-17).
-  // Los Monsters quedan Seen apenas se los enfrenta (criterio provisional de "visto").
+  // Descender: baja por la escalera al mapa de descenso (prototipo, Rodrigo 2026-12-18).
   const descend = () => {
     if (!session) return;
-    const d = startDescent(session);
+    setSession(enterMap(session));
+    setScreen('map');
+  };
+
+  // Entrar a un nodo del mapa. Una Crypt lleva al combate: sortea los Monsters (quedan Seen apenas
+  // se los enfrenta, criterio provisional de "visto"). Si no quedan Monsters, la Crypt está vacía.
+  const enterMapNode = (id: string) => {
+    if (!session?.map) return;
+    const map = enterNode(session.map, id);
+    if (map === session.map) return;
+    if (findNode(map, id)!.kind !== 'crypt') {
+      setSession({ ...session, map });
+      return;
+    }
+    const d = startDescent({ ...session, map });
+    if (d.monsters.length === 0) {
+      setSession({ ...d.session, map: resolveNode(map) });
+      return;
+    }
     const b = markSeen(bitacora, d.monsters);
     saveBitacora(b);
     setBitacora(b);
     setSession(d.session);
     setDescent({ id: (descent?.id ?? 0) + 1, monsters: d.monsters });
     setScreen('descent');
+  };
+
+  // Resolver un punto de descanso del mapa: curar, subir de nivel (sin efecto todavía) o volver al Inn.
+  const rest = (toInn: boolean) => {
+    if (!session?.map) return;
+    const kind = currentNode(session.map).kind;
+    let s: SessionState = { ...session, map: resolveNode(session.map) };
+    if (kind === 'heal') s = healParty(s);
+    if (kind === 'inn' && toInn) {
+      setSession(returnToInn(s));
+      setScreen('entrance');
+      return;
+    }
+    setSession(s);
   };
 
   // Tablón: los Heroes ofrecidos quedan Seen en la Bitácora (criterio provisional de "visto").
@@ -117,6 +153,10 @@ export function App() {
           onDismissRockNotice={() => setSession(dismissRockNotice(session))}
         />
       ) : null;
+    case 'map':
+      return session?.map ? (
+        <MapScreen session={{ ...session, map: session.map }} bitacora={bitacora} onEnter={enterMapNode} onRest={rest} />
+      ) : null;
     case 'descent':
       return session && descent ? (
         <CombatScreen
@@ -127,8 +167,8 @@ export function App() {
             monsters: descent.monsters,
             threat: session.threat,
             onVictory: (c) => {
-              setSession(returnFromCombat(session, c));
-              setScreen('entrance');
+              setSession({ ...winCrypt(session, c), map: session.map && resolveNode(session.map) });
+              setScreen('map');
             },
             onDefeat: quit,
           }}

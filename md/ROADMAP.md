@@ -31,3 +31,6 @@ Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Tre
 
 ## Roster de Heroes (2026-12-17)
 **Estado:** 65 Heroes del Excel en el pool con retrato y emblema propios; 19 habilidades implementadas (3 de ellas parcialmente) y el resto documentadas sin efecto. 77 tests.
+
+## Mapa de descenso (prototipo, 2026-12-18)
+**Estado:** prototipo jugable para evaluar (Rodrigo). Descender lleva al mapa; las Crypts llevan al combate (solo Monsters) y al ganar se vuelve al mapa con las salidas abiertas; los lugares de curación y de Regreso al Inn funcionan; Subir de nivel no tiene efecto todavía. Pendientes en OPEN_QUESTIONS (Mapa de descenso).
