@@ -17,20 +17,14 @@ import {
 const heroOf = (id: string) => HEROES.find((h) => h.id === id)!;
 
 describe('Tablón de Heroes (reclutamiento)', () => {
-  it('ofrece 3 Heroes distintos del pool, cada uno con un Attachment de su mazo', () => {
+  it('ofrece 3 Heroes distintos del pool, todavía sin Attachment', () => {
     for (let seed = 0; seed < 50; seed++) {
       const s = openRecruitBoard(createSession(seed));
       const offer = s.recruitOffer!;
       expect(offer).toHaveLength(RECRUIT_OFFER_SIZE);
       expect(new Set(offer.map((o) => o.heroId)).size).toBe(RECRUIT_OFFER_SIZE);
       expect(offer.map((o) => o.heroId)).not.toContain(s.party[0]!.heroId);
-      const atts = offer.map((o) => o.attachmentId!);
-      expect(new Set(atts).size).toBe(RECRUIT_OFFER_SIZE);
-      for (const o of offer) {
-        const att = ATTACHMENT_BY_ID.get(o.attachmentId!)!;
-        expect(att.type).toBe(STARTING_TYPE[heroOf(o.heroId).heroClass]);
-        expect(s.party[0]!.attachments).not.toContain(att.id);
-      }
+      for (const o of offer) expect(Object.keys(o)).toEqual(['heroId']);
     }
   });
 
@@ -40,25 +34,46 @@ describe('Tablón de Heroes (reclutamiento)', () => {
     expect(openRecruitBoard(createSession(3))).toEqual(s);
   });
 
-  it('reclutar suma el Hero con HP completo y su Attachment, cuesta 1 Time y descarta la oferta', () => {
+  it('al reclutar se le sortea un Attachment de su mazo; cuesta 1 Time y descarta la oferta', () => {
     const s = openRecruitBoard(createSession(11));
-    const { heroId, attachmentId } = s.recruitOffer![1]!;
+    const { heroId } = s.recruitOffer![1]!;
     const r = recruitHero(s, heroId);
     expect(r.party).toHaveLength(2);
-    expect(r.party[1]).toEqual({ heroId, hp: heroOf(heroId).maxHp, attachments: [attachmentId] });
+    const m = r.party[1]!;
+    expect(m.heroId).toBe(heroId);
+    expect(m.hp).toBe(heroOf(heroId).maxHp);
+    expect(m.attachments).toHaveLength(1);
+    const att = ATTACHMENT_BY_ID.get(m.attachments[0]!)!;
+    expect(att.type).toBe(STARTING_TYPE[heroOf(heroId).heroClass]);
+    expect(s.party[0]!.attachments).not.toContain(att.id);
     expect(r.time).toBe(s.time - RECRUIT_COST_TIME);
     expect(r.recruitOffer).toBeUndefined();
-    expect(r.discovered).toEqual(expect.arrayContaining([heroId, attachmentId]));
-    // Ni el Hero ni su Attachment vuelven a aparecer.
-    const next = openRecruitBoard(r).recruitOffer!;
-    expect(next.map((o) => o.heroId)).not.toContain(heroId);
-    expect(next.map((o) => o.attachmentId)).not.toContain(attachmentId);
+    expect(r.discovered).toEqual(expect.arrayContaining([heroId, att.id]));
+    expect(recruitHero(s, heroId)).toEqual(r); // determinista por semilla
+    // El Hero ya no vuelve a aparecer en el tablón.
+    expect(openRecruitBoard(r).recruitOffer!.map((o) => o.heroId)).not.toContain(heroId);
+  });
+
+  it('el sorteo al reclutar no repite Attachments que ya estuvieron en la Party', () => {
+    const deckOf = (heroId: string) => ATTACHMENTS.filter((a) => a.type === STARTING_TYPE[heroOf(heroId).heroClass]);
+    const s = openRecruitBoard(createSession(7));
+    const { heroId } = s.recruitOffer![0]!;
+    const deck = deckOf(heroId);
+    // Todo el mazo menos una carta ya estuvo en la Party: solo puede salir esa.
+    const keep = deck[deck.length - 1]!.id;
+    const used = { ...s, discovered: [...s.discovered, ...deck.map((a) => a.id).filter((id) => id !== keep)] };
+    expect(recruitHero(used, heroId).party[1]!.attachments).toEqual([keep]);
+    // Mazo agotado: entra sin Attachment.
+    const empty = { ...s, discovered: [...s.discovered, ...deck.map((a) => a.id)] };
+    expect(recruitHero(empty, heroId).party[1]!.attachments).toEqual([]);
   });
 
   it('el Attachment del recluta cumple su requisito', () => {
     for (let seed = 0; seed < 80; seed++) {
-      for (const o of openRecruitBoard(createSession(seed)).recruitOffer!) {
-        const req = ATTACHMENT_BY_ID.get(o.attachmentId!)!.requirement;
+      const s = openRecruitBoard(createSession(seed));
+      for (const o of s.recruitOffer!) {
+        const m = recruitHero(s, o.heroId).party[1]!;
+        const req = ATTACHMENT_BY_ID.get(m.attachments[0]!)!.requirement;
         if (req) expect(heroOf(o.heroId).stats[req.attribute].n).toBeGreaterThanOrEqual(req.minN);
       }
     }
