@@ -3,7 +3,7 @@ import { Backdrop } from '../art/Backdrop';
 import { ThreatIcon, XpIcon } from '../art/Icons';
 import { MAX_THREAT } from '../domain/session';
 import { CM_EVENT_BY_ID } from '../content/cryptmaster';
-import { TEST_HEROES, TEST_ENCOUNTER } from '../content/provisional';
+import { getPassive, TEST_HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import {
   activatableHeroes,
   apply,
@@ -16,12 +16,14 @@ import {
   nextMonster,
   pendingUnits,
   playerOrdersMonsters,
+  priorityCause,
   type CombatSetup,
   type CombatState,
   type Command,
 } from '../domain/combat';
 import type { Unit } from '../domain/types';
 import { ActionPanel } from './ActionPanel';
+import { threatTooltip } from './threatFlavour';
 import { BagButton, BagPanel } from './BagPanel';
 import { CheckDisplay } from './CheckDisplay';
 import { describeEventParts, type LogPart } from './format';
@@ -292,7 +294,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
           <div className="topbar__right">
             <span className="proto" title={`Semilla ${seed}`}>Prototipo · contenido provisional</span>
             {session && (
-              <span className="xp" title={`Threat ${session.threat} de ${MAX_THREAT}`}>
+              <span className="xp" title={threatTooltip(session.threat, MAX_THREAT)}>
                 <ThreatIcon size={44} /> {session.threat}<small className="xp__max">/{MAX_THREAT}</small>
               </span>
             )}
@@ -322,6 +324,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
             phase={phase}
             actingMonster={actingMonster}
             pendingHeroes={activatableHeroes(view)}
+            priorityNote={priorityNote(view)}
             choosingMonster={choosingMonster}
             hero={hero}
             action={action ?? undefined}
@@ -380,4 +383,15 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
       </div>
     </div>
   );
+}
+
+/** Explica por qué solo un Hero puede actuar ahora. */
+function priorityNote(s: CombatState): string | undefined {
+  const cause = priorityCause(s);
+  if (!cause) return undefined;
+  const h = getUnit(s, s.priority!);
+  const passive = getPassive(h.passive).name;
+  if (cause === 'extraAction') return `${h.name} actúa otra vez (${passive}).`;
+  if (cause === 'tactics') return `El Cryptmaster eligió que actúe ${h.name} (Advanced Tactics).`;
+  return `${passive}: ${h.name} actúa antes que los Monsters. Después elegís al resto de la Party.`;
 }

@@ -3,6 +3,7 @@
 
 import { AttachmentsIcon, DiscoveryIcon, PartyIcon, ThreatIcon, TimeIcon, XpIcon } from '../art/Icons';
 import { BagButton } from './BagPanel';
+import { threatTooltip } from './threatFlavour';
 import type { Bitacora } from '../domain/bitacora';
 import {
   MAX_PARTY_ATTACHMENTS,
@@ -20,7 +21,7 @@ export function SessionStats({ session, bitacora, onBag }: { session: SessionSta
   const discoveries = newDiscoveries(session, bitacora).length;
   return (
     <div className="topbar__right">
-      <span className="xp" title={`Threat ${session.threat} de ${MAX_THREAT}: antes de cada Crypt hay ${session.threat} en ${MAX_THREAT} de que el Cryptmaster dispare un evento.`}>
+      <span className="xp" title={threatTooltip(session.threat, MAX_THREAT)}>
         <ThreatIcon size={44} /> {session.threat}<small className="xp__max">/{MAX_THREAT}</small>
       </span>
       <span className="xp" title={`Time ${session.time} de ${MAX_TIME}: al llegar a 0, la partida fracasa.`}>

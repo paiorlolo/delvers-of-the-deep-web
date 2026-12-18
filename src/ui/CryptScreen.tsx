@@ -3,6 +3,7 @@
 // los Treasures. Cada Encounter se revela recién cuando le toca.
 
 import { useEffect, useState } from 'react';
+import { rollFlavour, THREAT_RESET } from './threatFlavour';
 import { EmblemIcon } from '../art/emblems';
 import { HUES, CREAM, type HueName } from '../art/palette';
 import { CURSE_BY_ID, TRAP_BY_ID, TREASURE_BY_ID } from '../content/encounters';
@@ -200,8 +201,8 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
           <div className="map-caption crypt-cm">
             {crypt.cmRoll && (
               <span>
-                Cryptmaster Roll: sacó {crypt.cmRoll.roll} contra Threat {crypt.cmRoll.threat}.{' '}
-                {event ? <b title={event.text}>{event.name}</b> : 'No pasa nada.'}
+                {rollFlavour(crypt.cmRoll.threat, !!event)}{' '}
+                {event && <b title={event.text}>{event.name}</b>}
               </span>
             )}
             {event && <em>{event.text}</em>}
@@ -309,7 +310,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
           )}
         </div>
         <p className="map-proto">
-          Orden: Curses, Traps, Monsters juntos y Treasures. Al terminar la Crypt, el Threat sube 1. Antes de cada Crypt, la Cryptmaster Roll.
+          Orden: Curses, Traps, Monsters juntos y Treasures. Cada Crypt terminada atrae la mirada del Cryptmaster (Threat +1); cuanto más alto el Threat, más probable que intervenga en la siguiente.
         </p>
       </aside>
 
@@ -317,9 +318,10 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
         <div className="overlay">
           <div className="overlay__card cm-event">
             <h1>Cryptmaster</h1>
-            <p>Threat {crypt.cmRoll?.threat} de 5: el dado sacó {crypt.cmRoll?.roll}. El Threat vuelve a 0.</p>
+            <p>{rollFlavour(crypt.cmRoll?.threat ?? 1, true)}</p>
             <h2 className="cm-event__name">{event.name}</h2>
             <p className="cm-event__text">{event.text}</p>
+            <p className="hint">{THREAT_RESET} (Threat 0)</p>
             <button className="btn" onClick={onDismissEvent}>Seguir</button>
           </div>
         </div>
