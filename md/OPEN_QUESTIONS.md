@@ -66,7 +66,7 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 
 ## Flujo de descenso (2026-12-18)
 Surgen del diagrama y las respuestas de Rodrigo (GAME_RULES: Flujo de descenso). Ninguna está resuelta.
-- ~~**Threat entre descensos**~~ (resuelto 2026-12-18: se conserva al volver al Inn). La primera Crypt de la partida no tira porque el Threat es 0 (Rodrigo, 2026-12-18). Interpretación de trabajo para descensos posteriores: según el diagrama, al bajar desde el Inn se abre la Crypt directamente y la tirada solo ocurre entre Crypts, así que el Threat conservado recién cuenta antes de la segunda Crypt de ese descenso. Confirmar.
+- ~~**Threat entre descensos**~~ (resuelto 2026-12-18: se conserva al volver al Inn). Cryptmaster Roll antes de cada Crypt, también la primera de cada descenso (resuelto 2026-12-18).
 - **Cryptmaster Events**: catálogo, duración (¿solo esa Crypt?) y si se muestran antes de entrar.
 - **Heal Party vs Level Up Hero**: ¿Heal Party cura del todo y quita Curses? ¿Level Up cuesta XP o es gratis? ¿Qué mejora el Level (pendiente desde antes)?
 - **Bank Treasure**: XP por Treasure (¿valor propio de cada uno?). ¿Un Treasure equipado ocupa slot y cuenta para el tope de 10 Attachments?
