@@ -81,3 +81,9 @@ Comportamientos provisionales que dependen de preguntas abiertas (revisar al dec
 - Turnos: `CombatState.priority` fuerza qué Hero actúa (First Flame al empezar la ronda; Quickcast tras un Spell) y `extraUsed` limita la acción extra a una por ronda. `activatableHeroes` es la fuente de verdad para la UI. `monsterAct` acepta `monsterUid` si hay un Hero con Command.
 - Max HP de aliados: `withAllyMaxHp` lo suma al armar la Party (`partyUnits` y el combate de prueba) y guarda `hpBonus`; al morir quien lo da se resta. La Session guarda el HP sin bonus.
 - Tests: `domain/roster.test.ts` (conversión de dados, cada habilidad implementada, retratos y emblemas únicos).
+
+## Mapa de descenso (prototipo, 2026-12-18)
+- `domain/descentMap.ts`: el mapa no se guarda nodo por nodo. El nodo `i` de la fila `r` (0 ≤ i ≤ r) sale a `(r+1, i)` y `(r+1, i+1)`; su tipo y su corrimiento visual salen de un hash de (semilla, fila, índice), así que el mapa es infinito y determinista. El tipo pasa a Crypt si un padre es lugar de descanso (con cache). El estado es `{ seed, current, resolved, path }`: `enterNode` solo acepta una salida abierta del nodo actual ya resuelto; `resolveNode` abre las salidas; `isReachable` es el cono debajo de la Party.
+- `domain/session.ts`: `SessionState.map` se crea en `enterMap` (semilla del RNG de la Session) y se conserva al volver al Inn. `winCrypt` suma XP, retira muertos y sube el Threat sin curar; `healParty` cura; `returnToInn` cura y quita la roca. `returnFromCombat` = `returnToInn(winCrypt(...))`.
+- `ui/MapScreen.tsx` dibuja solo las filas cercanas (6 debajo de la Party) y los nodos dentro del ancho visible; `ui/SessionStats.tsx` es la barra de contadores compartida con la entrada.
+- Tests: `domain/descentMap.test.ts`.

@@ -53,7 +53,7 @@ function cardScale(boardW: number, heroes: number, monsters: number): number {
   return Math.min(byWidth, byHeight, 1.3);
 }
 
-/** Tras ganar un combate de la partida, pausa con el cartel de victoria antes de volver a la entrada. */
+/** Tras ganar un combate de la partida, pausa con el cartel de victoria antes de volver al mapa. */
 const RETURN_DELAY_MS = 2200;
 
 /** Combate de la partida: la Party de la Session contra los Monsters dados. */
@@ -62,7 +62,7 @@ export interface SessionCombat {
   monsters: string[];
   /** Threat level de la partida, solo para mostrarlo. */
   threat: number;
-  /** Al ganar se vuelve solo a la entrada de la cueva. */
+  /** Al ganar se vuelve solo al mapa de descenso. */
   onVictory: (result: CombatState) => void;
   /** Toda la Party cayó: la partida fracasa. */
   onDefeat: () => void;
@@ -243,7 +243,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   const zoom = cardScale(boardW, heroes.length, monsters.length);
   const showOutcome = state.outcome && !busy;
 
-  // En la partida, la victoria vuelve sola a la entrada de la cueva tras una pausa.
+  // En la partida, la victoria vuelve sola al mapa de descenso tras una pausa.
   useEffect(() => {
     if (!session || !showOutcome || state.outcome !== 'victory') return;
     const t = setTimeout(() => session.onVictory(state), RETURN_DELAY_MS);
@@ -318,7 +318,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
                   <button className="btn btn--ghost" onClick={onExit}>Menú</button>
                 </div>
               ) : state.outcome === 'victory' ? (
-                <p>Volviendo a la entrada de la cueva…</p>
+                <p>Volviendo al mapa de descenso…</p>
               ) : (
                 <>
                   <p>La partida fracasó. Lo visto queda como silueta en la Bitácora.</p>

@@ -4,25 +4,21 @@
 // Heroes del pool). Los Decks están dibujados pero todavía no hacen nada (ROADMAP).
 
 import { useState } from 'react';
-import { AttachmentsIcon, DiscoveryIcon, PartyIcon, ThreatIcon, TimeIcon, XpIcon } from '../art/Icons';
 import { HallScene, type HallAction } from '../art/HallScene';
 import type { Bitacora } from '../domain/bitacora';
 import {
   canBuyTime,
   descendBlocker,
   exitBlocker,
-  MAX_PARTY_ATTACHMENTS,
-  MAX_PARTY_SIZE,
-  MAX_THREAT,
   MAX_TIME,
   newDiscoveries,
-  partyAttachmentCount,
   partyUnits,
   RECRUIT_COST_TIME,
   recruitBlocker,
   TIME_COST_XP,
   type SessionState,
 } from '../domain/session';
+import { SessionStats } from './SessionStats';
 import { Stage } from './Stage';
 import { heroUnit } from '../domain/combat';
 import { UnitCard } from './UnitCard';
@@ -50,7 +46,6 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
   const descendWhy = descendBlocker(session);
   const exitWhy = exitBlocker(session);
   const units = partyUnits(session);
-  const attCount = partyAttachmentCount(session);
   const discoveries = newDiscoveries(session, bitacora).length;
   const canCrank = canBuyTime(session);
 
@@ -66,7 +61,9 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
     crank: { title: 'Manivela de la puerta', text: `Gastar ${TIME_COST_XP} XP para ganar 1 Time. ${crankWhy}`, enabled: canCrank },
     descend: {
       title: 'Descender',
-      text: `Adentrarse en las profundidades de la cripta. Por ahora lleva directo a un combate contra 3 Monsters que todavía no enfrentaste. ${descendWhy}`,
+      text: session.map
+        ? `Volver a bajar y seguir el mapa desde donde quedó la Party. ${descendWhy}`
+        : `Bajar por la escalera al mapa de descenso y elegir el camino. ${descendWhy}`,
       enabled: !descendWhy,
     },
     'deck-spell': { title: 'Libro de hechizos', text: `Robar un Spell. ${SOON}`, enabled: false },
@@ -113,24 +110,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
       <header className="topbar">
         <div className="logo">Delvers <i>of the</i> Deep</div>
         <div className="topbar__center">Entrada de la cueva</div>
-        <div className="topbar__right">
-          <span className="xp" title={`Threat ${session.threat} de ${MAX_THREAT}: antes de cada Crypt hay ${session.threat} en ${MAX_THREAT} de que el Cryptmaster dispare un evento.`}>
-            <ThreatIcon size={44} /> {session.threat}<small className="xp__max">/{MAX_THREAT}</small>
-          </span>
-          <span className="xp" title={`Time ${session.time} de ${MAX_TIME}: al llegar a 0, la partida fracasa.`}>
-            <TimeIcon size={44} /> {session.time}<small className="xp__max">/{MAX_TIME}</small>
-          </span>
-          <span className="xp" title={`Attachments de la Party, equipados y en la Bag: ${attCount} de ${MAX_PARTY_ATTACHMENTS}.`}>
-            <AttachmentsIcon size={44} /> {attCount}<small className="xp__max">/{MAX_PARTY_ATTACHMENTS}</small>
-          </span>
-          <span className="xp" title={`Heroes en la Party: ${session.party.length} de ${MAX_PARTY_SIZE}.`}>
-            <PartyIcon size={44} /> {session.party.length}<small className="xp__max">/{MAX_PARTY_SIZE}</small>
-          </span>
-          <span className="xp" title="XP compartido de la Party"><XpIcon size={44} /> {session.xp}</span>
-          <span className="xp" title="Descubrimientos nuevos: se registrarán en la Bitácora si salís por la puerta con vida.">
-            <DiscoveryIcon size={44} /> {discoveries}
-          </span>
-        </div>
+        <SessionStats session={session} bitacora={bitacora} />
       </header>
 
       <div className={`hall-caption ${shown ? '' : 'is-idle'}`} aria-live="polite">

@@ -87,3 +87,12 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - Se respetan las reglas del UPA clásico: masas planas sin contorno, la gama de la clase en todo el cuerpo y la cara (CREAM para hojas, barbas blancas y objetos pálidos), línea fina oscura solo en los rasgos, fondo casi negro. Las mujeres llevan una pestaña en el ángulo del ojo. `face: -1` refleja la figura para variar la pose.
 - `art/rosterEmblems.ts`: un emblema único por habilidad (65), en la misma grilla de 48×48 que los demás.
 - La carta de una habilidad sin implementar muestra la nota "Sin implementar." en cursiva bajo el efecto.
+
+## Mapa de descenso (prototipo, 2026-12-18)
+- `art/DescentMapArt.tsx` y `ui/MapScreen.tsx`. Revisa "Mapas ramificados históricos descartados" (ver DESIGN_DECISIONS 2026-12-18).
+- **Escalera** arriba, centrada: luz cálida del Inn que se cuela desde arriba (con el rótulo INN), paredes de roca y escalones que se angostan y oscurecen al bajar, como el pozo de la entrada. La primera vez la ficha de la Party baja por la escalera hasta el primer lugar.
+- **Cueva**: fondo casi negro, paredes laterales en masas de roca irregulares y piedras sueltas de bajo contraste.
+- **Lugares**: discos orgánicos planos de 48 px de radio con un pictograma en la tinta de su gama: Crypt gris (color de Monsters) con arco y calavera; Regreso al Inn marrón con casita y puerta encendida; Fuente de curación verde con corazón crema; Subir de nivel dorado con estrella y flecha. El inicio es pizarra con escalones.
+- **Estados**: la Party está en un anillo crema; las dos salidas abiertas tienen anillo punteado amarillo, flotan y su sendero marcha; lo alcanzable se ve apagado; lo que quedó en otra rama, casi transparente y sin color; el camino recorrido es un trazo crema lleno.
+- **Ficha de la Party**: un peón plano por Hero, del color de su clase, a la izquierda del lugar actual; se desliza al cambiar de lugar.
+- **Pantalla**: la Party a la izquierda en cartas colapsadas; el mapa en el centro (1100 px, scroll vertical, la cámara sigue a la Party en horizontal); a la derecha, el cartel de papel del lugar señalado y la leyenda. Los lugares de descanso se resuelven con un cartel central.

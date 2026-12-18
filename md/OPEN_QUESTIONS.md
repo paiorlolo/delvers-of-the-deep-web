@@ -74,3 +74,16 @@ Surgen del diagrama y las respuestas de Rodrigo (GAME_RULES: Flujo de descenso).
 - **Roca**: ~~huir de un combate~~ (resuelto 2026-12-18: no se puede huir de un combate). Sigue abierto: ¿volver al Inn sin haber terminado ninguna Crypt cuenta como "haber descendido"? Implementado: hoy volver del único combate de Descender quita la roca.
 - **Craven** (roster): su habilidad habla de huir del combate, lo que choca con la regla nueva. ¿Se reemplaza la habilidad?
 - **Time**: costo de Open Crypt, de seguir a la próxima y de volver al Inn (ya pendiente arriba).
+
+## Mapa de descenso (2026-12-18)
+Prototipo de la propuesta de Rodrigo. Ninguna está resuelta; el prototipo usa las interpretaciones de GAME_RULES (Mapa de descenso).
+- **¿Reemplaza a la secuencia lineal de Rooms?** Y si es así, ¿Heal Party / Level Up dejan de ser una elección después de cada Crypt (diagrama) y pasan a ser solo lugares del mapa?
+- **Volver al Inn**: ¿solo desde un lugar de Regreso al Inn (prototipo) o también desde la Preparation Phase de cualquier Crypt (diagrama)?
+- **Volver a descender**: ¿la Party sigue desde donde volvió al Inn (prototipo) o empieza un mapa nuevo desde arriba? ¿Qué pasa con Depth?
+- **Depth vs fila del mapa**: ¿la cantidad de Encounters de una Crypt crece con la fila?
+- **Información visible**: ¿se ve antes de entrar qué Encounters tiene una Crypt? ¿El Cryptmaster Event se anuncia en el mapa?
+- **Mezcla de lugares**: frecuencia de cada tipo (hoy ~55 % Crypts y 15 % de cada descanso), si dos descansos pueden ir seguidos (hoy no) y desde qué fila aparece el Inn (hoy 3).
+- **Fuente de curación**: ¿cura todo el HP (prototipo)? ¿Quita Curses, y con o sin XP?
+- **Subir de nivel**: depende de las reglas de Level (pendientes desde antes). ¿Elige el jugador qué Hero sube?
+- **Time**: ¿cuesta moverse por el mapa o entrar a un lugar?
+- **HP entre Crypts**: el prototipo no cura al ganar una Crypt. Confirmar.
