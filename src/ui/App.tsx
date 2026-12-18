@@ -5,6 +5,7 @@ import { markRegistered, markSeen, type Bitacora } from '../domain/bitacora';
 import {
   buyTime,
   createSession,
+  dismissRockNotice,
   openRecruitBoard,
   partyUnits,
   recruitHero,
@@ -113,6 +114,7 @@ export function App() {
           onDescend={descend}
           onOpenRecruit={openRecruit}
           onRecruit={recruit}
+          onDismissRockNotice={() => setSession(dismissRockNotice(session))}
         />
       ) : null;
     case 'descent':

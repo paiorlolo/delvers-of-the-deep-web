@@ -57,6 +57,14 @@ export interface SessionState {
    * ya se reveló y no se puede cancelar (Rodrigo, 2026-12-17).
    */
   recruitOffer?: RecruitOption[];
+  /**
+   * Una roca tapa la puerta de salida al empezar la partida: recién se puede salir después de
+   * haber descendido al menos una vez y vuelto al Hall (Rodrigo, 2026-12-18). Evita farmear la
+   * Bitácora saliendo apenas empieza la partida.
+   */
+  exitBlocked: boolean;
+  /** La roca acaba de desaparecer al volver al Hall: hay que avisarlo una vez. */
+  rockGoneNotice?: boolean;
 }
 
 /**
@@ -80,6 +88,7 @@ export function createSession(
     party: [{ heroId: hero.id, hp: unit.maxHp, attachments: [att.id] }],
     bag: [],
     discovered: [hero.id, att.id],
+    exitBlocked: true,
   };
 }
 
@@ -99,6 +108,13 @@ export const partyAttachmentCount = (s: SessionState): number =>
  */
 export const newDiscoveries = (s: SessionState, b: Bitacora): string[] =>
   s.discovered.filter((id) => stateOf(b, id) !== 'registered');
+
+/** Por qué no se puede salir por la puerta, o '' si se puede. */
+export const exitBlocker = (s: SessionState): string =>
+  s.exitBlocked ? 'Una roca tapa la puerta: hay que descender al menos una vez y volver para poder salir.' : '';
+
+/** Descarta el aviso de que la roca ya no está. */
+export const dismissRockNotice = (s: SessionState): SessionState => (s.rockGoneNotice ? { ...s, rockGoneNotice: undefined } : s);
 
 /** XP que cuesta 1 Time (GAME_RULES: Session y Hall). */
 export const TIME_COST_XP = 5;
@@ -216,7 +232,8 @@ export function recruitHero(
 
 /**
  * Vuelta a la entrada tras ganar (GAME_RULES: Return): suma el XP del combate, retira a los
- * Heroes muertos con sus Attachments y cura por completo a los sobrevivientes.
+ * Heroes muertos con sus Attachments y cura por completo a los sobrevivientes. La primera vuelta
+ * quita la roca de la puerta y deja el aviso pendiente (Rodrigo, 2026-12-18).
  */
 export function returnFromCombat(s: SessionState, c: CombatState): SessionState {
   const survivors = c.units.filter((u) => u.side === 'hero' && u.hp > 0);
@@ -225,5 +242,7 @@ export function returnFromCombat(s: SessionState, c: CombatState): SessionState 
     xp: s.xp + c.xp,
     // Curados del todo; se guarda el Max HP sin bonus de aliados (partyUnits los vuelve a sumar).
     party: survivors.map((u) => ({ heroId: u.defId, hp: u.maxHp - (u.hpBonus ?? 0), attachments: [...u.attachments] })),
+    exitBlocked: false,
+    rockGoneNotice: s.exitBlocked || s.rockGoneNotice ? true : undefined,
   };
 }

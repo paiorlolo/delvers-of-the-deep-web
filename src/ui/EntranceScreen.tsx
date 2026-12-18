@@ -1,7 +1,7 @@
 // Entrada de la cueva: escena interactiva donde cada objeto es una acción (Rodrigo, 2026-12-17).
-// Funcionan la manivela (XP → Time), la puerta de salida (extracción) y la escalera (por ahora,
-// combate directo) y el tablón (reclutar 1 de 3 Heroes del pool). Los Decks están dibujados pero
-// todavía no hacen nada (ROADMAP).
+// Funcionan la manivela (XP → Time), la puerta de salida (extracción; tapada por una roca hasta el
+// primer regreso al Hall), la escalera (por ahora, combate directo) y el tablón (reclutar 1 de 3
+// Heroes del pool). Los Decks están dibujados pero todavía no hacen nada (ROADMAP).
 
 import { useState } from 'react';
 import { AttachmentsIcon, DiscoveryIcon, PartyIcon, TimeIcon, XpIcon } from '../art/Icons';
@@ -10,6 +10,7 @@ import type { Bitacora } from '../domain/bitacora';
 import {
   canBuyTime,
   descendBlocker,
+  exitBlocker,
   MAX_PARTY_ATTACHMENTS,
   MAX_PARTY_SIZE,
   MAX_TIME,
@@ -34,16 +35,19 @@ interface Props {
   /** Abre el tablón (sortea la oferta si no hay una pendiente). */
   onOpenRecruit: () => void;
   onRecruit: (heroId: string) => void;
+  /** Cierra el aviso de que la roca ya no tapa la puerta. */
+  onDismissRockNotice: () => void;
 }
 
 const SOON = 'Todavía no está implementado.';
 
-export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend, onOpenRecruit, onRecruit }: Props) {
+export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend, onOpenRecruit, onRecruit, onDismissRockNotice }: Props) {
   const [hover, setHover] = useState<HallAction | null>(null);
   const [crankTurns, setCrankTurns] = useState(0);
   const [confirmExit, setConfirmExit] = useState(false);
   const recruitWhy = recruitBlocker(session);
   const descendWhy = descendBlocker(session);
+  const exitWhy = exitBlocker(session);
   const units = partyUnits(session);
   const attCount = partyAttachmentCount(session);
   const discoveries = newDiscoveries(session, bitacora).length;
@@ -55,8 +59,8 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
   const info: Record<HallAction, { title: string; text: string; enabled: boolean }> = {
     exit: {
       title: 'Salir de la cripta',
-      text: `Terminar la partida con éxito y registrar ${discoveries} ${discoveries === 1 ? 'descubrimiento' : 'descubrimientos'} en la Bitácora.`,
-      enabled: true,
+      text: exitWhy || `Terminar la partida con éxito y registrar ${discoveries} ${discoveries === 1 ? 'descubrimiento' : 'descubrimientos'} en la Bitácora.`,
+      enabled: !exitWhy,
     },
     crank: { title: 'Manivela de la puerta', text: `Gastar ${TIME_COST_XP} XP para ganar 1 Time. ${crankWhy}`, enabled: canCrank },
     descend: {
@@ -98,6 +102,7 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
     <Stage>
       <HallScene
         doorOpen={session.time / MAX_TIME}
+        exitBlocked={session.exitBlocked}
         crankTurns={crankTurns}
         enabled={enabled}
         labels={labels}
@@ -168,6 +173,21 @@ export function EntranceScreen({ session, bitacora, onBuyTime, onExit, onDescend
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {session.rockGoneNotice && offer.length === 0 && (
+        <div className="overlay">
+          <div className="overlay__card">
+            <h1>La roca ya no está</h1>
+            <p>
+              Al volver encontrás la puerta despejada. Ahora podés salir de la cripta y registrar lo descubierto en la
+              Bitácora, o seguir descendiendo.
+            </p>
+            <div className="btn-row">
+              <button className="btn" onClick={onDismissRockNotice}>Entendido</button>
             </div>
           </div>
         </div>
