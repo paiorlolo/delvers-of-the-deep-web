@@ -27,8 +27,10 @@ const Xp = ({ xp }: { xp: number }) => (
 );
 
 /** `hidePenalty`: antes del Check la penalidad queda oculta (GAME_RULES: Exploration). */
-export function TrapCard({ id, hidePenalty = false }: { id: string; hidePenalty?: boolean }) {
-  const t = TRAP_BY_ID.get(id)!;
+export function TrapCard({ id, hidePenalty = false, tn }: { id: string; hidePenalty?: boolean; tn?: number }) {
+  const base = TRAP_BY_ID.get(id)!;
+  // `tn`: Target Number de esta Crypt si un Cryptmaster Event lo cambia (Elaborate Trap).
+  const t = tn === undefined ? base : { ...base, tn };
   return (
     <Card hue="violet" icon={t.icon} name={t.name} kind="Trap" foot={<>
       <span className="mods__item" title="Participantes"><PartyIcon size={24} />{t.participants}</span>

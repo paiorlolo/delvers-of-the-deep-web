@@ -184,6 +184,9 @@ Rodrigo pidió 30 Traps, 30 Curses y 30 Treasures siguiendo los lineamientos de 
 | Star Sapphire | 3 | +10% Accuracy de Attack y +10% Accuracy de Magic |
 | Ancestral Medallion | 4 | +10% Accuracy de Attack y +5% Accuracy de Holiness |
 
+### Cryptmaster Events (Rodrigo, 2026-12-18)
+24 eventos de la lista de Rodrigo en `src/content/cryptmaster.ts` (nombre en inglés y texto en español con la lectura de trabajo; detalle en GAME_RULES: Cryptmaster Events). Contenido propio de los eventos, provisional: pasiva No-muerto (emblema de mano saliendo de la tierra) para los Heroes levantados como Monster y Generic Zombie (4 HP, Attack 2 × 50 %, 1 XP, retrato del Ghoul), que no forman parte del bestiario ni de la Bitácora.
+
 ### Micro-reglas de combate aprobadas (solo prototipo)
 1. Una unidad muerta pierde sus activaciones pendientes; la alternancia sigue entre las vivas.
 2. Los Monsters atacan al Hero vivo de menor Current HP y se activan en orden de aparición. Empate de menor HP: al azar (RNG seedable).

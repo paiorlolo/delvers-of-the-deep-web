@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Backdrop } from '../art/Backdrop';
 import { ThreatIcon, XpIcon } from '../art/Icons';
 import { MAX_THREAT } from '../domain/session';
+import { CM_EVENT_BY_ID } from '../content/cryptmaster';
 import { TEST_HEROES, TEST_ENCOUNTER } from '../content/provisional';
 import {
   activatableHeroes,
@@ -11,9 +12,11 @@ import {
   getUnit,
   legalTargets,
   living,
+  needsBreathTarget,
   nextMonster,
   pendingUnits,
   playerOrdersMonsters,
+  type CombatSetup,
   type CombatState,
   type Command,
 } from '../domain/combat';
@@ -61,6 +64,10 @@ const RETURN_DELAY_MS = 2200;
 export interface SessionCombat {
   heroes: Unit[];
   monsters: string[];
+  /** Cryptmaster Event de la Crypt y lo que agrega al combate. */
+  setup?: CombatSetup;
+  /** Entrapment: cayó el resto de la Party y el Hero atrapado vuelve solo al Inn. */
+  onEscape?: (result: CombatState) => void;
   /** Threat level de la partida, solo para mostrarlo. */
   threat: number;
   /** Al ganar se vuelve solo al mapa de descenso. */
@@ -79,7 +86,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   const scale = useStageScale();
   const [seed, setSeed] = useState(newSeed);
   const [state, setState] = useState<CombatState>(() =>
-    session ? createCombatWith(seed, session.heroes, session.monsters) : testCombat(seed),
+    session ? createCombatWith(seed, session.heroes, session.monsters, session.setup) : testCombat(seed),
   );
   const [playback, setPlayback] = useState<Playback | null>(null);
   /** Índice del log donde empezó el último comando (para el panel de resolución). */
@@ -125,12 +132,18 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
     return () => clearTimeout(t);
   }, [playback]);
 
+  /** Command + Breath Weapon: Monster ya elegido, falta el Hero que recibe el aliento. */
+  const [pendingMonster, setPendingMonster] = useState<string | null>(null);
   // Con Command (Ravenwild) el jugador elige qué Monster actúa: no avanzan solos.
-  const choosingMonster = !busy && !state.outcome && state.turn === 'monster' && playerOrdersMonsters(state);
+  const choosingMonster = !busy && !state.outcome && state.turn === 'monster' && playerOrdersMonsters(state) && !pendingMonster;
+  // Breath Weapon: antes de cada ataque de un Monster el jugador elige qué Hero recibe el aliento.
+  const breath = !busy && needsBreathTarget(state);
+  const choosingBreath = breath && (!playerOrdersMonsters(state) || !!pendingMonster);
+  const cmEvent = state.cm ? CM_EVENT_BY_ID.get(state.cm.event) : undefined;
 
   // Los Monsters actúan solos cuando no hay nada reproduciéndose.
   useEffect(() => {
-    if (busy || state.outcome || state.turn !== 'monster' || playerOrdersMonsters(state)) return;
+    if (busy || state.outcome || state.turn !== 'monster' || playerOrdersMonsters(state) || needsBreathTarget(state)) return;
     const t = setTimeout(() => run({ type: 'monsterAct' }), MONSTER_DELAY_MS);
     return () => clearTimeout(t);
   }, [state, busy]);
@@ -147,10 +160,12 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   const hero = heroUid && !busy ? getUnit(view, heroUid) : undefined;
   const spec = action ? actionSpec(action) : undefined;
   const targets = useMemo(
-    () => (choosingMonster
+    () => (choosingBreath
+      ? living(view, 'hero').map((u) => u.uid)
+      : choosingMonster
       ? pendingUnits(view, 'monster').map((u) => u.uid)
       : hero && spec ? legalTargets(view, hero, spec.target).map((u) => u.uid) : []),
-    [view, hero, spec, choosingMonster],
+    [view, hero, spec, choosingMonster, choosingBreath],
   );
   const hoverTarget = hoverUid && targets.includes(hoverUid) ? getUnit(view, hoverUid) : undefined;
 
@@ -174,8 +189,15 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
 
   const onCardClick = (u: Unit) => {
     if (state.outcome || busy) return;
+    if (choosingBreath && targets.includes(u.uid)) {
+      run({ type: 'monsterAct', breathTargetUid: u.uid, ...(pendingMonster && { monsterUid: pendingMonster }) });
+      setPendingMonster(null);
+      setHoverUid(null);
+      return;
+    }
     if (choosingMonster && targets.includes(u.uid)) {
-      run({ type: 'monsterAct', monsterUid: u.uid });
+      if (breath) setPendingMonster(u.uid);
+      else run({ type: 'monsterAct', monsterUid: u.uid });
       setHoverUid(null);
       return;
     }
@@ -205,6 +227,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
 
   const cardState = (u: Unit): 'idle' | 'ready' | 'selected' | 'acted' | 'acting' => {
     if (u.hp <= 0) return 'idle';
+    if (u.sidelined) return 'acted';
     if (actorUid === u.uid) return 'acting';
     if (u.uid === heroUid && !busy) return 'selected';
     if (view.acted.includes(u.uid)) return 'acted';
@@ -243,6 +266,8 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   const monsters = view.units.filter((u) => u.side === 'monster');
   const zoom = cardScale(boardW, heroes.length, monsters.length);
   const showOutcome = state.outcome && !busy;
+  /** Entrapment: el Hero atrapado sobrevive a la derrota del resto. */
+  const escaped = state.outcome === 'defeat' ? state.units.find((u) => u.side === 'hero' && u.sidelined && u.hp > 0) : undefined;
 
   // En la partida, la victoria vuelve sola al mapa de descenso tras una pausa.
   useEffect(() => {
@@ -278,6 +303,14 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
         </main>
 
         <aside className="controls" style={{ top: TOP, width: CONTROLS_W, right: MARGIN + logW + GUTTER }}>
+          {cmEvent && (
+            <div className="panel panel--cm" title={cmEvent.text}>
+              <h2>Cryptmaster · {cmEvent.name}</h2>
+              <p className="hint">{cmEvent.text}</p>
+              {choosingBreath && <p><b>Breath Weapon:</b> elegí qué Hero recibe el aliento (click en su carta).</p>}
+              {view.units.filter((x) => x.sidelined && x.hp > 0).map((x) => <p key={x.uid} className="hint">Atrapado: {x.name}.</p>)}
+            </div>
+          )}
           <CheckDisplay state={view} from={cmdFrom} />
           <ActionPanel
             units={view.units}
@@ -310,7 +343,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
               <p>
                 {state.outcome === 'victory'
                   ? `La Party sobrevive con ${living(state, 'hero').length} Heroes en pie.`
-                  : 'Toda la Party cayó.'}
+                  : escaped ? 'Cayó el resto de la Party.' : 'Toda la Party cayó.'}
               </p>
               <p className="xp"><XpIcon size={44} /> {state.xp} ganados</p>
               {!session ? (
@@ -320,6 +353,13 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
                 </div>
               ) : state.outcome === 'victory' ? (
                 <p>Volviendo al mapa de descenso…</p>
+              ) : escaped && session.onEscape ? (
+                <>
+                  <p>Entrapment: {escaped.name} estaba atrapado y vuelve solo al Inn.</p>
+                  <div className="btn-row">
+                    <button className="btn" onClick={() => session.onEscape!(state)}>Volver al Inn</button>
+                  </div>
+                </>
               ) : (
                 <>
                   <p>La partida fracasó. Lo visto queda como silueta en la Bitácora.</p>

@@ -67,7 +67,7 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 ## Flujo de descenso (2026-12-18)
 Surgen del diagrama y las respuestas de Rodrigo (GAME_RULES: Flujo de descenso). Ninguna está resuelta.
 - ~~**Threat entre descensos**~~ (resuelto 2026-12-18: se conserva al volver al Inn). Cryptmaster Roll antes de cada Crypt, también la primera de cada descenso (resuelto 2026-12-18).
-- **Cryptmaster Events**: catálogo, duración (¿solo esa Crypt?) y si se muestran antes de entrar.
+- ~~**Cryptmaster Events**: catálogo~~ (resuelto 2026-12-18: lista de 24 de Rodrigo; ver la sección propia abajo).
 - **Heal Party vs Level Up Hero**: ¿Heal Party cura del todo y quita Curses? ¿Level Up cuesta XP o es gratis? ¿Qué mejora el Level (pendiente desde antes)?
 - **Bank Treasure**: XP por Treasure (¿valor propio de cada uno?). ¿Un Treasure equipado ocupa slot y cuenta para el tope de 10 Attachments?
 - **Draw Card**: ¿cuál de los dos modos cuesta XP y cuál Time? Interpretación de trabajo: los de GAME_RULES (1 XP robar 1; 1 Time elegir entre 1–4).
@@ -104,4 +104,21 @@ Rodrigo pidió que cada Encounter de una Crypt sea al azar Monster, Trap, Curse 
 - **Curse**: elige el jugador quién la recibe; se asigna aunque el Hero no tenga slots libres; ¿cuenta para el tope de 10 Attachments? (hoy sí cuenta en el contador, pero no impide recibirla).
 - **Trap**: "hasta N" participantes; sin elegibles fracasa sola; perder Time no baja de 1 (evita el fracaso por Time, pendiente); habilidades de combate (p. ej. esquivar la muerte) no actúan en Traps.
 - **Treasure**: ocupa slot y cuenta para el tope de 10; desde la Bag no tiene efecto. Bank en el Inn todavía no está implementado.
-- **Threat**: sigue con tope 5 y sin Cryptmaster Roll, así que no baja.
+- ~~**Threat**: sigue con tope 5 y sin Cryptmaster Roll, así que no baja.~~ (2026-12-18: Cryptmaster Roll implementada.)
+
+## Cryptmaster Events (2026-12-18)
+Rodrigo pasó la lista de 24 eventos y pidió implementarlos. Lo implementado usa las lecturas de GAME_RULES (Cryptmaster Events). Ninguna está confirmada salvo lo dicho por Rodrigo.
+- **Frecuencia**: ¿los eventos con disparador actúan cada vez en toda la Crypt (implementado) o una sola vez? Consultado a Rodrigo.
+- **Duración y aviso**: el evento dura la Crypt que se abre y se anuncia al entrar. ¿Se debería ver antes, en el mapa?
+- **Repetición**: el evento se sortea entre los 24 cada vez; ¿se evita repetir el mismo en la Session?
+- **Breath Weapon**: "roll one monster's magic dice": se usa el Monster con más Magic. ¿O el que va a atacar (muchos tienen Magic 0)?
+- **Darkfate's Allegiance**: "7B" se leyó como 7 dados azules. ¿La curación puede salvar al Monster de morir (implementado)?
+- **King's Hoard**: "the party immediately gains the attached treasure": como no se puede huir, todos los Treasures se saquean igual al final; el efecto real es el bonus de Stats en los Monsters. ¿Al matar al Monster se debería resolver su Treasure en ese momento?
+- **Dungeon Plans**: se leyó como perder el mejor Treasure a cambio del peor de la Crypt. Confirmar quién elige y qué pasa con el de la Party.
+- **Dwarven Doors**: "loses X time": se usó 1 Time. ¿Cuánto? ¿Volver al Inn cuenta como "haber descendido" para la roca? (hoy sí, como cualquier regreso).
+- **Planned Strike**: el Cryptmaster manda todo al Hero con más Attack. ¿Otro criterio (el de menos HP ya es la AI normal)?
+- **Traitor y Hex** no tienen nombre en la lista (números 9 y 22); nombres provisionales de Claude.
+- **Traitor**: ¿cada ronda (implementado) o solo una vez? ¿A quién ataca?
+- **Entrapment**: ¿el atrapado también queda fuera de las Traps? ¿Con un solo Hero no tiene efecto?
+- **Reanimation / Raise from the Dead**: XP de un Hero no-muerto (hoy 2) y si conserva su pasiva (hoy no). Generic Zombie: Stats provisionales.
+- **Advanced Tactics**: ¿el orden al azar es por turno (implementado) o se sortea al empezar la ronda y se muestra?

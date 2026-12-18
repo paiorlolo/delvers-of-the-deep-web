@@ -85,6 +85,10 @@ function diceLines(units: readonly Unit[], unit: Unit, attribute: Attribute): Mo
       lines.push({ source: `${who} · dado ${DICE_LABEL[d.color]}`, field: 'dice', value: count, diceAccuracy: DICE_ACCURACY[d.color] });
     }
   }
+  // Dados propios de la unidad (p. ej. Dragon's Strength), en todas sus tiradas.
+  for (const d of unit.bonusDice ?? []) {
+    if (d.count > 0) lines.push({ source: `${d.source} · dado ${DICE_LABEL[d.color]}`, field: 'dice', value: d.count, diceAccuracy: DICE_ACCURACY[d.color] });
+  }
   return lines;
 }
 

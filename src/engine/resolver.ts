@@ -1,7 +1,8 @@
 // Motor de efectos: operaciones primitivas sobre el estado, registry de Actions
 // y cola de Events que dispara Triggers (sinergias) con orden determinista.
 
-import { getAttachment, getPassive, MONSTER_BY_ID } from '../content/provisional';
+import { getAttachment, getPassive, HERO_BY_ID } from '../content/provisional';
+import { ONE_SHOT_EVENTS, TRIGGERS_ONCE, UNDEAD_PASSIVE, undeadId, type CmEventId } from '../content/cryptmaster';
 import { rollCheck } from '../domain/checks';
 import { pick } from '../domain/rng';
 import { checkStat } from './modifiers';
@@ -62,6 +63,30 @@ export function runActions(ctx: EffectContext, actions: readonly ActionDef[]): v
   }
 }
 
+// ---------- Cryptmaster Events en combate ----------
+
+/** El Cryptmaster Event del combate es `id` y todavía no se agotó. */
+export const cmActive = (state: CombatState, id: CmEventId): boolean => state.cm?.event === id && !state.cm.spent.includes(id);
+
+/** Marca que el evento actuó: los de una sola vez se agotan. */
+export function cmSpend(state: CombatState, id: CmEventId): void {
+  if (state.cm && (ONE_SHOT_EVENTS.has(id) || TRIGGERS_ONCE) && !state.cm.spent.includes(id)) state.cm.spent.push(id);
+}
+
+/** XP de un Hero levantado como Monster (provisional). */
+export const UNDEAD_XP = 2;
+
+/** Un Hero muerto como Monster del Cryptmaster: sus Stats y Max HP, sin pasiva ni Attachments. */
+export function undeadUnit(heroId: string): Unit {
+  const def = HERO_BY_ID.get(heroId);
+  if (!def) throw new Error(`Hero desconocido: ${heroId}`);
+  return {
+    uid: undeadId(heroId), defId: heroId, side: 'monster', name: `${def.name} (no-muerto)`, art: def.heroClass,
+    maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
+    attachments: [], passive: UNDEAD_PASSIVE.id, statuses: [], xp: UNDEAD_XP,
+  };
+}
+
 // ---------- Operaciones primitivas ----------
 
 export const isAlive = (u: Unit) => u.hp > 0;
@@ -118,12 +143,35 @@ export function dealDamage(state: CombatState, source: Unit, target: Unit, amoun
       emit(state, { type: 'statusApplied', targetUid: u.uid, statusId: VENGEANCE.id });
     }
   }
+  // Darkfate's Allegiance: el Monster tira 7 dados azules y cada éxito le cura 1 de ese daño.
+  if (target.side === 'monster' && cmActive(state, 'darkfates_allegiance')) {
+    const check = rollCheck(state.rng, target.uid, 'magic', 7, 50);
+    emit(state, { type: 'checkRolled', check, source: "Darkfate's Allegiance" });
+    const back = Math.min(check.hits, dealt);
+    if (back > 0) {
+      target.hp += back;
+      emit(state, { type: 'healed', sourceUid: target.uid, targetUid: target.uid, amount: back });
+    }
+    cmSpend(state, 'darkfates_allegiance');
+  }
   if (target.hp <= 0) {
     const cd = tp.cheatDeath;
     if (cd && passiveCheck(state, target, cd.attribute, tp.name).hits >= cd.tn) {
       target.hp = target.maxHp;
       emit(state, { type: 'deathAverted', uid: target.uid, source: tp.name });
       emit(state, { type: 'healed', sourceUid: target.uid, targetUid: target.uid, amount: target.maxHp });
+      return;
+    }
+    // Regeneration: la primera vez que un Monster iba a morir, todos los Monsters se curan del todo.
+    if (target.side === 'monster' && cmActive(state, 'regeneration')) {
+      emit(state, { type: 'cmTriggered', event: 'Regeneration', text: 'no cae: todos los Monsters se curan del todo', uid: target.uid });
+      for (const m of state.units) {
+        if (m.side !== 'monster' || (m.hp <= 0 && m !== target) || m.hp >= m.maxHp) continue;
+        const amount = m.maxHp - m.hp;
+        m.hp = m.maxHp;
+        emit(state, { type: 'healed', sourceUid: m.uid, targetUid: m.uid, amount });
+      }
+      cmSpend(state, 'regeneration');
       return;
     }
     killUnit(state, target);
@@ -152,17 +200,34 @@ function killUnit(state: CombatState, unit: Unit): void {
       emit(state, { type: 'maxHpChanged', uid: ally.uid, delta });
     }
   }
-  if (unit.side === 'monster') {
-    // El Monster muerto otorga XP inmediatamente.
-    const xp = MONSTER_BY_ID.get(unit.defId)?.xp ?? 0;
-    state.xp += xp;
-    emit(state, { type: 'xpGained', amount: xp, fromUid: unit.uid });
+  if (unit.side === 'monster' && unit.xp > 0) {
+    // El Monster muerto otorga XP inmediatamente (un Monster revivido no vuelve a darlo).
+    state.xp += unit.xp;
+    emit(state, { type: 'xpGained', amount: unit.xp, fromUid: unit.uid });
   }
   if (unit.attachments.length > 0) {
     // HP 0: Heroes y Monsters pierden todos sus Attachments (sin botín, DESIGN_DECISIONS 2026-12-15).
     const lost = unit.attachments;
     unit.attachments = [];
     emit(state, { type: 'attachmentsLost', uid: unit.uid, attachments: lost });
+  }
+  // The Dead Live: el primer Monster que muere revive sin heridas y ataca enseguida (al terminar el comando).
+  if (unit.side === 'monster' && cmActive(state, 'dead_live')) {
+    unit.xp = 0;
+    unit.hp = unit.maxHp;
+    unit.statuses = [];
+    emit(state, { type: 'cmTriggered', event: 'The Dead Live', text: 'revive sin heridas', uid: unit.uid });
+    emit(state, { type: 'healed', sourceUid: unit.uid, targetUid: unit.uid, amount: unit.maxHp });
+    state.cm!.reviveAct = unit.uid;
+    cmSpend(state, 'dead_live');
+  }
+  // Reanimation: el Hero muerto se levanta como Monster del Cryptmaster.
+  if (unit.side === 'hero' && cmActive(state, 'reanimation') && !state.units.some((u) => u.uid === undeadId(unit.defId))) {
+    const undead = undeadUnit(unit.defId);
+    state.units.push(undead);
+    emit(state, { type: 'cmTriggered', event: 'Reanimation', text: 'se levanta como Monster', uid: unit.uid });
+    emit(state, { type: 'unitSpawned', unit: structuredClone(undead) });
+    cmSpend(state, 'reanimation');
   }
 }
 
@@ -179,11 +244,13 @@ export function flushEvents(state: CombatState): void {
     }
     const event = state.pending.shift()!;
     for (const unit of state.units) {
-      if (!isAlive(unit)) continue;
+      if (!isAlive(unit) || unit.sidelined) continue;
       const passive = getPassive(unit.passive);
       fireTriggers(state, unit, passive.name, passive.triggers, event);
       for (const attId of unit.attachments) {
         const def = getAttachment(attId);
+        // King's Hoard: un Treasure en un Monster solo le da su bonus de Stats.
+        if (unit.side === 'monster' && def.type === 'treasure') continue;
         fireTriggers(state, unit, def.name, def.triggers, event);
       }
     }

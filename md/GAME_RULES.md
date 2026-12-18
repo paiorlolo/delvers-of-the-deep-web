@@ -30,8 +30,8 @@ Documentado a partir del diagrama de Rodrigo; **todavía no implementado** (salv
 **Loot Treasures**: cada Treasure se puede Bank (canjear inmediatamente por XP) o Equip (equipárselo a un Hero o guardarlo en la Bag de la Party). En el Inn, Bank Treasures es lo mismo: canjear por XP. Un Treasure equipado tiene un efecto propio mientras lo lleva un Hero (Rodrigo, 2026-12-18): puede mejorar Stats (N o Accuracy) o ser otro efecto pasivo; hay de ambos tipos; al canjearlo se pierde el efecto.
 **Preparation Phase**: se puede reacomodar el equipamiento (Rearrange Equipment). Desde ahí se sigue a la próxima Crypt (pasando por la Cryptmaster Roll) o se vuelve al Inn.
 **Threat y Cryptmaster Roll**: el Threat level empieza en 0 y sube 1 al terminar cada Crypt, hasta un máximo de 5. Antes de abrir la próxima Crypt se tira: con Threat T hay T/5 de probabilidad de que se dispare un Cryptmaster Event (con 5/5 siempre). Si se dispara, el evento se aplica a la Crypt siguiente y el Threat vuelve a 0; si no, se abre la Crypt normalmente. El Threat se conserva al volver al Inn (Rodrigo, 2026-12-18). Se tira siempre antes de abrir cada Crypt, también la primera de cada descenso desde el Inn; la primera de la partida nunca dispara porque el Threat es 0 (Rodrigo, 2026-12-18).
-**Threat en pantalla** (Rodrigo, 2026-12-18): el Threat (actual/5, icono de ojo rojo) se muestra en la barra superior del Inn y de la Crypt. Implementado: terminar cada Crypt del mapa (con o sin Monsters) suma 1 al Threat; la Cryptmaster Roll y los eventos todavía no están implementados, así que el Threat no baja.
-**Cryptmaster Event**: perjudica a la Party, debilitándola o mejorando a Monsters, Traps, Curses, etc. Cambia la dinámica de toda la Room. Catálogo pendiente.
+**Threat en pantalla** (Rodrigo, 2026-12-18): el Threat (actual/5, icono de ojo rojo) se muestra en la barra superior del Inn y de la Crypt. Implementado: terminar cada Crypt del mapa (con o sin Monsters) suma 1 al Threat. Desde el 2026-12-18 la Cryptmaster Roll está implementada (ver Cryptmaster Events).
+**Cryptmaster Event**: perjudica a la Party, debilitándola o mejorando a Monsters, Traps, Curses, etc. Cambia la dinámica de toda la Room. Catálogo de 24 eventos (Rodrigo, 2026-12-18): ver Cryptmaster Events.
 **Volver al Inn**: automáticamente los Heroes se curan del todo y se eliminan sus Curses, sin ganar el XP de superarlas.
 **Sin huida**: no se puede huir de un combate (Rodrigo, 2026-12-18).
 **Muerte total**: si mueren todos los Heroes, la partida termina y no se registra nada como descubierto; lo visto queda como Seen.
@@ -55,3 +55,33 @@ Implementado. Al entrar a una Crypt del mapa se sortean sus N Encounters (el nú
 - **Trap**: el jugador elige de 1 a N participantes elegibles por clase (interpretación: "hasta N"). La penalidad se ve recién después del Check. Fracaso: daño, Modifier hasta volver al Inn, perder Time (no baja de 1, interpretación) o XP (no baja de 0). Sin Heroes elegibles la Trap fracasa sola y lo que es para participantes no alcanza a nadie (interpretación). Un Hero a 0 HP muere y pierde sus Attachments; si muere toda la Party, la partida termina. Las habilidades de combate no actúan fuera del combate.
 - **Monsters**: todos juntos en un combate; al ganar se sigue con los Treasures. El HP no se cura entre Encounters.
 - **Treasure**: canjear ya por su XP, guardarlo en la Bag (tope 3) o equiparlo a un Hero (slots 5). Equipado o en la Bag cuenta para el tope de 10 Attachments (interpretación) y su efecto funciona mientras lo lleva un Hero.
+
+## Cryptmaster Events (Rodrigo, 2026-12-18)
+Implementado. Lista de 24 eventos que pasó Rodrigo (nombres en inglés, textos en `src/content/cryptmaster.ts`).
+- **Cryptmaster Roll**: al entrar a una Crypt del mapa, si el Threat T es mayor que 0 se tira un d5; si sale T o menos se dispara un evento al azar entre los 24 (pueden repetirse entre Crypts) y el Threat vuelve a 0. Con Threat 0 no se tira. El evento se anuncia en un cartel al entrar y queda visible en la Crypt y en el combate. El evento dura toda la Crypt.
+- **Frecuencia** (interpretación de Claude, consultada a Rodrigo): los eventos con disparador ("After a monster acts…", "When a monster suffers wounds…") actúan cada vez que se cumple; Regeneration y The Dead Live, una sola vez. Se cambia con `TRIGGERS_ONCE`.
+- **Lista y lectura de trabajo** (Claude, a confirmar):
+  1. Tail Strike: después de cada ataque de un Monster, ese Monster ataca otra vez.
+  2. The Dead Live: el primer Monster que muere en la Crypt revive sin heridas y ataca enseguida; no vuelve a dar XP.
+  3. Breath Weapon: antes de cada ataque de un Monster, el Monster con más Magic tira su Magic contra el Hero que elige el jugador (1 de daño por éxito); no gasta su acción. Si ningún Monster tiene Magic, no pasa nada.
+  4. Hidden Treasure: cada Treasure va 50 % a canjear y 50 % a un Hero al azar con slot libre (si no hay, a la Bag; si tampoco, se canjea).
+  5. Regeneration: la primera vez que un Monster iba a morir, no muere y todos los Monsters vivos se curan del todo.
+  6. Reanimation: un Hero que muere en la Crypt (combate o Trap) se levanta como Monster: sus Stats y Max HP, sin pasiva ni Attachments, 2 XP.
+  7. Deadly Snare: si falla una Trap, cada participante recibe 2 de daño además de la penalidad.
+  8. King's Hoard: al empezar el combate, los Treasures de la Crypt se reparten entre los Monsters y les dan solo su bonus de Stats; los Treasures se saquean igual al final.
+  9. Hex (sin nombre en la lista): se sortea un Hero al entrar; en combate, antes de cada acción suya hace un Skill Check contra 3 y si falla recibe 2 de daño (si muere, pierde la acción).
+  10. Dwarven Doors: antes de revelar nada, Attack Check de toda la Party contra 3 × Heroes. Si falla, la Party vuelve al Inn (cura y quita Curses, como siempre), pierde 1 Time (no baja de 1) y vuelve al lugar anterior del mapa; la Crypt queda sin explorar y el Threat no sube.
+  11. It's a trap!: si falla una Trap, lo que era para los participantes alcanza a toda la Party.
+  12. Insult to Injury: después de cada ataque de un Monster, otro Monster al azar ataca también.
+  13. Entrapment: antes del combate el jugador elige un Hero atrapado; no actúa, no es objetivo y sus Triggers no se disparan. Si cae el resto, vuelve solo al Inn con el XP del combate y la Crypt queda sin explorar. Con un solo Hero no tiene efecto.
+  14. Dungeon Plans: al llegar a los Treasures, el Cryptmaster se queda con el Treasure más valioso que lleva la Party (equipado o en la Bag) y deja en su lugar el menos valioso de la Crypt.
+  15. Dragon's Strength: un Monster al azar suma 2 dados verdes, 2 azules y 2 rojos a todas sus tiradas del combate.
+  16. Darkfate's Allegiance: cada vez que un Monster recibe daño tira 7 dados azules (7 × 50 %) y cada éxito le cura 1 de ese daño (puede salvarlo de morir).
+  17. Planned Strike: en la primera ronda todos los ataques de Monsters van al Hero con más Attack (Expected Hits).
+  18. Spoils: la Crypt tiene 1 Encounter más.
+  19. Onslaught: se roban 5 Encounters extra y se agregan 3, con prioridad Monsters, Curses, Traps, Treasures.
+  20. Elaborate Trap: las Traps de la Crypt piden 3 éxitos más.
+  21. Equipment: al empezar el combate, cada Monster recibe un Item al azar del mazo (queda Seen y no se repite en la Session).
+  22. Traitor (sin nombre en la lista): al empezar cada ronda, si hay 2 o más Heroes, uno al azar ataca al Hero de menos HP y gasta su acción.
+  23. Advanced Tactics: en cada turno de los Heroes, el Cryptmaster sortea cuál actúa.
+  24. Raise from the Dead: un Hero muerto en la partida (al azar) se suma a los Monsters de la Crypt; si no hay, un Generic Zombie (4 HP, Attack 2 × 50 %, 1 XP).
