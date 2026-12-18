@@ -969,6 +969,4 @@ html, body, #root {
   .map-trail.is-open, .map-node.is-open .map-node__float { animation: none; }
   .map-token { transition: none; }
 }
-.map-pan { transition: transform 700ms ease; }
-@media (prefers-reduced-motion: reduce) { .map-pan { transition: none; } }
 .map-rest > svg { display: block; margin: 0 auto 22px; }

@@ -23,30 +23,26 @@ function walk(m: DescentMap, steps: number, pick: (i: number) => 0 | 1 = () => 0
 }
 
 describe('Mapa de descenso', () => {
-  it('empieza al pie de la escalera con dos salidas abiertas a Crypts', () => {
+  it('empieza al pie de la escalera con tres salidas abiertas a Crypts', () => {
     const m = createDescentMap(7);
     expect(currentNode(m).kind).toBe('start');
-    expect(openExits(m)).toEqual(['1-0', '1-1']);
-    expect(openExits(m).map((id) => findNode(m, id).kind)).toEqual(['crypt', 'crypt']);
+    expect(openExits(m)).toEqual(['1-0', '1-1', '1-2']);
+    expect(openExits(m).map((id) => findNode(m, id).kind)).toEqual(['crypt', 'crypt', 'crypt']);
   });
 
-  it('cada nodo bifurca en dos salidas vecinas, sin cruces, y caminos vecinos se juntan', () => {
-    const m = createDescentMap(3);
-    for (let r = 0; r < 20; r++) {
-      for (let i = 0; i <= r; i++) {
-        const n = nodeAt(m.seed, r, i);
-        expect(n.exits).toEqual([`${r + 1}-${i}`, `${r + 1}-${i + 1}`]);
-      }
+  it('el ancho no crece: 3 lugares por fila y 2 o 3 opciones por paso (Rodrigo, 2026-12-18)', () => {
+    for (let r = 1; r < 30; r++) {
+      expect(nodeAt(3, r, 0).exits).toEqual([`${r + 1}-0`, `${r + 1}-1`]);
+      expect(nodeAt(3, r, 1).exits).toEqual([`${r + 1}-0`, `${r + 1}-1`, `${r + 1}-2`]);
+      expect(nodeAt(3, r, 2).exits).toEqual([`${r + 1}-1`, `${r + 1}-2`]);
     }
-    // El nodo 1 de la fila 2 tiene dos entradas.
-    expect(nodeAt(1, 1, 0).exits[1]).toBe(nodeAt(1, 1, 1).exits[0]);
   });
 
   it('un punto de descanso siempre lleva a Crypts y el Inn no aparece antes de la fila 3', () => {
     for (const seed of [1, 5, 42]) {
       const kinds = new Set<string>();
       for (let r = 0; r < 40; r++) {
-        for (let i = 0; i <= r; i++) {
+        for (let i = r === 0 ? 1 : 0; i < (r === 0 ? 2 : 3); i++) {
           const n = nodeAt(seed, r, i);
           kinds.add(n.kind);
           if (n.kind === 'inn') expect(r).toBeGreaterThanOrEqual(FIRST_INN_ROW);
@@ -60,24 +56,24 @@ describe('Mapa de descenso', () => {
 
   it('no tiene fin y es determinista: el mismo nodo es igual para la misma semilla', () => {
     const m = walk(createDescentMap(11), 200, (i) => (i % 3 ? 1 : 0));
+    expect(m.current.split('-')[1]).toMatch(/[012]/);
     expect(mapDepth(m)).toBe(200);
     expect(m.path).toHaveLength(201);
-    expect(nodeAt(11, 150, 40)).toEqual(nodeAt(11, 150, 40));
+    expect(nodeAt(11, 150, 2)).toEqual(nodeAt(11, 150, 2));
   });
 
   it('las salidas se abren recién al resolver el nodo y solo se puede entrar a ellas', () => {
     const m = createDescentMap(3);
-    const [left, right] = openExits(m);
-    const inside = enterNode(m, left!);
-    expect(inside.current).toBe(left);
+    const inside = enterNode(m, '1-0');
+    expect(inside.current).toBe('1-0');
     expect(openExits(inside)).toEqual([]);
-    expect(enterNode(inside, findNode(inside, left!).exits[0])).toBe(inside);
+    expect(enterNode(inside, '2-0')).toBe(inside);
     const done = resolveNode(inside);
-    expect(openExits(done)).toEqual(findNode(done, left!).exits);
-    expect(enterNode(done, right!)).toBe(done);
-    expect(isReachable(done, right!)).toBe(false);
-    expect(isReachable(done, '5-0')).toBe(true);
-    expect(isReachable(done, '5-5')).toBe(false);
+    expect(openExits(done)).toEqual(['2-0', '2-1']);
+    expect(enterNode(done, '2-2')).toBe(done);
+    expect(isReachable(done, '1-2')).toBe(false);
+    expect(isReachable(done, '2-2')).toBe(false);
+    expect(isReachable(done, '3-2')).toBe(true);
   });
 });
 

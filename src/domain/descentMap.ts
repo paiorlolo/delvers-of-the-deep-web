@@ -3,10 +3,10 @@
 // punto de descanso: volver al Inn, curar la Party o subir de nivel a un Hero. Al resolver un nodo
 // se abren sus dos salidas.
 //
-// Forma: una red de rombos infinita. El nodo `i` de la fila `r` (0 ≤ i ≤ r) sale a los nodos `i` e
-// `i + 1` de la fila de abajo, así que todo nodo bifurca, los caminos no se cruzan y dos caminos
-// vecinos se pueden volver a juntar. El mapa no tiene fin ni hace falta guardarlo: cada nodo sale de
-// la semilla. La pantalla sigue a la Party, así que se ve solo la parte cercana.
+// Forma (Rodrigo, 2026-12-18: como máximo 2 o 3 opciones por paso): tres carriles fijos. Debajo de
+// la escalera, cada fila tiene 3 lugares; el de un costado sale a sus 2 vecinos de abajo (el mismo
+// carril y el del medio) y el del medio a los 3. El ancho no crece y el mapa no tiene fin ni hace
+// falta guardarlo: cada nodo sale de la semilla.
 // Distribución de lugares: provisional (OPEN_QUESTIONS).
 
 import { createRng, nextFloat } from './rng';
@@ -17,11 +17,11 @@ export interface MapNode {
   /** `fila-índice`. */
   id: string;
   row: number;
-  /** Índice en la fila, de 0 a `row`. */
+  /** Carril: 0 (izquierda), 1 (medio) o 2 (derecha). El inicio está en el medio. */
   i: number;
   kind: MapNodeKind;
-  /** Las dos salidas hacia la fila de abajo (siempre bifurca). */
-  exits: [string, string];
+  /** Salidas hacia la fila de abajo: 2 desde un costado, 3 desde el medio o el inicio. */
+  exits: string[];
   /** Corrimiento visual chico (-0.5..0.5) para que la red no parezca una grilla. */
   jitter: [number, number];
 }
@@ -35,6 +35,9 @@ export interface DescentMap {
   /** Camino recorrido, del inicio al nodo actual. */
   path: string[];
 }
+
+/** Carriles del mapa. */
+export const LANES = 3;
 
 /** Primera fila donde puede aparecer un regreso al Inn. Provisional. */
 export const FIRST_INN_ROW = 3;
@@ -73,7 +76,7 @@ export function nodeKind(seed: number, row: number, i: number): MapNodeKind {
     r -= w;
   }
   if (kind !== 'crypt') {
-    const parents = [i - 1, i].filter((p) => p >= 0 && p <= row - 1);
+    const parents = row === 1 ? [] : [i - 1, i, i + 1].filter((p) => p >= 0 && p < LANES);
     if (parents.some((p) => isRest(nodeKind(seed, row - 1, p)))) kind = 'crypt';
   }
   if (kindCache.size > 50_000) kindCache.clear();
@@ -83,13 +86,17 @@ export function nodeKind(seed: number, row: number, i: number): MapNodeKind {
 
 export const isRest = (k: MapNodeKind) => k === 'inn' || k === 'heal' || k === 'levelup';
 
+/** Carriles de abajo a los que sale un carril (el inicio, a los tres). */
+export const exitLanes = (row: number, i: number): number[] =>
+  row === 0 ? [0, 1, 2] : [i - 1, i, i + 1].filter((l) => l >= 0 && l < LANES);
+
 export function nodeAt(seed: number, row: number, i: number): MapNode {
   return {
     id: nodeId(row, i),
     row,
     i,
     kind: nodeKind(seed, row, i),
-    exits: [nodeId(row + 1, i), nodeId(row + 1, i + 1)],
+    exits: exitLanes(row, i).map((l) => nodeId(row + 1, l)),
     jitter: row === 0 ? [0, 0] : [nodeRoll(seed, row, i, 2) - 0.5, nodeRoll(seed, row, i, 3) - 0.5],
   };
 }
@@ -100,18 +107,20 @@ export const findNode = (m: DescentMap, id: string): MapNode => {
 };
 
 /** Mapa nuevo: la Party está en el inicio (pie de la escalera), ya resuelto. */
-export const createDescentMap = (seed: number): DescentMap => ({ seed, current: nodeId(0, 0), resolved: true, path: [nodeId(0, 0)] });
+export const createDescentMap = (seed: number): DescentMap => ({ seed, current: nodeId(0, 1), resolved: true, path: [nodeId(0, 1)] });
 
 export const currentNode = (m: DescentMap): MapNode => findNode(m, m.current);
 
 /** Nodos a los que se puede entrar ahora: las salidas del nodo actual, si ya se resolvió. */
 export const openExits = (m: DescentMap): string[] => (m.resolved ? [...currentNode(m).exits] : []);
 
-/** ¿Se puede llegar todavía a este nodo desde la posición actual? (el cono de abajo de la Party). */
+/** ¿Se puede llegar todavía a este nodo desde la posición actual? (cada fila se corre 1 carril). */
 export function isReachable(m: DescentMap, id: string): boolean {
   const [r0, i0] = parseId(m.current);
   const [r, i] = parseId(id);
-  return r >= r0 && i >= i0 && i <= i0 + (r - r0);
+  if (r < r0) return false;
+  if (r0 === 0) return true;
+  return Math.abs(i - i0) <= r - r0;
 }
 
 /** Entra a una salida abierta. El nodo queda sin resolver hasta que se lo resuelva. */
