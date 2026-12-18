@@ -13,6 +13,11 @@ export type StatBlock = Record<Attribute, Stat>;
 
 export type HeroClass = 'warrior' | 'rogue' | 'mage' | 'cleric';
 export type AttachmentType = 'item' | 'tactic' | 'spell' | 'prayer';
+/**
+ * Lo que puede ocupar un slot de un Hero: un Attachment de mazo, una Curse que recibió o un
+ * Treasure que se equipó (GAME_RULES: Exploration). Curses y Treasures no salen de los mazos.
+ */
+export type SlotType = AttachmentType | 'curse' | 'treasure';
 export type Side = 'hero' | 'monster';
 
 // ---------- Definiciones estáticas (contenido) ----------
@@ -169,7 +174,7 @@ export interface TriggerDef {
 export interface AttachmentDef {
   id: string;
   name: string;
-  type: AttachmentType;
+  type: SlotType;
   text: string;
   /** Clave del icono único; también define su ilustración. */
   icon: string;
@@ -178,6 +183,8 @@ export interface AttachmentDef {
   passives?: StatModifierDef[];
   activation?: ActivationDef;
   triggers?: TriggerDef[];
+  /** Max HP que suma (o resta) mientras está equipado (p. ej. una Curse). */
+  maxHp?: number;
   provisional: boolean;
 }
 
@@ -205,6 +212,8 @@ export interface Unit {
   xp: number;
   /** Max HP sumado por pasivas de aliados (p. ej. +1 HP a los demás). */
   hpBonus?: number;
+  /** Modifiers negativos de Traps que duran hasta volver al Inn. */
+  penalties?: StatModifierDef[];
 }
 
 // ---------- Events ----------
@@ -234,7 +243,7 @@ export type DomainEvent =
   | { type: 'combatEnded'; outcome: 'victory' | 'defeat' };
 
 // ---------- Traps, Curses y Treasures (contenido de prueba, 2026-12-18) ----------
-// Solo datos: la resolución de cada Encounter dentro de una Crypt todavía no está implementada.
+// Se resuelven dentro de cada Crypt (domain/crypt.ts).
 
 /** Penalidad oculta de una Trap, aplicada si la Party no alcanza el Target Number. */
 export type TrapPenaltyDef =

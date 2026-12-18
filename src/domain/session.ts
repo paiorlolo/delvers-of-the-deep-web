@@ -5,9 +5,11 @@
 import { ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
 import { heroUnit, withAllyMaxHp, type CombatState } from './combat';
+import type { CryptState } from './crypt';
 import { createDescentMap, type DescentMap } from './descentMap';
 import { createRng, nextInt, pick, type RngState } from './rng';
-import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, MonsterDef, Unit } from './types';
+import { CURSE_BY_ID } from '../content/encounters';
+import type { AttachmentDef, AttachmentType, HeroClass, HeroDef, MonsterDef, StatModifierDef, Unit } from './types';
 
 /** Tipo de Attachment inicial de cada clase (GAME_RULES: Session y Hall). */
 export const STARTING_TYPE: Record<HeroClass, AttachmentType> = {
@@ -31,8 +33,10 @@ export const MAX_PARTY_SIZE = 5;
 export interface PartyMember {
   heroId: string;
   hp: number;
-  /** Attachments equipados, en orden de equipamiento. */
+  /** Attachments equipados, en orden de equipamiento (incluye Curses recibidas y Treasures equipados). */
   attachments: string[];
+  /** Modifiers negativos de Traps que duran hasta volver al Inn. */
+  penalties?: StatModifierDef[];
 }
 
 /**
@@ -76,6 +80,8 @@ export interface SessionState {
    * conserva al volver al Inn: al bajar de nuevo, la Party sigue desde donde quedó.
    */
   map?: DescentMap;
+  /** Crypt que se está resolviendo (domain/crypt.ts). */
+  crypt?: CryptState;
 }
 
 /**
@@ -107,7 +113,10 @@ export function createSession(
 /** Unidades runtime de la Party (para mostrarlas con las mismas cartas del combate). */
 export function partyUnits(s: SessionState): Unit[] {
   // El HP guardado no incluye bonus de aliados; se suman al armar las unidades.
-  return withAllyMaxHp(s.party.map((m) => ({ ...heroUnit(m.heroId, m.attachments), hp: m.hp })));
+  return withAllyMaxHp(s.party.map((m) => {
+    const u = heroUnit(m.heroId, m.attachments, m.penalties);
+    return { ...u, hp: Math.min(m.hp, u.maxHp) };
+  }));
 }
 
 /** Attachments de la Party: equipados por todos los Heroes más los de la Bag. */
@@ -260,37 +269,51 @@ export function enterMap(s: SessionState): SessionState {
 const baseMaxHp = (u: Unit) => u.maxHp - (u.hpBonus ?? 0);
 
 /**
- * Crypt ganada (GAME_RULES: Flujo de descenso): suma el XP del combate y retira a los Heroes muertos
- * con sus Attachments. Los sobrevivientes conservan el HP con que terminaron: dentro de la cripta no
- * hay curación automática. El Threat sube 1 (tope MAX_THREAT).
+ * Combate ganado: suma el XP del combate y retira a los Heroes muertos con sus Attachments. Los
+ * sobrevivientes conservan el HP con que terminaron: dentro de la cripta no hay curación automática.
  */
-export function winCrypt(s: SessionState, c: CombatState): SessionState {
+export function applyCombat(s: SessionState, c: CombatState): SessionState {
   const survivors = c.units.filter((u) => u.side === 'hero' && u.hp > 0);
+  const penaltiesOf = new Map(s.party.map((m) => [m.heroId, m.penalties]));
   return {
     ...s,
     xp: s.xp + c.xp,
-    party: survivors.map((u) => ({
-      heroId: u.defId,
-      hp: Math.max(1, Math.min(baseMaxHp(u), u.hp - (u.hpBonus ?? 0))),
-      attachments: [...u.attachments],
-    })),
-    threat: Math.min(MAX_THREAT, s.threat + 1),
+    party: survivors.map((u) => {
+      const penalties = penaltiesOf.get(u.defId);
+      return {
+        heroId: u.defId,
+        hp: Math.max(1, Math.min(baseMaxHp(u), u.hp - (u.hpBonus ?? 0))),
+        attachments: [...u.attachments],
+        ...(penalties && { penalties }),
+      };
+    }),
   };
 }
+
+/** Threat +1 al terminar una Crypt (tope MAX_THREAT; Rodrigo, 2026-12-18). */
+export const raiseThreat = (s: SessionState): SessionState => ({ ...s, threat: Math.min(MAX_THREAT, s.threat + 1) });
+
+/** Crypt de un solo combate ganada: XP, bajas y Threat +1 (combate de Descender anterior al mapa). */
+export const winCrypt = (s: SessionState, c: CombatState): SessionState => raiseThreat(applyCombat(s, c));
 
 /** Cura por completo a la Party (nodo de curación del mapa y regreso al Inn). */
 export const healParty = (s: SessionState): SessionState => ({
   ...s,
-  party: partyUnits(s).map((u) => ({ heroId: u.defId, hp: baseMaxHp(u), attachments: [...u.attachments] })),
+  party: ((units) => s.party.map((m) => ({ ...m, hp: baseMaxHp(units.find((x) => x.defId === m.heroId)!) })))(partyUnits(s)),
 });
 
 /**
- * Regreso al Inn (GAME_RULES: Return): cura por completo a la Party. La primera vuelta quita la roca
- * de la puerta y deja el aviso pendiente (Rodrigo, 2026-12-18). El mapa se conserva.
+ * Regreso al Inn (GAME_RULES: Return): quita las Curses (sin su XP) y las penalidades de Traps, y cura
+ * por completo a la Party. La primera vuelta quita la roca de la puerta y deja el aviso pendiente
+ * (Rodrigo, 2026-12-18). El mapa se conserva.
  */
 export function returnToInn(s: SessionState): SessionState {
+  const cleansed: SessionState = {
+    ...s,
+    party: s.party.map((m) => ({ heroId: m.heroId, hp: m.hp, attachments: m.attachments.filter((a) => !CURSE_BY_ID.has(a)) })),
+  };
   return {
-    ...healParty(s),
+    ...healParty(cleansed),
     exitBlocked: false,
     rockGoneNotice: s.exitBlocked || s.rockGoneNotice ? true : undefined,
   };

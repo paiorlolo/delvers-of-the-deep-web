@@ -12,7 +12,7 @@ import { checkStat } from '../engine/modifiers';
 import { dealDamage, emit, flushEvents, isAlive, runActions, VENGEANCE } from '../engine/resolver';
 import { rollCheck } from './checks';
 import { createRng, pick, type RngState } from './rng';
-import type { Attribute, DomainEvent, Side, TargetKind, Unit } from './types';
+import type { Attribute, DomainEvent, Side, StatModifierDef, TargetKind, Unit } from './types';
 
 export interface CombatState {
   round: number;
@@ -93,13 +93,18 @@ function getHeroDef(id: string) {
   return def;
 }
 
-/** Instancia runtime de un Hero con HP completo y los Attachments dados. */
-export function heroUnit(id: string, attachments: string[]): Unit {
+/**
+ * Instancia runtime de un Hero con HP completo y los Attachments dados. El Max HP suma lo que den
+ * sus slots (una Curse puede restarlo; mínimo 1). `penalties`: Modifiers de Traps hasta el Inn.
+ */
+export function heroUnit(id: string, attachments: string[], penalties?: readonly StatModifierDef[]): Unit {
   const def = getHeroDef(id);
+  const maxHp = Math.max(1, def.maxHp + attachments.reduce((acc, a) => acc + (getAttachment(a).maxHp ?? 0), 0));
   return {
     uid: id, defId: id, side: 'hero', name: def.name, art: def.heroClass,
-    maxHp: def.maxHp, hp: def.maxHp, base: structuredClone(def.stats),
+    maxHp, hp: maxHp, base: structuredClone(def.stats),
     attachments: [...attachments], passive: def.passive, statuses: [], xp: 0,
+    ...(penalties?.length && { penalties: [...penalties] }),
   };
 }
 

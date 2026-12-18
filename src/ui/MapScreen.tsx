@@ -1,6 +1,6 @@
 // Mapa de descenso ramificado (PROTOTIPO, Rodrigo 2026-12-18). La Party baja por la escalera desde
 // el Inn y elige caminos que siempre se bifurcan; el mapa scrollea hacia abajo y no tiene fin.
-// Al resolver un nodo se abren sus dos salidas. Crypts llevan al combate (por ahora solo Monsters);
+// Al resolver un nodo se abren sus salidas. Las Crypts se resuelven en CryptScreen;
 // los puntos de descanso (Inn, curación, subir de nivel) se resuelven con un cartel.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -30,7 +30,7 @@ const KIND_INFO: Record<MapNodeKind, { title: string; text: string }> = {
   start: { title: 'Pie de la escalera', text: 'Por acá se baja desde el Inn. Elegí uno de los tres caminos.' },
   crypt: {
     title: 'Crypt',
-    text: 'Una habitación: se enfrentan en orden Curses, Traps, todos los Monsters juntos y al final Treasures. El número es la cantidad de Encounters; en el prototipo todos son Monsters que todavía no enfrentaste.',
+    text: 'Una habitación: se enfrentan en orden Curses, Traps, todos los Monsters juntos y al final Treasures. El número es la cantidad de Encounters; qué es cada uno se sortea al entrar. Al terminarla, el Threat sube 1.',
   },
   corridor: { title: 'Pasadizo', text: 'Un atajo sin habitación: lleva directo al lugar de abajo.' },
   inn: { title: 'Regreso al Inn', text: 'Una escalera de vuelta a la entrada. Podés volver (la Party se cura del todo) o seguir bajando. Al volver a descender seguís desde acá.' },

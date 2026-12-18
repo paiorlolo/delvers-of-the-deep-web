@@ -113,6 +113,9 @@ function standingModifiers(units: readonly Unit[], unit: Unit, attribute: Attrib
       if (p.attribute === attribute) lines.push({ source: def.name, field: p.field, value: p.value });
     }
   }
+  for (const p of unit.penalties ?? []) {
+    if (p.attribute === attribute) lines.push({ source: 'Trap (hasta el Inn)', field: p.field, value: p.value });
+  }
   for (const ally of units) {
     if (ally.uid === unit.uid || ally.side !== unit.side || ally.hp <= 0) continue;
     const passive = getPassive(ally.passive);

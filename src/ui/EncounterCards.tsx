@@ -26,7 +26,8 @@ const Xp = ({ xp }: { xp: number }) => (
   <span className="mods__item" title={`${xp} XP`}><XpIcon size={24} />{xp}</span>
 );
 
-export function TrapCard({ id }: { id: string }) {
+/** `hidePenalty`: antes del Check la penalidad queda oculta (GAME_RULES: Exploration). */
+export function TrapCard({ id, hidePenalty = false }: { id: string; hidePenalty?: boolean }) {
   const t = TRAP_BY_ID.get(id)!;
   return (
     <Card hue="violet" icon={t.icon} name={t.name} kind="Trap" foot={<>
@@ -35,7 +36,7 @@ export function TrapCard({ id }: { id: string }) {
       <Xp xp={t.xp} />
     </>}>
       <p>{t.text}</p>
-      <p className="effect__note"><b>Penalidad oculta.</b> {t.penaltyText}</p>
+      <p className="effect__note"><b>Penalidad oculta.</b> {hidePenalty ? 'Se revela después del Check.' : t.penaltyText}</p>
     </Card>
   );
 }
