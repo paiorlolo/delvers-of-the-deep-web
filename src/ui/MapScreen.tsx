@@ -14,12 +14,15 @@ import type { Bitacora } from '../domain/bitacora';
 import { currentNode, encounterRange, findNode, isReachable, mapDepth, mapRows, openExits, type DescentMap, type MapNode, type MapNodeKind } from '../domain/descentMap';
 import { partyUnits, type SessionState } from '../domain/session';
 import { SessionStats } from './SessionStats';
+import { BagPanel } from './BagPanel';
 import { Stage } from './Stage';
 import { UnitCard } from './UnitCard';
 
 interface Props {
   session: SessionState & { map: DescentMap };
   bitacora: Bitacora;
+  /** Cambios de equipamiento desde la Bag. */
+  onSession: (next: SessionState) => void;
   /** Entrar a una salida abierta. */
   onEnter: (nodeId: string) => void;
   /** Resolver el punto de descanso actual; `toInn` vuelve a la entrada de la cueva. */
@@ -50,7 +53,8 @@ const STATE_TEXT: Record<NodeState, string> = {
 
 const heroHue = (id: string) => CLASS_HUE[HEROES.find((h) => h.id === id)?.heroClass ?? 'warrior'] ?? 'yellow';
 
-export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
+export function MapScreen({ session, bitacora, onEnter, onRest, onSession }: Props) {
+  const [bagOpen, setBagOpen] = useState(false);
   const map = session.map;
   const scroller = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<string | null>(null);
@@ -90,7 +94,7 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
       <header className="topbar">
         <div className="logo">Delvers <i>of the</i> Deep</div>
         <div className="topbar__center">Descenso · fila {mapDepth(map)}</div>
-        <SessionStats session={session} bitacora={bitacora} />
+        <SessionStats session={session} bitacora={bitacora} onBag={() => setBagOpen(true)} />
       </header>
 
       <section className="map-party">
@@ -219,6 +223,7 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
           </div>
         </div>
       )}
+      {bagOpen && <BagPanel session={session} onChange={onSession} onClose={() => setBagOpen(false)} />}
     </Stage>
   );
 }

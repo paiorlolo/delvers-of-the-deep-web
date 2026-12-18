@@ -26,6 +26,7 @@ import { mapDepth, type DescentMap } from '../domain/descentMap';
 import { BAG_CAPACITY, partyUnits, type SessionState } from '../domain/session';
 import { CurseCard, TrapCard, TreasureCard } from './EncounterCards';
 import { SessionStats } from './SessionStats';
+import { BagPanel } from './BagPanel';
 import { Stage } from './Stage';
 import { PartyCheck, usePartyCheckDone } from './PartyCheck';
 import { UnitCard } from './UnitCard';
@@ -34,6 +35,8 @@ import { ATTR_LABEL } from './format';
 interface Props {
   session: SessionState & { crypt: CryptState; map: DescentMap };
   bitacora: Bitacora;
+  /** Cambios de equipamiento desde la Bag. */
+  onSession: (next: SessionState) => void;
   onRollCurse: () => void;
   onAssignCurse: (heroId: string) => void;
   onRollTrap: (heroIds: string[]) => void;
@@ -66,7 +69,8 @@ function entityIcon(kind: EncounterKind, id: string): string | undefined {
   return kind === 'curse' ? CURSE_BY_ID.get(id)!.icon : kind === 'trap' ? TRAP_BY_ID.get(id)!.icon : kind === 'treasure' ? TREASURE_BY_ID.get(id)!.icon : undefined;
 }
 
-export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onRollTrap, onContinue, onFight, onTreasure, onDefeat, onDismissEvent, onRollDoors, onEntrap }: Props) {
+export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onRollTrap, onContinue, onFight, onTreasure, onDefeat, onDismissEvent, onRollDoors, onEntrap, onSession }: Props) {
+  const [bagOpen, setBagOpen] = useState(false);
   const crypt = session.crypt;
   // Dwarven Doors: mientras no se fuerce la puerta no se ve ningún Encounter.
   const gate = crypt.gate;
@@ -110,7 +114,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
       <header className="topbar">
         <div className="logo">Delvers <i>of the</i> Deep</div>
         <div className="topbar__center">Crypt · fila {mapDepth(session.map)}</div>
-        <SessionStats session={session} bitacora={bitacora} />
+        <SessionStats session={session} bitacora={bitacora} onBag={() => setBagOpen(true)} />
       </header>
 
       <section className="map-party crypt-party">
@@ -307,6 +311,7 @@ export function CryptScreen({ session, bitacora, onRollCurse, onAssignCurse, onR
           </div>
         </div>
       )}
+      {bagOpen && <BagPanel session={session} onChange={onSession} onClose={() => setBagOpen(false)} />}
     </Stage>
   );
 }

@@ -202,11 +202,12 @@ export function App() {
           onOpenRecruit={openRecruit}
           onRecruit={recruit}
           onDismissRockNotice={() => setSession(dismissRockNotice(session))}
+          onSession={update}
         />
       ) : null;
     case 'map':
       return session?.map ? (
-        <MapScreen session={{ ...session, map: session.map }} bitacora={bitacora} onEnter={enterMapNode} onRest={rest} />
+        <MapScreen session={{ ...session, map: session.map }} bitacora={bitacora} onEnter={enterMapNode} onRest={rest} onSession={setSession} />
       ) : null;
     case 'crypt':
       return session?.crypt && session.map ? (
@@ -223,6 +224,7 @@ export function App() {
           onDismissEvent={() => setSession(dismissCmEvent(session))}
           onRollDoors={() => setSession(rollDoors(session))}
           onEntrap={(heroId) => setSession(chooseEntrapped(session, heroId))}
+          onSession={setSession}
         />
       ) : null;
     case 'descent':
@@ -232,6 +234,7 @@ export function App() {
           onExit={quit}
           session={{
             heroes: partyUnits(session),
+            bag: session.bag,
             monsters: descent.monsters,
             setup: descent.setup,
             threat: session.threat,

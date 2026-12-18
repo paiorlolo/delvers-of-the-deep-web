@@ -2,6 +2,7 @@
 // Attachments, Party, XP y descubrimientos nuevos (ART_DIRECTION: barra superior de la entrada).
 
 import { AttachmentsIcon, DiscoveryIcon, PartyIcon, ThreatIcon, TimeIcon, XpIcon } from '../art/Icons';
+import { BagButton } from './BagPanel';
 import type { Bitacora } from '../domain/bitacora';
 import {
   MAX_PARTY_ATTACHMENTS,
@@ -13,7 +14,8 @@ import {
   type SessionState,
 } from '../domain/session';
 
-export function SessionStats({ session, bitacora }: { session: SessionState; bitacora: Bitacora }) {
+/** `onBag`: muestra el contador de la Bag, que abre su panel (Rodrigo, 2026-12-18: accesible en todo momento). */
+export function SessionStats({ session, bitacora, onBag }: { session: SessionState; bitacora: Bitacora; onBag?: () => void }) {
   const attCount = partyAttachmentCount(session);
   const discoveries = newDiscoveries(session, bitacora).length;
   return (
@@ -27,6 +29,7 @@ export function SessionStats({ session, bitacora }: { session: SessionState; bit
       <span className="xp" title={`Attachments de la Party, equipados y en la Bag: ${attCount} de ${MAX_PARTY_ATTACHMENTS}.`}>
         <AttachmentsIcon size={44} /> {attCount}<small className="xp__max">/{MAX_PARTY_ATTACHMENTS}</small>
       </span>
+      {onBag && <BagButton count={session.bag.length} onClick={onBag} />}
       <span className="xp" title={`Heroes en la Party: ${session.party.length} de ${MAX_PARTY_SIZE}.`}>
         <PartyIcon size={44} /> {session.party.length}<small className="xp__max">/{MAX_PARTY_SIZE}</small>
       </span>

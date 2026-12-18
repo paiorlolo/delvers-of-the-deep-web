@@ -6,6 +6,7 @@ import { ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { stateOf, type Bitacora } from './bitacora';
 import { heroUnit, withAllyMaxHp, type CombatState } from './combat';
 import type { CryptState } from './crypt';
+import type { Purchase } from './shop';
 import { createDescentMap, type DescentMap } from './descentMap';
 import { createRng, nextInt, pick, type RngState } from './rng';
 import { CURSE_BY_ID } from '../content/encounters';
@@ -84,6 +85,8 @@ export interface SessionState {
   crypt?: CryptState;
   /** Heroes muertos en esta partida (el cementerio de Raise from the Dead). */
   fallen?: string[];
+  /** Compra de Attachment en el Inn sin terminar (domain/shop.ts): ya se pagó y no se puede cancelar. */
+  purchase?: Purchase;
 }
 
 /**

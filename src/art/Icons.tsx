@@ -214,3 +214,26 @@ export function ThreatIcon({ size = 30 }: { size?: number }) {
     </IconShell>
   );
 }
+
+const BAG = {
+  sack: organic([[11, 11], [21, 11], [26, 17], [27.5, 24], [24, 29], [8, 29], [4.5, 24], [6, 17]], 301, 0.25, 0, 0.5),
+  neck: organic([[11, 6], [14, 8], [18, 8], [21, 6], [21.5, 11], [10.5, 11]], 302, 0.2, 0, 0.4),
+  tie: organic([[9.5, 10], [22.5, 10], [22.5, 13], [9.5, 13]], 303, 0.15, 0, 0.4),
+  patch: organic([[12, 18], [17, 17], [18, 22], [13, 23]], 304, 0.2, 0, 0.4),
+};
+
+/** Saco atado: la Bag compartida de la Party. */
+export function BagIcon({ size = 30 }: { size?: number }) {
+  return (
+    <IconShell hue="brown" size={size} title="Bag">
+      {(t) => (
+        <>
+          <path d={BAG.neck} fill={t.shade} />
+          <path d={BAG.sack} fill={t.fill} />
+          <path d={BAG.patch} fill={t.light} />
+          <path d={BAG.tie} fill={HUES.yellow.fill} />
+        </>
+      )}
+    </IconShell>
+  );
+}

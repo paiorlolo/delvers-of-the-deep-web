@@ -1065,3 +1065,35 @@ html, body, #root {
 .panel--cm { background: #2a1416; color: var(--cream); margin-bottom: 14px; }
 .panel--cm h2 { background: var(--red); color: var(--paper); font-size: 24px; }
 .panel--cm .hint { color: #e8c9a8; }
+
+/* ---------- Compra de Attachments y Bag (2026-12-18) ---------- */
+.shop { max-width: 1500px; padding-bottom: 26px; }
+.shop__modes { display: flex; gap: 26px; justify-content: center; margin: 10px 0 20px; }
+.shop__mode {
+  width: 380px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 18px 22px; border: none; cursor: pointer; font: inherit;
+}
+.shop__mode:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.shop__cost { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: 34px; }
+.shop__mode .action__text { font-size: 20px; }
+.shop__why { font-size: 17px; color: #8a2a1c; }
+.shop__offer { display: flex; gap: 24px; justify-content: center; align-items: flex-end; margin: 10px 0 18px; }
+.shop__slot { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.shop__place { flex-wrap: wrap; justify-content: center; }
+.bag-btn { background: none; border: none; cursor: pointer; padding: 0; color: var(--cream); font-family: var(--font-title); font-weight: normal; font-size: 30px; }
+.bag-btn:hover { transform: translateY(-2px); }
+.bag { max-width: 1300px; padding-bottom: 24px; }
+.bag__slots { display: flex; gap: 24px; justify-content: center; align-items: flex-start; margin: 10px 0 16px; }
+.bag__slot { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 270px; }
+.bag__slot--empty {
+  height: 300px; justify-content: center; border: 3px dashed #b9a985; border-radius: 6px;
+  color: #9a8d74; font-family: var(--font-title); font-size: 24px; letter-spacing: 2px; text-transform: uppercase;
+}
+.bag__equip { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.bag__party { text-align: left; margin: 6px auto 16px; max-width: 900px; }
+.bag__party h3 { margin: 0 0 8px; font-size: 20px; }
+.bag__hero { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px dashed #c9b994; }
+.bag__hero-name { font-family: var(--font-title); font-size: 22px; min-width: 220px; }
+.bag__att { background: none; border: none; padding: 0; cursor: pointer; }
+.bag__att:hover:not(:disabled) { transform: translateY(-3px); }
+.bag__att:disabled { cursor: not-allowed; opacity: 0.55; }
