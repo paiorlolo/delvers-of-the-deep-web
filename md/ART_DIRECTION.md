@@ -46,7 +46,7 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - **Iconos únicos**: cada Attachment y cada habilidad tiene su propio icono, distinto de todos los demás; el icono es una simplificación de la ilustración de la entidad.
 
 ## Implementación de las cartas (2026-12-15)
-- **Carta de Hero o Monster** (`ui/UnitCard.tsx`, 330 px de ancho en el escenario de 1920×1080): ilustración de 158 px arriba a la izquierda; nombre en Impact mayúscula; píldora con la clase o "MONSTER"; icono circular de la pasiva (y XP con estrella en los Monsters); barra de HP segmentada con "actual/máx."; fila de 4 atributos (icono sobre disco oscuro, etiqueta, `N | Accuracy`); en los Heroes, cinta ATTACHMENTS con 5 slots (vacíos con borde punteado).
+- **Carta de Hero o Monster** (`ui/UnitCard.tsx`, 330 px de ancho en el escenario de 1920×1080): ilustración de 158 px arriba a la izquierda; nombre en Impact mayúscula, en 2 líneas como máximo y sin cortar palabras: si no entra, la fuente se achica lo mínimo necesario, medido en pantalla (Rodrigo, 2026-12-18); píldora con la clase o "MONSTER"; icono circular de la pasiva (y XP con estrella en los Monsters); barra de HP segmentada con "actual/máx."; fila de 4 atributos (icono sobre disco oscuro, etiqueta, `N | Accuracy`); en los Heroes, cinta ATTACHMENTS con 5 slots (vacíos con borde punteado).
 - **Marco** (`ui/CardShell.tsx`): borde grueso del color del tipo, esquinas recortadas, filete oscuro interior y papel crema `#efe3c8`. Monsters: gris `#8f969b`.
 - **Iconos únicos** (`art/emblems.tsx`): cada emblema se define una vez y se dibuja en dos niveles: ilustración de carta (materiales con contorno de la misma gama sobre papel y formas geométricas planas) e icono (silueta en dos tonos). Attachments: icono sobre baldosa del color de su tipo. Pasivas: icono sobre disco oscuro con realce del color del marco.
 - **Popovers**: al pasar el mouse por un Attachment aparece su carta completa (ilustración, título, "TIPO · ATTACHMENT", cinta EFFECT, Check si es activable y fila de modificadores si los tiene); por la pasiva, su carta de explicación. Aparecen arriba de los Heroes y debajo de los Monsters.
@@ -65,7 +65,7 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 ## Layout de combate (2026-12-15, tercera revisión)
 - **Tablero**: Monsters arriba, siempre expandidos; Heroes abajo, colapsados salvo el elegido o inspeccionado. Las cartas se escalan (CSS `zoom`) a la mayor escala que deja entrar ambas filas en el espacio libre, hasta 1,3×.
 - **Columna de control** (360 px, a la derecha del tablero): panel de resolución arriba y panel de acciones debajo.
-- **Registro**: cajón en el borde derecho (340 px abierto, pestaña vertical de 56 px cerrado). Cerrado, las cartas pasan de ~0,95× a ~1,2×.
+- **Registro**: cajón en el borde derecho (340 px abierto, pestaña vertical de 56 px cerrado). Cerrado, las cartas pasan de ~0,95× a ~1,2×. Los nombres de las entidades van en negrita y en el color de su carta (clase del Hero, gris del Monster), oscurecido para leerse sobre papel (Rodrigo, 2026-12-18).
 - **Resolución**: carteles "Actúa" (negro) sobre quien actúa y "Objetivo" (rojo) sobre el objetivo, que además se sacude; las fichas de la tirada aparecen de a una (380 ms) y después los pasos del resultado como líneas (daño en rojo, curación en verde, caídas en mayúsculas).
 - **Popovers en cartas colapsadas** (Rodrigo, 2026-12-15): los iconos de pasiva y de Attachments de una carta colapsada muestran la misma carta completa que en la expandida. Los iconos no usan tooltip nativo, para que no se superponga con la carta.
 
@@ -80,7 +80,7 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
   - Registered: marco del color de la entidad e ilustración a color.
   - Seen: marco gris; la figura como una sola masa oscura sobre fondo pizarra (retratos) o papel apagado (emblemas).
   - Unknown: carta pizarra con un "?" grande y nombre "???".
-  - A la derecha, un panel de detalle muestra la carta completa de lo registrado; de lo demás, solo la silueta y un texto.
+  - A la derecha, un panel de detalle muestra la carta completa de lo registrado; de lo demás, solo la silueta y un texto. Se elige con click y queda fija; pasar el mouse por otras entradas no la cambia (Rodrigo, 2026-12-18).
 
 ## Retratos del roster (2026-12-17)
 - `art/heroPortraits.tsx`: cada Hero del roster se arma con piezas UPA (cabeza, nariz, peinado y su tono, sombrero o capucha, barba, ropa, objeto en la mano, detalles como parche, cicatriz o monóculo, y acentos pálidos de fondo: estrellas, luna, brasas, hojas). La combinación de cada uno se eligió a mano en `HERO_PORTRAITS` para que tenga una silueta propia; un test verifica que no haya dos iguales.

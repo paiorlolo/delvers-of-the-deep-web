@@ -20,7 +20,8 @@ import {
 import type { Unit } from '../domain/types';
 import { ActionPanel } from './ActionPanel';
 import { CheckDisplay } from './CheckDisplay';
-import { describeEvent } from './format';
+import { describeEventParts, type LogPart } from './format';
+import { LogLine } from './LogLine';
 import { holdAfter, project, type Playback } from './playback';
 import { actionSpec, previewAction, type PlannedAction } from './preview';
 import { UnitCard, type Flash } from './UnitCard';
@@ -232,8 +233,8 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
   );
 
   const log = view.log
-    .map((e) => describeEvent(view, e))
-    .filter((x): x is string => !!x)
+    .map((e) => describeEventParts(view, e))
+    .filter((x): x is LogPart[] => !!x)
     .slice(-28);
 
   const logW = logOpen ? LOG_OPEN_W : LOG_CLOSED_W;
@@ -298,7 +299,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
             <span className="drawer__title">Registro</span>
           </button>
           {logOpen && (
-            <ol className="drawer__list">{log.map((l, i) => <li key={`${view.log.length}-${i}`}>{l}</li>)}</ol>
+            <ol className="drawer__list">{log.map((l, i) => <li key={`${view.log.length}-${i}`}><LogLine state={view} parts={l} /></li>)}</ol>
           )}
         </aside>
 

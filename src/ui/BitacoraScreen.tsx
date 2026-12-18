@@ -60,7 +60,6 @@ function EntryTile({ entry, state, selected, onSelect }: { entry: CatalogEntry; 
     <button
       className={`entry entry--${state} ${selected ? 'is-selected' : ''}`}
       onClick={onSelect}
-      onMouseEnter={onSelect}
       aria-label={state === 'unknown' ? 'Entrada desconocida' : `${entry.name} (${STATE_LABEL[state]})`}
     >
       <CardShell hue={hue} className="entry__shell">
@@ -76,7 +75,7 @@ function EntryTile({ entry, state, selected, onSelect }: { entry: CatalogEntry; 
 
 /** Panel de detalle: carta completa si está registrada; si no, lo poco que se sabe. */
 function Detail({ entry, state }: { entry?: CatalogEntry; state: EntryState }) {
-  if (!entry) return <p className="bita__hint">Pasá el mouse por una entrada para ver su detalle.</p>;
+  if (!entry) return <p className="bita__hint">Hacé click en una entrada para ver su detalle.</p>;
   if (state === 'registered') {
     if (entry.category === 'hero' || entry.category === 'monster') {
       const unit = entry.category === 'hero' ? heroUnit(entry.id, []) : monsterUnit(entry.id);

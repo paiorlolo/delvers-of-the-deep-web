@@ -73,3 +73,8 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Orden dentro de una Crypt** (Rodrigo, 2026-12-18): una Crypt puede tener cualquier combinación de Encounters, pero siempre se resuelven en el mismo orden; los Monsters siempre se enfrentan todos juntos. Ejemplo: 1 Trap y 2 Monsters = primero la Trap, después los 2 Monsters juntos. Crypt y Room son sinónimos.
 - **Forma del mapa** (Rodrigo, 2026-12-18): como máximo 2 o 3 opciones por paso; el árbol no puede crecer exponencialmente. Primero se implementó con tres carriles fijos; Rodrigo pidió después (2026-12-18) un mapa más variado, no homogéneo, con atajos y sin crecer exponencialmente: filas de 2 a 4 lugares, 1 a 3 salidas por lugar sin cruces y pasadizos que saltan una fila. Detalle en GAME_RULES (Mapa de descenso).
 - **Encounters visibles** (Rodrigo, 2026-12-18): se aprueba la idea 1 de BRAINSTORMING: cada Crypt muestra su cantidad de Encounters, de un rango que crece al bajar. Reemplaza "cada incremento de Depth suma un Encounter".
+
+## 2026-12-18 — pulido de registro y Bitácora (Rodrigo)
+- **Registro**: los nombres de las entidades van en negrita y en el color de su carta (Hero según su clase, Monster gris).
+- **Bitácora**: el detalle de la derecha se elige con click y queda fijo; el hover ya no lo cambia.
+- **Nombres largos** en la carta de Hero o Monster: máximo 2 líneas, sin cortar palabras; si no entra, se achica la fuente lo mínimo necesario (se mide en pantalla, no se estima por cantidad de letras).
