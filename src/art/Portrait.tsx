@@ -6,6 +6,7 @@ import { HERO_PORTRAITS, SpecPortrait } from './heroPortraits';
 import { MONSTER_ART } from './monsterPortraits';
 import { CLASS_HUE } from './palette';
 import { hashSeed } from './shapes';
+import { INK_PORTRAITS } from './inkWash';
 
 const ART: Record<string, (p: { seed: number }) => React.ReactElement> = {
   warrior: WarriorArt,
@@ -25,6 +26,8 @@ const SIL_FG = '#141a1d';
 
 /** Retrato de un Hero del roster (spec propia) o, si no tiene, la ilustración genérica de su clave de arte. */
 function figure(art: string, id: string): React.ReactElement | null {
+  const Ink = INK_PORTRAITS[id]; // Experimento tinta y acuarela (ART_DIRECTION 2026-12-18).
+  if (Ink) return <Ink />;
   const seed = hashSeed(id);
   const spec = HERO_PORTRAITS[id];
   const hue = CLASS_HUE[art];

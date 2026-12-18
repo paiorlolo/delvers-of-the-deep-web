@@ -6,6 +6,7 @@ import { getPassive, isClaudeMade } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
+import { isInkWash } from '../art/inkWash';
 import { derivedStat, describeLine } from '../engine/modifiers';
 import { ATTRIBUTES, type Unit } from '../domain/types';
 import { CardShell, Pill, Ribbon } from './CardShell';
@@ -169,7 +170,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
       role={onClick && !dead ? 'button' : undefined}
     >
       {expanded ? (
-        <CardShell hue={hue} claudeMade={isClaudeMade(unit.defId)}>
+        <CardShell hue={hue} claudeMade={isClaudeMade(unit.defId)} ink={isInkWash(unit.defId)}>
           <div className="card__top">
             {art}
             <div className="card__head">
@@ -204,7 +205,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
           )}
         </CardShell>
       ) : (
-        <CardShell hue={hue} className="shell--compact" claudeMade={isClaudeMade(unit.defId)}>
+        <CardShell hue={hue} className="shell--compact" claudeMade={isClaudeMade(unit.defId)} ink={isInkWash(unit.defId)}>
           <div className="card__top">
             {art}
             <div className="card__head">
