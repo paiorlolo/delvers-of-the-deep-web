@@ -2,7 +2,7 @@
 // La pasiva y los Attachments se muestran como iconos; su carta aparece al pasar el mouse.
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { getPassive } from '../content/provisional';
+import { getPassive, isClaudeMade } from '../content/provisional';
 import { AttributeIcon, XpIcon } from '../art/Icons';
 import { CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
@@ -169,7 +169,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
       role={onClick && !dead ? 'button' : undefined}
     >
       {expanded ? (
-        <CardShell hue={hue}>
+        <CardShell hue={hue} claudeMade={isClaudeMade(unit.defId)}>
           <div className="card__top">
             {art}
             <div className="card__head">
@@ -204,7 +204,7 @@ export function UnitCard({ unit, units, expanded, state, struck, targetable, hov
           )}
         </CardShell>
       ) : (
-        <CardShell hue={hue} className="shell--compact">
+        <CardShell hue={hue} className="shell--compact" claudeMade={isClaudeMade(unit.defId)}>
           <div className="card__top">
             {art}
             <div className="card__head">

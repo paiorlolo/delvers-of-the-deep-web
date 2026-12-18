@@ -103,3 +103,6 @@ Elementos de las referencias que **no** son reglas vigentes y no se implementan 
 - `ui/EncounterCards.tsx`: cartas según los blockouts. Trap: EFFECT con el Check y la penalidad oculta en una nota; pie con participantes, atributo + TN y XP. Curse: EFFECT; pie con Holiness + TN y XP. Treasure: EFFECT; pie con XP.
 
 - **Encounters y pasadizos** (2026-12-18): cada Crypt lleva abajo a la derecha una ficha crema con su número de Encounters en tinta. Un pasadizo es una boca chica de roca (óvalo claro con centro casi negro) por donde pasa el sendero, sin disco de lugar.
+
+## Distintivo de cartas creadas por Claude (2026-12-18)
+- Destello naranja (#e07a4f) de ocho puntas sobre disco de tinta, en la esquina superior derecha del papel de la carta (22 px; 18 px en la carta compacta; 20 px en las baldosas de la Bitácora). El nombre de la carta de Hero o Monster le deja lugar. Tooltip "Creada por Claude". Qué entidades lo llevan: DESIGN_DECISIONS.

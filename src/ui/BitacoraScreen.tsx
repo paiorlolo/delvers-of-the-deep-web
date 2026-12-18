@@ -6,7 +6,7 @@ import { Backdrop } from '../art/Backdrop';
 import { EmblemArt } from '../art/emblems';
 import { ATTACHMENT_HUE, CLASS_HUE, type HueName } from '../art/palette';
 import { Portrait } from '../art/Portrait';
-import { ATTACHMENT_BY_ID, HERO_BY_ID } from '../content/provisional';
+import { ATTACHMENT_BY_ID, HERO_BY_ID, isClaudeMade } from '../content/provisional';
 import {
   BITACORA_CATEGORIES,
   catalog,
@@ -62,7 +62,7 @@ function EntryTile({ entry, state, selected, onSelect }: { entry: CatalogEntry; 
       onClick={onSelect}
       aria-label={state === 'unknown' ? 'Entrada desconocida' : `${entry.name} (${STATE_LABEL[state]})`}
     >
-      <CardShell hue={hue} className="entry__shell">
+      <CardShell hue={hue} className="entry__shell" claudeMade={state !== 'unknown' && isClaudeMade(entry.id)}>
         <div className={`entry__art ${isEmblem(entry) ? 'entry__art--emblem' : ''}`}>
           {state === 'unknown' ? <span className="entry__q">?</span> : <EntryArt entry={entry} silhouette={state === 'seen'} />}
         </div>
@@ -92,7 +92,7 @@ function Detail({ entry, state }: { entry?: CatalogEntry; state: EntryState }) {
     return <div className="bita__card"><AttachmentCard id={entry.id} /></div>;
   }
   return (
-    <CardShell hue={state === 'seen' ? 'grey' : 'slate'} className="bita__unknown">
+    <CardShell hue={state === 'seen' ? 'grey' : 'slate'} className="bita__unknown" claudeMade={state === 'seen' && isClaudeMade(entry.id)}>
       <div className={`bita__unknown-art ${isEmblem(entry) ? 'bita__unknown-art--emblem' : ''}`}>
         {state === 'seen' ? <EntryArt entry={entry} silhouette /> : <span className="entry__q">?</span>}
       </div>

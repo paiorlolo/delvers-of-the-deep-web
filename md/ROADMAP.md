@@ -37,3 +37,5 @@ Excluye: Hall, Inn, compras, entrenamiento, Rooms múltiples, Curses, Traps, Tre
 
 ## Mapa de descenso (prototipo, 2026-12-18)
 **Estado:** prototipo jugable para evaluar (Rodrigo). Descender lleva al mapa; desde el 2026-12-18 cada Crypt sortea sus Encounters (Curses, Traps, Monsters y Treasures) y se resuelven en orden en su pantalla; al terminarla sube el Threat y se vuelve al mapa con las salidas abiertas; los lugares de curación y de Regreso al Inn funcionan; Subir de nivel no tiene efecto todavía. Pendientes en OPEN_QUESTIONS (Mapa de descenso).
+
+**2026-12-18:** distintivo en la esquina de las cartas de entidad creadas por Claude (salvo Cryptmaster Events), para diferenciarlas de las sugeridas por Rodrigo.
