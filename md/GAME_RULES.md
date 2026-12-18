@@ -59,7 +59,7 @@ Implementado. Al entrar a una Crypt del mapa se sortean sus N Encounters (el nú
 ## Cryptmaster Events (Rodrigo, 2026-12-18)
 Implementado. Lista de 24 eventos que pasó Rodrigo (nombres en inglés, textos en `src/content/cryptmaster.ts`).
 - **Cryptmaster Roll**: al entrar a una Crypt del mapa, si el Threat T es mayor que 0 se tira un d5; si sale T o menos se dispara un evento al azar entre los 24 (pueden repetirse entre Crypts) y el Threat vuelve a 0. Con Threat 0 no se tira. El evento se anuncia en un cartel al entrar y queda visible en la Crypt y en el combate. El evento dura toda la Crypt.
-- **Frecuencia** (interpretación de Claude, consultada a Rodrigo): los eventos con disparador ("After a monster acts…", "When a monster suffers wounds…") actúan cada vez que se cumple; Regeneration y The Dead Live, una sola vez. Se cambia con `TRIGGERS_ONCE`.
+- **Frecuencia** (Rodrigo, 2026-12-18): los eventos con disparador ("After a monster acts…", "When a monster suffers wounds…") actúan cada vez que se cumple; Regeneration y The Dead Live, una sola vez. Se cambia con `TRIGGERS_ONCE`.
 - **Lista y lectura de trabajo** (Claude, a confirmar):
   1. Tail Strike: después de cada ataque de un Monster, ese Monster ataca otra vez.
   2. The Dead Live: el primer Monster que muere en la Crypt revive sin heridas y ataca enseguida; no vuelve a dar XP.

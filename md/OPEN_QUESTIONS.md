@@ -108,7 +108,7 @@ Rodrigo pidió que cada Encounter de una Crypt sea al azar Monster, Trap, Curse 
 
 ## Cryptmaster Events (2026-12-18)
 Rodrigo pasó la lista de 24 eventos y pidió implementarlos. Lo implementado usa las lecturas de GAME_RULES (Cryptmaster Events). Ninguna está confirmada salvo lo dicho por Rodrigo.
-- **Frecuencia**: ¿los eventos con disparador actúan cada vez en toda la Crypt (implementado) o una sola vez? Consultado a Rodrigo.
+- ~~**Frecuencia**~~ (resuelto 2026-12-18: cada vez en toda la Crypt; Regeneration y The Dead Live, una vez).
 - **Duración y aviso**: el evento dura la Crypt que se abre y se anuncia al entrar. ¿Se debería ver antes, en el mapa?
 - **Repetición**: el evento se sortea entre los 24 cada vez; ¿se evita repetir el mismo en la Session?
 - **Breath Weapon**: "roll one monster's magic dice": se usa el Monster con más Magic. ¿O el que va a atacar (muchos tienen Magic 0)?
