@@ -986,7 +986,7 @@ html, body, #root {
 .crypt-track {
   position: absolute;
   left: 470px;
-  right: 420px;
+  right: 480px;
   top: 118px;
   margin: 0;
   padding: 0;
@@ -1015,7 +1015,7 @@ html, body, #root {
 .crypt-stage {
   position: absolute;
   left: 470px;
-  right: 420px;
+  right: 480px;
   top: 250px;
   bottom: 40px;
   display: flex;
@@ -1024,8 +1024,22 @@ html, body, #root {
 }
 .crypt-card { zoom: 1.55; }
 .crypt-monsters { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; max-width: 1000px; }
-.crypt-side { top: 250px; width: 360px; }
+.crypt-side { top: 250px; width: 420px; }
 .crypt-panel { display: flex; flex-direction: column; gap: 12px; }
 .crypt-panel .btn { align-self: flex-start; }
 .crypt-btns { display: flex; flex-direction: column; gap: 14px; }
-.crypt-checks { margin: 0; padding-left: 20px; font-family: var(--font-body); font-size: 20px; }
+
+.crypt-chip--more { --chip: #6b625a; min-width: 110px; border-style: dashed; }
+.crypt-summary { font-family: var(--font-body); font-size: 22px; }
+.pcheck { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.pcheck__row { opacity: 0; animation: pop 260ms ease-out forwards; }
+.pcheck__head { display: flex; align-items: center; gap: 8px; font-family: var(--font-body); font-size: 19px; }
+.pcheck__meta { margin-left: auto; font-size: 15px; color: #6b625a; }
+.pcheck .token { width: 40px; height: 36px; }
+.pcheck .check__tokens { gap: 8px; margin-top: 4px; }
+.pcheck__hits, .pcheck__pop { opacity: 0; animation: pop 260ms ease-out forwards; font-family: var(--font-title); font-size: 22px; letter-spacing: 1px; margin-left: 6px; }
+.pcheck__pop { font-family: var(--font-body); font-size: 18px; margin-left: 0; }
+.map-caption .pcheck__head b { display: inline; font-family: var(--font-body); font-weight: bold; font-size: 19px; letter-spacing: 0; text-transform: none; }
+.map-caption .pcheck span { display: inline; }
+.map-caption .pcheck .pcheck__meta { margin-left: auto; white-space: nowrap; font-size: 15px; }
+.map-caption .pcheck .pcheck__hits { font-family: var(--font-title); font-size: 22px; }

@@ -7,7 +7,7 @@ import { ATTR_LABEL, describeEvent, num } from './format';
 import { TOKEN_MS } from './playback';
 
 /** Marca dibujada a pincel: tilde para éxito, cruz para fallo. La tirada queda en el tooltip. */
-function TokenMark({ ok }: { ok: boolean }) {
+export function TokenMark({ ok }: { ok: boolean }) {
   return (
     <svg viewBox="0 0 24 24" width={26} height={26} aria-label={ok ? 'Éxito' : 'Fallo'}>
       {ok ? (
