@@ -11,7 +11,7 @@
 
 import { CURSES, TRAPS, TREASURE_BY_ID, TREASURES } from '../content/encounters';
 import { ATTACHMENTS, HERO_BY_ID, MONSTERS } from '../content/provisional';
-import { CM_EVENT_IDS, GENERIC_ZOMBIE, isCmSpawn, undeadId, type CmEventId } from '../content/cryptmaster';
+import { CM_EVENT_IDS, cmEntityId, GENERIC_ZOMBIE, isCmSpawn, undeadId, type CmEventId } from '../content/cryptmaster';
 import { derivedStat } from '../engine/modifiers';
 import { rollCheck, sumHits } from './checks';
 import { nextInt, pick, type RngState } from './rng';
@@ -211,6 +211,8 @@ export function openCrypt(s: SessionState, nodeId: string, count: number, pools?
   if (event) {
     crypt.event = event;
     crypt.announced = false;
+    // El evento queda visto en la Bitácora (se registra al salir con éxito, como el resto).
+    if (!next.discovered.includes(cmEntityId(event))) next = { ...next, discovered: [...next.discovered, cmEntityId(event)] };
   }
   if (event === 'jinx' && next.party.length > 0) {
     crypt.jinxed = pick(rng, next.party).heroId;

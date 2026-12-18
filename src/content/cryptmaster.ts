@@ -38,13 +38,20 @@ export interface CmEventDef {
   id: CmEventId;
   /** Número en la lista de Rodrigo. */
   number: number;
+  /** ID de entidad en la Bitácora y en lo descubierto de la Session. */
+  entityId: string;
   name: string;
   text: string;
+  /** Clave del emblema (art/cmEmblems.ts). */
+  icon: string;
   provisional: boolean;
 }
 
+/** ID de entidad de un Cryptmaster Event (Bitácora). */
+export const cmEntityId = (id: CmEventId) => `cm.${id}`;
+
 const e = (id: CmEventId, name: string, text: string): CmEventDef => ({
-  id, number: CM_EVENT_IDS.indexOf(id) + 1, name, text, provisional: true,
+  id, number: CM_EVENT_IDS.indexOf(id) + 1, entityId: cmEntityId(id), name, text, icon: `cm_${id}`, provisional: true,
 });
 
 export const CM_EVENTS: CmEventDef[] = [
@@ -75,6 +82,7 @@ export const CM_EVENTS: CmEventDef[] = [
 ];
 
 export const CM_EVENT_BY_ID = new Map(CM_EVENTS.map((x) => [x.id, x]));
+export const CM_EVENT_BY_ENTITY = new Map(CM_EVENTS.map((x) => [x.entityId, x]));
 
 /** Pasiva neutra de los Heroes levantados como Monster: pierden la suya. */
 export const UNDEAD_PASSIVE: PassiveDef = {
