@@ -22,6 +22,7 @@ import {
 } from '../domain/combat';
 import type { Unit } from '../domain/types';
 import { ActionPanel } from './ActionPanel';
+import { BagButton, BagPanel } from './BagPanel';
 import { CheckDisplay } from './CheckDisplay';
 import { describeEventParts, type LogPart } from './format';
 import { LogLine } from './LogLine';
@@ -63,6 +64,8 @@ const RETURN_DELAY_MS = 2200;
 /** Combate de la partida: la Party de la Session contra los Monsters dados. */
 export interface SessionCombat {
   heroes: Unit[];
+  /** Bag de la Party: se puede mirar durante el combate, pero no intercambiar. */
+  bag?: string[];
   monsters: string[];
   /** Cryptmaster Event de la Crypt y lo que agrega al combate. */
   setup?: CombatSetup;
@@ -85,6 +88,7 @@ const testCombat = (seed: number) => createCombat(seed, TEST_HEROES.map((h) => h
 export function CombatScreen({ onExit, session }: { onExit: () => void; session?: SessionCombat }) {
   const scale = useStageScale();
   const [seed, setSeed] = useState(newSeed);
+  const [bagOpen, setBagOpen] = useState(false);
   const [state, setState] = useState<CombatState>(() =>
     session ? createCombatWith(seed, session.heroes, session.monsters, session.setup) : testCombat(seed),
   );
@@ -292,6 +296,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
                 <ThreatIcon size={44} /> {session.threat}<small className="xp__max">/{MAX_THREAT}</small>
               </span>
             )}
+            {session?.bag && <BagButton count={session.bag.length} onClick={() => setBagOpen(true)} />}
             <span className="xp"><XpIcon size={44} /> {view.xp}</span>
             {!session && <button className="btn btn--small" onClick={onExit}>Menú</button>}
           </div>
@@ -371,6 +376,7 @@ export function CombatScreen({ onExit, session }: { onExit: () => void; session?
             </div>
           </div>
         )}
+        {bagOpen && session?.bag && <BagPanel session={{ bag: session.bag }} onClose={() => setBagOpen(false)} />}
       </div>
     </div>
   );

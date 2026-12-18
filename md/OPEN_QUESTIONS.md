@@ -21,7 +21,7 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Reactivación de Attachments**: "no se consumen al activar"; ¿pueden activarse en cada activación del Hero, o hay cooldown o límite por combate?
 - **Pasar activación**: ¿un Hero puede no hacer nada?
 - **Muerte antes de activar**: ¿un Monster o Hero muerto antes de su activación pierde su activación? ¿Se recalcula la alternancia M/H?
-- **Bag en combate**: ¿se puede intercambiar entre Bag y slots durante el combate?
+- **Bag en combate**: ¿se puede intercambiar entre Bag y slots durante el combate? Implementado (2026-12-18): la Bag se puede mirar en combate pero no intercambiar; fuera del combate sí.
 - **Starting Hero vs requisitos**: un Mage o Cleric aleatorio con Magic/Holiness N = 0 no podría usar su Starting Attachment. Restricción de contenido o regla.
 - **Capacidad de Attachments** "posiblemente vinculada a Level": ¿5 fijo para el prototipo?
 - **Compra con Time con Time = 1**: comprar puede llevar Time a 0 dentro del Hall. ¿Fracaso inmediato o se permite?
@@ -70,7 +70,7 @@ Surgen del diagrama y las respuestas de Rodrigo (GAME_RULES: Flujo de descenso).
 - ~~**Cryptmaster Events**: catálogo~~ (resuelto 2026-12-18: lista de 24 de Rodrigo; ver la sección propia abajo).
 - **Heal Party vs Level Up Hero**: ¿Heal Party cura del todo y quita Curses? ¿Level Up cuesta XP o es gratis? ¿Qué mejora el Level (pendiente desde antes)?
 - **Bank Treasure**: XP por Treasure (¿valor propio de cada uno?). ¿Un Treasure equipado ocupa slot y cuenta para el tope de 10 Attachments?
-- **Draw Card**: ¿cuál de los dos modos cuesta XP y cuál Time? Interpretación de trabajo: los de GAME_RULES (1 XP robar 1; 1 Time elegir entre 1–4).
+- ~~**Draw Card**: ¿cuál de los dos modos cuesta XP y cuál Time?~~ (resuelto 2026-12-18: 1 XP roba 1 al azar; 1 Time tira para ver 2–4 y elegir 1).
 - **Roca**: ~~huir de un combate~~ (resuelto 2026-12-18: no se puede huir de un combate). Sigue abierto: ¿volver al Inn sin haber terminado ninguna Crypt cuenta como "haber descendido"? Implementado: hoy volver del único combate de Descender quita la roca.
 - **Craven** (roster): su habilidad habla de huir del combate, lo que choca con la regla nueva. ¿Se reemplaza la habilidad?
 - **Time**: costo de Open Crypt, de seguir a la próxima y de volver al Inn (ya pendiente arriba).
@@ -122,3 +122,11 @@ Rodrigo pasó la lista de 24 eventos y pidió implementarlos. Lo implementado us
 - **Entrapment**: ¿el atrapado también queda fuera de las Traps? ¿Con un solo Hero no tiene efecto?
 - **Reanimation / Raise from the Dead**: XP de un Hero no-muerto (hoy 2) y si conserva su pasiva (hoy no). Generic Zombie: Stats provisionales.
 - **Advanced Tactics**: ¿el orden al azar es por turno (implementado) o se sortea al empezar la ronda y se muestra?
+
+## Compra de Attachments (2026-12-18)
+Lecturas de trabajo de Claude al implementar la compra en el Inn (GAME_RULES: Compra de Attachments y Bag). A confirmar.
+- **Cartas descartadas**: las no elegidas en la compra con Time ¿vuelven al mazo o se pierden en la Session? Implementado: se pierden (los Attachments son únicos y quedan Seen).
+- **Cancelar**: se puede cancelar al elegir el modo; una vez pagado, no (como el tablón).
+- **Dado 2–4**: uniforme (1/3 cada resultado).
+- **Sin lugar**: con la Bag llena y ningún Hero que pueda llevarlo, la compra queda bloqueada. ¿Debería poder descartarse algo para hacer lugar?
+- **Requisito**: se mira con los Stats modificados actuales (no los base) al equipar; qué pasa si después se pierde el requisito sigue pendiente.
