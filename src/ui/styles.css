@@ -133,6 +133,22 @@ html, body, #root {
   box-shadow: inset 0 0 0 2px var(--frame-ink), inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--frame-shade);
   clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px);
 }
+/* Distintivo de cartas creadas por Claude (DESIGN_DECISIONS 2026-12-18). */
+.claude-mark {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
+  z-index: 3;
+  pointer-events: auto;
+  filter: drop-shadow(0 0 0 var(--paper)) drop-shadow(0 0 1.5px var(--paper));
+}
+.claude-mark svg { display: block; }
+/* El nombre de la carta deja lugar al distintivo. */
+.shell--claude .card__name { max-width: calc(100% - 20px); }
+.shell--compact .claude-mark { width: 18px; height: 18px; top: 6px; right: 6px; }
+.entry__shell .claude-mark { width: 20px; height: 20px; top: 5px; right: 5px; }
 .ribbon {
   background: var(--ink);
   color: var(--paper);

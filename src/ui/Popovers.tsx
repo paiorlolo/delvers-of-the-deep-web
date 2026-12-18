@@ -1,6 +1,6 @@
 // Cartas y explicaciones que aparecen al pasar el mouse sobre un icono (ART_DIRECTION 2026-12-15).
 
-import { getAttachment, getPassive } from '../content/provisional';
+import { getAttachment, getPassive, isClaudeMade } from '../content/provisional';
 import { EmblemArt, EmblemIcon } from '../art/emblems';
 import { AttributeIcon } from '../art/Icons';
 import { ATTACHMENT_HUE, CREAM, HUES, type HueName } from '../art/palette';
@@ -14,7 +14,7 @@ export function AttachmentCard({ id }: { id: string }) {
   const def = getAttachment(id);
   const hue = ATTACHMENT_HUE[def.type]!;
   return (
-    <CardShell hue={hue} className="acard">
+    <CardShell hue={hue} className="acard" claudeMade={isClaudeMade(id)}>
       <div className="acard__art"><EmblemArt icon={def.icon} hue={hue} /></div>
       <div className="acard__title">{def.name}</div>
       <div className="acard__pill"><Pill>{TYPE_LABEL[def.type]} · Attachment</Pill></div>

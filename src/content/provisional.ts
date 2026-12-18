@@ -4,7 +4,7 @@
 import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '../domain/types';
 import { BESTIARY_MONSTERS, BESTIARY_PASSIVES } from './bestiary';
 import { DECK_ATTACHMENTS } from './decks';
-import { CURSE_BY_ID, TREASURE_BY_ID } from './encounters';
+import { CURSE_BY_ID, CURSES, TRAPS, TREASURE_BY_ID, TREASURES } from './encounters';
 import { GENERIC_ZOMBIE, UNDEAD_PASSIVE } from './cryptmaster';
 import { ROSTER_HEROES, ROSTER_PASSIVES } from './roster';
 
@@ -145,6 +145,19 @@ export const HERO_BY_ID = byId(HEROES);
 /** Incluye al Generic Zombie de Raise from the Dead, que no está en el bestiario. */
 export const MONSTER_BY_ID = byId([...MONSTERS, GENERIC_ZOMBIE]);
 export const PASSIVE_BY_ID = byId(PASSIVES);
+
+/**
+ * Entidades creadas por Claude (no sugeridas por Rodrigo): llevan un distintivo en la esquina de su carta
+ * (DESIGN_DECISIONS 2026-12-18). Quedan afuera los Heroes del roster (Excel de Rodrigo) y los Cryptmaster
+ * Events (lista de Rodrigo). Los Heroes levantados como Monster tampoco: son Heroes del roster.
+ */
+export const CLAUDE_MADE: ReadonlySet<string> = new Set(
+  [
+    ...TEST_HEROES, ...TEST_MONSTERS, ...BESTIARY_MONSTERS, GENERIC_ZOMBIE,
+    ...TEST_ATTACHMENTS, ...DECK_ATTACHMENTS, ...TRAPS, ...CURSES, ...TREASURES,
+  ].map((x) => x.id),
+);
+export const isClaudeMade = (id: string) => CLAUDE_MADE.has(id);
 
 export function getPassive(id: string): PassiveDef {
   const def = PASSIVE_BY_ID.get(id);
