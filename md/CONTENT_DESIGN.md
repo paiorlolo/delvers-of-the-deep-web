@@ -79,6 +79,111 @@ Rodrigo pidió 30 Monsters. Están en `src/content/bestiary.ts` (PROVISIONAL, si
 | Headless Knight | 6 | 3 | Reckless Charge |
 | Watcher | 3 | 2 | All-Seeing |
 
+### Traps, Curses y Treasures de prueba (2026-12-18)
+Rodrigo pidió 30 Traps, 30 Curses y 30 Treasures siguiendo los lineamientos de GAME_RULES. Están en `src/content/encounters.ts` (PROVISIONAL, sin balance). El texto de cada carta se deriva de sus datos. Solo son datos y cartas en la Bitácora: la resolución dentro de una Crypt todavía no está implementada. Cada uno tiene emblema propio (`src/art/encounterEmblems.ts`) y carta con el blockout de su tipo (`ui/EncounterCards.tsx`).
+- **Trap** (violeta): atributo del Check, cantidad de participantes (1–4), restricción de clase opcional ("solo Rogues", "sin Mages"), Target Number (2–6) que se alcanza sumando los éxitos de los participantes, XP (1–3, crece con el TN) y una **penalidad oculta** hasta después del Check. Penalidades: daño a cada participante (1–3), daño a toda la Party (1), un Modifier negativo a cada participante hasta volver al Inn, perder 1 Time o perder XP (2–3). Algunas combinan dos.
+- **Curse** (marrón): Target Number (2–6) del Holiness Check de toda la Party y XP (1–4) si se supera. Si fracasa, un Hero la recibe como Attachment negativo que ocupa un slot: −N o −Accuracy en uno o varios atributos, o −Max HP. Se quita al volver al Inn sin dar XP.
+- **Treasure** (dorado): XP al canjearlo (Bank, 2–6) y un efecto mientras está equipado (Rodrigo, 2026-12-18). El efecto usa piezas de Items: +N o +Accuracy, o curar al empezar la ronda o al morir un Monster. Cuanto mejor el efecto, menos XP: la elección entre canjear y equipar es la gracia.
+
+| Trap | Atributo | Participantes | TN | XP | Penalidad oculta (si fracasa) |
+|---|---|---|---|---|---|
+| Pit Trap | Skill | 2 | 3 | 2 | cada participante recibe 2 de daño |
+| Swinging Blade | Skill | 1 | 2 | 1 | cada participante recibe 2 de daño |
+| Poison Needle | Skill | 1 (solo Rogues) | 2 | 1 | cada participante recibe 1 de daño y cada participante tiene −1 Attack N hasta volver al Inn |
+| Collapsing Ceiling | Attack | 3 | 5 | 3 | toda la Party recibe 1 de daño |
+| Arcane Glyph | Magic | 2 | 3 | 2 | cada participante recibe 2 de daño |
+| Defiled Altar | Holiness | 2 | 3 | 2 | cada participante tiene −10% Accuracy de Holiness hasta volver al Inn |
+| Rolling Boulder | Attack | 2 | 4 | 2 | cada participante recibe 3 de daño |
+| Spiked Floor | Skill | 3 | 4 | 2 | cada participante recibe 1 de daño |
+| Gas Vent | Skill | 2 | 3 | 2 | toda la Party recibe 1 de daño |
+| Dart Wall | Skill | 1 | 3 | 2 | cada participante recibe 1 de daño y cada participante tiene −1 Skill N hasta volver al Inn |
+| Flooding Chamber | Attack | 4 | 6 | 3 | la Party pierde 1 Time |
+| Rune Lock | Magic | 1 (solo Mages) | 2 | 1 | la Party pierde 2 XP |
+| Haunted Mirror | Holiness | 1 | 2 | 1 | cada participante tiene −1 Holiness N hasta volver al Inn |
+| Bear Trap | Attack | 1 (sin Mages) | 2 | 1 | cada participante recibe 2 de daño |
+| Fire Jet | Skill | 2 | 4 | 2 | cada participante recibe 2 de daño |
+| Tripwire Alarm | Skill | 1 (solo Rogues) | 3 | 2 | la Party pierde 1 Time |
+| Crushing Walls | Attack | 3 | 5 | 3 | cada participante recibe 2 de daño |
+| Sealed Door | Attack | 2 (sin Mages, Clerics) | 3 | 2 | la Party pierde 1 Time |
+| Whispering Skull | Holiness | 2 | 4 | 2 | cada participante tiene −1 Magic N hasta volver al Inn |
+| Acid Drip | Skill | 2 | 3 | 2 | cada participante tiene −1 Attack N hasta volver al Inn |
+| Trapdoor Chute | Skill | 1 | 3 | 2 | cada participante recibe 3 de daño |
+| Binding Circle | Magic | 2 | 4 | 2 | cada participante tiene −1 Skill N hasta volver al Inn |
+| Wrathful Ward | Holiness | 3 (sin Rogues) | 5 | 3 | toda la Party recibe 1 de daño |
+| Spore Pod | Attack | 1 | 2 | 1 | toda la Party recibe 1 de daño |
+| Rusty Portcullis | Attack | 2 (solo Warriors) | 4 | 2 | cada participante recibe 2 de daño |
+| Shadow Snare | Magic | 1 | 3 | 2 | la Party pierde 3 XP |
+| Mirror Maze | Skill | 3 | 5 | 3 | la Party pierde 1 Time |
+| Bone Totem | Holiness | 1 (solo Clerics) | 3 | 2 | cada participante recibe 2 de daño |
+| Quicksand | Attack | 2 | 3 | 2 | cada participante tiene −10% Accuracy de Skill hasta volver al Inn y la Party pierde 1 Time |
+| Lightning Rod | Magic | 2 | 3 | 2 | toda la Party recibe 1 de daño |
+
+| Curse | TN | XP | Efecto |
+|---|---|---|---|
+| Curse of Weakness | 3 | 2 | −1 Attack N |
+| Clumsy Hands | 3 | 2 | −1 Skill N |
+| Hex of Silence | 3 | 2 | −1 Magic N |
+| Faithless | 3 | 2 | −1 Holiness N |
+| Withering | 3 | 2 | −1 Max HP |
+| Blurred Sight | 2 | 1 | −15% Accuracy de Attack |
+| Shaking Fingers | 2 | 1 | −15% Accuracy de Skill |
+| Muddled Mind | 2 | 1 | −15% Accuracy de Magic |
+| Seed of Doubt | 2 | 1 | −15% Accuracy de Holiness |
+| Leaden Limbs | 3 | 2 | −10% Accuracy de Attack y −10% Accuracy de Skill |
+| Mark of the Grave | 5 | 3 | −2 Max HP |
+| Bane of Ages | 3 | 2 | −5% Accuracy en todos los atributos |
+| Brittle Bones | 3 | 2 | −5% Accuracy de Attack y −1 Max HP |
+| Cowardice | 5 | 3 | −2 Attack N |
+| Fumbling | 4 | 2 | −1 Skill N y −10% Accuracy de Skill |
+| Spellrot | 4 | 2 | −1 Magic N y −10% Accuracy de Magic |
+| Mark of Heresy | 4 | 2 | −1 Holiness N y −10% Accuracy de Holiness |
+| Night Terrors | 3 | 2 | −10% Accuracy de Magic y −10% Accuracy de Holiness |
+| Rust Curse | 5 | 3 | −1 Attack N y −1 Skill N |
+| Hollow Soul | 5 | 3 | −1 Magic N y −1 Holiness N |
+| Leech Mark | 4 | 2 | −1 Holiness N y −1 Max HP |
+| Evil Eye | 3 | 2 | −20% Accuracy de Attack |
+| Tangled Fate | 3 | 2 | −20% Accuracy de Skill |
+| Ashen Tongue | 3 | 2 | −20% Accuracy de Magic |
+| Broken Vow | 3 | 2 | −20% Accuracy de Holiness |
+| Gnawing Hunger | 3 | 2 | −10% Accuracy de Skill y −1 Max HP |
+| Curse of the Deep | 6 | 4 | −1 N en todos los atributos |
+| Creeping Dread | 5 | 3 | −10% Accuracy en todos los atributos |
+| Lethargy | 4 | 2 | −1 Attack N y −10% Accuracy de Attack |
+| Deathly Pallor | 4 | 2 | −1 Magic N y −1 Max HP |
+
+| Treasure | XP | Efecto equipado |
+|---|---|---|
+| Golden Idol | 6 | +5% Accuracy de Holiness |
+| Jeweled Chalice | 5 | +1 Holiness N |
+| Silver Crown | 5 | +10% Accuracy de Magic |
+| Ruby Ring | 3 | +1 Attack N |
+| Sapphire Pendant | 3 | +1 Magic N |
+| Emerald Brooch | 3 | +1 Skill N |
+| Ancient Coin Purse | 4 | +5% Accuracy en todos los atributos |
+| Dragon Scale | 2 | al empezar cada ronda, el portador cura 1 HP |
+| Saint's Relic | 2 | cada vez que muere un Monster, cura 1 HP al Hero vivo con menos HP (empate: al azar) |
+| Pearl Necklace | 4 | +10% Accuracy de Holiness |
+| Crystal Skull | 3 | +15% Accuracy de Magic |
+| Gilded Gauntlet | 3 | +15% Accuracy de Attack |
+| Opal Earring | 4 | +10% Accuracy de Skill |
+| Ivory Dice | 2 | +10% Accuracy de Attack y +10% Accuracy de Skill |
+| Amber Amulet | 2 | +1 Holiness N y +5% Accuracy de Magic |
+| Jeweled Dagger | 3 | +1 Attack N y +5% Accuracy de Skill |
+| Royal Seal | 5 | +5% Accuracy de Attack y +5% Accuracy de Skill |
+| Obsidian Mirror | 3 | +1 Magic N y +5% Accuracy de Holiness |
+| Golden Fleece | 2 | al empezar cada ronda, cura 1 HP al Hero vivo con menos HP (empate: al azar) |
+| Moonstone | 4 | +10% Accuracy de Magic y +5% Accuracy de Holiness |
+| Silver Goblet | 5 | +5% Accuracy de Magic y +5% Accuracy de Holiness |
+| Platinum Bar | 6 | +5% Accuracy de Attack |
+| Crown Jewel | 6 | +5% Accuracy de Magic |
+| Ornate Scepter | 2 | +1 Magic N y +1 Holiness N |
+| Champion's Belt | 2 | +1 Attack N y +10% Accuracy de Attack |
+| Thieves' Hoard | 3 | +15% Accuracy de Skill |
+| Blessed Rosary | 3 | +15% Accuracy de Holiness |
+| Phoenix Feather | 2 | cada vez que muere un Monster, el portador cura 2 HP |
+| Star Sapphire | 3 | +10% Accuracy de Attack y +10% Accuracy de Magic |
+| Ancestral Medallion | 4 | +10% Accuracy de Attack y +5% Accuracy de Holiness |
+
 ### Micro-reglas de combate aprobadas (solo prototipo)
 1. Una unidad muerta pierde sus activaciones pendientes; la alternancia sigue entre las vivas.
 2. Los Monsters atacan al Hero vivo de menor Current HP y se activan en orden de aparición. Empate de menor HP: al azar (RNG seedable).

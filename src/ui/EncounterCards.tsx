@@ -1,0 +1,67 @@
+// Cartas de Trap (violeta), Curse (marrón) y Treasure (dorado) según los blockouts de ART_DIRECTION:
+// ilustración, título, EFFECT y un pie con lo que pide la regla (atributo, participantes, Target Number, XP).
+
+import type { ReactNode } from 'react';
+import { EmblemArt } from '../art/emblems';
+import { AttributeIcon, PartyIcon, XpIcon } from '../art/Icons';
+import type { HueName } from '../art/palette';
+import { CURSE_BY_ID, TRAP_BY_ID, TREASURE_BY_ID } from '../content/encounters';
+import { CardShell, Pill, Ribbon } from './CardShell';
+import { ATTR_LABEL } from './format';
+
+function Card({ hue, icon, name, kind, children, foot }: { hue: HueName; icon: string; name: string; kind: string; children: ReactNode; foot: ReactNode }) {
+  return (
+    <CardShell hue={hue} className="acard ecard">
+      <div className="acard__art"><EmblemArt icon={icon} hue={hue} /></div>
+      <div className="acard__title">{name}</div>
+      <div className="acard__pill"><Pill>{kind}</Pill></div>
+      <Ribbon>Effect</Ribbon>
+      <div className="effect">{children}</div>
+      <div className="mods ecard__foot">{foot}</div>
+    </CardShell>
+  );
+}
+
+const Xp = ({ xp }: { xp: number }) => (
+  <span className="mods__item" title={`${xp} XP`}><XpIcon size={24} />{xp}</span>
+);
+
+export function TrapCard({ id }: { id: string }) {
+  const t = TRAP_BY_ID.get(id)!;
+  return (
+    <Card hue="violet" icon={t.icon} name={t.name} kind="Trap" foot={<>
+      <span className="mods__item" title="Participantes"><PartyIcon size={24} />{t.participants}</span>
+      <span className="mods__item" title={`${ATTR_LABEL[t.attribute]} Check contra ${t.tn}`}><span className="attr-disc"><AttributeIcon attribute={t.attribute} size={20} /></span>TN {t.tn}</span>
+      <Xp xp={t.xp} />
+    </>}>
+      <p>{t.text}</p>
+      <p className="effect__note"><b>Penalidad oculta.</b> {t.penaltyText}</p>
+    </Card>
+  );
+}
+
+export function CurseCard({ id }: { id: string }) {
+  const c = CURSE_BY_ID.get(id)!;
+  return (
+    <Card hue="brown" icon={c.icon} name={c.name} kind="Curse" foot={<>
+      <span className="mods__item" title={`Holiness Check contra ${c.tn}`}><span className="attr-disc"><AttributeIcon attribute="holiness" size={20} /></span>TN {c.tn}</span>
+      <Xp xp={c.xp} />
+    </>}>
+      <p>{c.text}</p>
+    </Card>
+  );
+}
+
+export function TreasureCard({ id }: { id: string }) {
+  const t = TREASURE_BY_ID.get(id)!;
+  return (
+    <Card hue="gold" icon={t.icon} name={t.name} kind="Treasure" foot={<Xp xp={t.xp} />}>
+      <p>{t.text}</p>
+    </Card>
+  );
+}
+
+/** Ilustración (emblema) de una Trap, Curse o Treasure, o undefined si el ID no es de ninguno. */
+export function encounterIcon(id: string): string | undefined {
+  return (TRAP_BY_ID.get(id) ?? CURSE_BY_ID.get(id) ?? TREASURE_BY_ID.get(id))?.icon;
+}

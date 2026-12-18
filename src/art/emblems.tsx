@@ -8,6 +8,7 @@ import { HUES, type HueName } from './palette';
 import { blob, organic, stroke } from './shapes';
 import { BESTIARY_EMBLEMS } from './bestiaryEmblems';
 import { DECK_EMBLEMS } from './deckEmblems';
+import { ENCOUNTER_EMBLEMS } from './encounterEmblems';
 import { ROSTER_EMBLEMS } from './rosterEmblems';
 
 type Pt = [number, number];
@@ -131,6 +132,8 @@ export const EMBLEMS: Record<string, Part[]> = {
   ...ROSTER_EMBLEMS,
   // ---------- Mazos de prueba (2026-12-17) ----------
   ...DECK_EMBLEMS,
+  // ---------- Traps, Curses y Treasures de prueba (2026-12-18) ----------
+  ...ENCOUNTER_EMBLEMS,
   // ---------- Bestiario de prueba (2026-12-17) ----------
   ...BESTIARY_EMBLEMS,
 };

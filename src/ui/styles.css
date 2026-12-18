@@ -970,3 +970,6 @@ html, body, #root {
   .map-token { transition: none; }
 }
 .map-rest > svg { display: block; margin: 0 auto 22px; }
+
+/* Cartas de Trap, Curse y Treasure (2026-12-18) */
+.ecard__foot { margin-top: 10px; padding-top: 6px; border-top: 2px solid var(--ink); }

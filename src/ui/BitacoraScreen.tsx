@@ -19,6 +19,7 @@ import {
 } from '../domain/bitacora';
 import { heroUnit, monsterUnit } from '../domain/combat';
 import { CardShell, Pill, Ribbon } from './CardShell';
+import { CurseCard, TrapCard, TreasureCard, encounterIcon } from './EncounterCards';
 import { AttachmentCard } from './Popovers';
 import { Stage } from './Stage';
 import { UnitCard } from './UnitCard';
@@ -48,6 +49,8 @@ function EntryArt({ entry, silhouette }: { entry: CatalogEntry; silhouette: bool
   if (entry.category === 'monster') return <Portrait art={monsterUnit(entry.id).art} id={entry.id} silhouette={silhouette} />;
   const att = ATTACHMENT_BY_ID.get(entry.id);
   if (att) return <EmblemArt icon={att.icon} hue={ATTACHMENT_HUE[att.type]!} silhouette={silhouette} />;
+  const icon = encounterIcon(entry.id);
+  if (icon) return <EmblemArt icon={icon} hue={TAB_HUE[entry.category]} silhouette={silhouette} />;
   return null;
 }
 
@@ -83,6 +86,9 @@ function Detail({ entry, state }: { entry?: CatalogEntry; state: EntryState }) {
         </div>
       );
     }
+    if (entry.category === 'trap') return <div className="bita__card"><TrapCard id={entry.id} /></div>;
+    if (entry.category === 'curse') return <div className="bita__card"><CurseCard id={entry.id} /></div>;
+    if (entry.category === 'treasure') return <div className="bita__card"><TreasureCard id={entry.id} /></div>;
     return <div className="bita__card"><AttachmentCard id={entry.id} /></div>;
   }
   return (

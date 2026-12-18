@@ -232,3 +232,64 @@ export type DomainEvent =
   | { type: 'deathAverted'; uid: string; source: string }
   | { type: 'damagePrevented'; uid: string; amount: number; source: string }
   | { type: 'combatEnded'; outcome: 'victory' | 'defeat' };
+
+// ---------- Traps, Curses y Treasures (contenido de prueba, 2026-12-18) ----------
+// Solo datos: la resolución de cada Encounter dentro de una Crypt todavía no está implementada.
+
+/** Penalidad oculta de una Trap, aplicada si la Party no alcanza el Target Number. */
+export type TrapPenaltyDef =
+  /** Daño a cada participante o a toda la Party. */
+  | { kind: 'damage'; amount: number; to: 'participants' | 'party' }
+  /** Modifier negativo a cada participante hasta volver al Inn. */
+  | { kind: 'statPenalty'; attribute: Attribute; field: keyof Stat; value: number }
+  | { kind: 'loseTime'; amount: number }
+  | { kind: 'loseXp'; amount: number };
+
+export interface TrapDef {
+  id: string;
+  name: string;
+  /** Clave del emblema (ilustración de la carta). */
+  icon: string;
+  /** Texto visible antes del Check. */
+  text: string;
+  attribute: Attribute;
+  /** Cantidad de participantes (exacta o máxima: pendiente en OPEN_QUESTIONS). */
+  participants: number;
+  /** Restricción de clase opcional. */
+  restriction?: { only?: HeroClass[]; exclude?: HeroClass[] };
+  /** Target Number: la suma de éxitos de los participantes debe alcanzarlo. */
+  tn: number;
+  /** Penalidad oculta hasta después del Check (GAME_RULES). */
+  penalty: TrapPenaltyDef[];
+  penaltyText: string;
+  xp: number;
+  provisional: boolean;
+}
+
+export interface CurseDef {
+  id: string;
+  name: string;
+  icon: string;
+  text: string;
+  /** Target Number del Holiness Check de toda la Party. */
+  tn: number;
+  xp: number;
+  /** Efecto negativo mientras ocupa un slot del Hero. */
+  passives?: StatModifierDef[];
+  /** Max HP perdido mientras la lleva. */
+  maxHp?: number;
+  provisional: boolean;
+}
+
+export interface TreasureDef {
+  id: string;
+  name: string;
+  icon: string;
+  text: string;
+  /** XP al canjearlo (Bank), en la Crypt o en el Inn. */
+  xp: number;
+  /** Efecto mientras está equipado (Rodrigo, 2026-12-18). */
+  passives?: StatModifierDef[];
+  triggers?: TriggerDef[];
+  provisional: boolean;
+}
