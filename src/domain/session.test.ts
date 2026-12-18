@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ATTACHMENT_BY_ID, ATTACHMENTS, HEROES, MONSTERS } from '../content/provisional';
 import { BITACORA_CATEGORIES, catalog, emptyBitacora, markRegistered, markSeen, parseBitacora, revealedBitacora, stateOf } from './bitacora';
-import { buyTime, canBuyTime, createSession, descendBlocker, ENCOUNTER_SIZE, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
+import { MAX_THREAT, buyTime, dismissRockNotice, exitBlocker, canBuyTime, createSession, descendBlocker, ENCOUNTER_SIZE, returnFromCombat, startDescent, MAX_TIME, newDiscoveries, partyAttachmentCount, partyUnits, STARTING_TIME, STARTING_XP } from './session';
 import { loadBitacora, saveBitacora } from '../infra/storage';
 import { createCombatWith } from './combat';
 
@@ -127,6 +127,41 @@ describe('Descender (provisional: Encounter de 3 Monsters al azar)', () => {
     expect(back.party.map((m) => m.heroId)).toEqual([s.party[0]!.heroId]);
     expect(back.party[0]!.hp).toBe(partyUnits(back)[0]!.maxHp);
     expect(back.party[0]!.attachments).toEqual(s.party[0]!.attachments);
+  });
+});
+
+describe('Roca en la puerta de salida', () => {
+  it('bloquea la salida al empezar y se va al volver del primer descenso, con aviso una sola vez', () => {
+    const s = createSession(4);
+    expect(s.exitBlocked).toBe(true);
+    expect(exitBlocker(s)).not.toBe('');
+    expect(s.rockGoneNotice).toBeUndefined();
+    const c = createCombatWith(1, partyUnits(s), ['mon.test.ghoul']);
+    const back = returnFromCombat(s, c);
+    expect(back.exitBlocked).toBe(false);
+    expect(exitBlocker(back)).toBe('');
+    expect(back.rockGoneNotice).toBe(true);
+    const seen = dismissRockNotice(back);
+    expect(seen.rockGoneNotice).toBeUndefined();
+    // Volver otra vez no repite el aviso.
+    const again = returnFromCombat(seen, createCombatWith(2, partyUnits(seen), ['mon.test.ghoul']));
+    expect(again.exitBlocked).toBe(false);
+    expect(again.rockGoneNotice).toBeUndefined();
+  });
+
+  it('descender sin volver no quita la roca', () => {
+    expect(startDescent(createSession(4)).session.exitBlocked).toBe(true);
+  });
+});
+
+describe('Threat level', () => {
+  it('empieza en 0, sube 1 por Crypt terminada hasta el máximo y se conserva al volver', () => {
+    let s = createSession(4);
+    expect(s.threat).toBe(0);
+    for (let i = 1; i <= MAX_THREAT + 2; i++) {
+      s = returnFromCombat(s, createCombatWith(i, partyUnits(s), ['mon.test.ghoul']));
+      expect(s.threat).toBe(Math.min(i, MAX_THREAT));
+    }
   });
 });
 

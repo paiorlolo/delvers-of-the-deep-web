@@ -156,6 +156,33 @@ function ExitDoor({ open }: { open: number }) {
   );
 }
 
+/**
+ * Roca que atasca la puerta de salida al empezar la partida (Rodrigo, 2026-12-18): se va recién
+ * después de descender al menos una vez y volver al Hall.
+ */
+function Boulder() {
+  const cx = 960;
+  const INK = '#11171a';
+  return (
+    <g className="door__rock">
+      {/* Sombra en el suelo */}
+      <path d={blob(cx + 10, FL + 14, 230, 26, 640, 0.08)} fill={INK} opacity={0.55} />
+      {/* Piedras sueltas alrededor */}
+      <path d={blob(cx - 205, FL - 8, 48, 34, 641, 0.18)} fill={ROCK} stroke={INK} strokeWidth={5} />
+      <path d={blob(cx + 214, FL - 4, 40, 28, 642, 0.2)} fill={ROCK_LIGHT} stroke={INK} strokeWidth={5} />
+      <path d={blob(cx + 160, FL + 2, 26, 18, 643, 0.2)} fill={ROCK} stroke={INK} strokeWidth={4} />
+      {/* La roca */}
+      <path d={blob(cx, FL - 125, 205, 150, 644, 0.1)} fill={ROCK_LIGHT} stroke={INK} strokeWidth={6} />
+      <path d={blob(cx + 40, FL - 92, 160, 108, 645, 0.12)} fill={ROCK} />
+      <path d={blob(cx - 70, FL - 200, 70, 36, 646, 0.15)} fill="#4b5a62" />
+      {/* Grietas */}
+      <path d={stroke([[cx - 40, FL - 265], [cx - 20, FL - 210], [cx - 48, FL - 170], [cx - 30, FL - 120]])} stroke={INK} strokeWidth={5} fill="none" />
+      <path d={stroke([[cx + 120, FL - 180], [cx + 90, FL - 140], [cx + 110, FL - 96]])} stroke={INK} strokeWidth={4} fill="none" />
+      <path d={stroke([[cx - 150, FL - 70], [cx - 110, FL - 52]])} stroke={INK} strokeWidth={4} fill="none" />
+    </g>
+  );
+}
+
 /** Manivela de la puerta: rueda dentada con mango; gira al canjear XP por Time. */
 function Crank({ turns }: { turns: number }) {
   const cx = 1240;
@@ -384,6 +411,8 @@ function MapTable() {
 export interface HallSceneProps {
   /** Fracción de apertura de la puerta (0 cerrada, 1 abierta): Time / Time máximo. */
   doorOpen: number;
+  /** Una roca tapa la puerta de salida (no se puede salir todavía). */
+  exitBlocked: boolean;
   /** Cambia cada vez que se gira la manivela, para reiniciar la animación. */
   crankTurns: number;
   enabled: Record<HallAction, boolean>;
@@ -392,7 +421,7 @@ export interface HallSceneProps {
   onHover: (a: HallAction | null) => void;
 }
 
-export function HallScene({ doorOpen, crankTurns, enabled, labels, onAction, onHover }: HallSceneProps) {
+export function HallScene({ doorOpen, exitBlocked, crankTurns, enabled, labels, onAction, onHover }: HallSceneProps) {
   const o = (action: HallAction, hit: Pt[], children: ReactNode, place?: ObjProps['place']) => (
     <Obj action={action} label={labels[action]} enabled={enabled[action]} hit={hit} place={place} onAction={onAction} onHover={onHover}>
       {children}
@@ -404,7 +433,7 @@ export function HallScene({ doorOpen, crankTurns, enabled, labels, onAction, onH
       {o('recruit', quad(60, 195, 330, 465), <Corkboard />)}
       {o('deck-item', quad(325, 495, 515, FL + 20), <Chest />, { cx: 420, k: 1.2, dx: -60 })}
       {o('descend', quad(460, 270, 730, FL + 150), <Stairs />)}
-      {o('exit', quad(760, 130, 1160, FL + 10), <ExitDoor open={doorOpen} />)}
+      {o('exit', quad(760, 130, 1160, FL + 10), <><ExitDoor open={doorOpen} />{exitBlocked && <Boulder />}</>)}
       {o('crank', quad(1186, 450, 1310, 620), <Crank turns={crankTurns} />)}
       {o('deck-spell', quad(1285, 440, 1432, FL + 16), <Lectern />, { cx: 1356, k: 1.3 })}
       {o('deck-prayer', quad(1460, 340, 1680, FL + 16), <Altar />, { cx: 1570, k: 1.1 })}

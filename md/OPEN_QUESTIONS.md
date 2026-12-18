@@ -7,8 +7,8 @@ No resolver silenciosamente. Priorizar las que bloqueen la siguiente implementac
 - Equipamiento: timing de intercambio, capacidad llena, Curse obligatoria sin slot, Treasure ocupa slot o no, Bag llena, requisitos por Stats base o modificados y pérdida de requisito.
 - Combate: AI/orden de Monsters, acciones especiales, activación de muertos, pasar turno, timing y asignación de resultados, duración/stacking de efectos.
 - Traps: cantidad exacta vs máxima de participantes, falta de elegibles, penalidades y XP; Curses: recompensas y efectos.
-- Treasures: valores, canje, descarte. Curación al Hall: confirmar recuperación total.
-- Bitácora: qué significa visto (ofertas no elegidas, contenido no resuelto), rareza, desbloqueos, anti-farming, exclusividad por Depth. Guardado/reanudación de Session y política de reset.
+- Treasures: valores, canje, descarte. ~~Curación al Hall: confirmar recuperación total~~ (resuelto 2026-12-18: cura total y quita Curses sin XP).
+- Bitácora: qué significa visto (ofertas no elegidas, contenido no resuelto), rareza, desbloqueos, anti-farming (parcial 2026-12-18: roca en la puerta hasta el primer descenso), exclusividad por Depth. Guardado/reanudación de Session y política de reset.
 - Catálogo de contenido, balance, stack, nomenclatura definitiva y assets.
 
 ## Detectadas en revisión del 2026-12-15 (Claude)
@@ -37,7 +37,7 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - ~~Attachment inicial: fijo o aleatorio~~: resuelta el 2026-12-15, se sortea por tipo (ver DESIGN_DECISIONS).
 - **¿El Hero inicial cuenta como visto?** Implementado provisionalmente: al empezar la partida, el Hero inicial y su Attachment quedan Seen en la Bitácora. Forma parte de "qué significa visto".
 - **¿Qué muestra una entrada Seen?** Implementado: silueta y nombre; sin Stats ni efecto. ¿Se oculta también el nombre?
-- **Entrada de la cueva vs Hall**: desde el 2026-12-17 la entrada reúne las acciones del Hall (reclutar, comprar, canjear Time, descender, salir). Interpretación de trabajo: la entrada **es** el Hall; confirmar. Entrenar todavía no tiene objeto en la escena.
+- ~~**Entrada de la cueva vs Hall**~~ (resuelto 2026-12-18: la entrada es el Hall, que el diagrama llama Inn). Desde el 2026-12-17 la entrada reúne las acciones del Hall (reclutar, comprar, canjear Time, descender, salir). Interpretación de trabajo: la entrada **es** el Hall; confirmar. Entrenar todavía no tiene objeto en la escena.
 
 ## Barra de la entrada (2026-12-17)
 - **Máximo 10 Attachments vs capacidades anteriores**: con 5 slots por Hero y Bag de 3, 5 Heroes llegarían a 28. ¿El tope de 10 reemplaza a la Bag de 3 o conviven (la Bag sigue limitada a 3 dentro del total)? ¿Qué pasa al llegar a 10 con un Treasure o una Curse obligatoria (¿las Curses cuentan para el tope?)?
@@ -63,3 +63,14 @@ Contradicciones o ambigüedades encontradas al cruzar documentos. Ninguna está 
 - **Heroes de prueba en el pool**: siguen junto al roster (Warrior, Rogue, Mage, Cleric). ¿Se quitan del pool de Nueva partida?
 - **Balance**: con HP 2–5 un Hero solo contra el Encounter de prueba (Ghoul 5 HP, Skeleton y Crypt Rat) suele caer rápido.
 - **Interpretaciones de trabajo**: Lone Zealot cuenta solo a los Heroes vivos del combate; Ward of Faith tira por cada daño recibido, también para Ansel; Second Breath se puede repetir en cada caída; Quickcast da la acción extra solo si la acción fue un Spell.
+
+## Flujo de descenso (2026-12-18)
+Surgen del diagrama y las respuestas de Rodrigo (GAME_RULES: Flujo de descenso). Ninguna está resuelta.
+- ~~**Threat entre descensos**~~ (resuelto 2026-12-18: se conserva al volver al Inn). Cryptmaster Roll antes de cada Crypt, también la primera de cada descenso (resuelto 2026-12-18).
+- **Cryptmaster Events**: catálogo, duración (¿solo esa Crypt?) y si se muestran antes de entrar.
+- **Heal Party vs Level Up Hero**: ¿Heal Party cura del todo y quita Curses? ¿Level Up cuesta XP o es gratis? ¿Qué mejora el Level (pendiente desde antes)?
+- **Bank Treasure**: XP por Treasure (¿valor propio de cada uno?). ¿Un Treasure equipado ocupa slot y cuenta para el tope de 10 Attachments?
+- **Draw Card**: ¿cuál de los dos modos cuesta XP y cuál Time? Interpretación de trabajo: los de GAME_RULES (1 XP robar 1; 1 Time elegir entre 1–4).
+- **Roca**: ~~huir de un combate~~ (resuelto 2026-12-18: no se puede huir de un combate). Sigue abierto: ¿volver al Inn sin haber terminado ninguna Crypt cuenta como "haber descendido"? Implementado: hoy volver del único combate de Descender quita la roca.
+- **Craven** (roster): su habilidad habla de huir del combate, lo que choca con la regla nueva. ¿Se reemplaza la habilidad?
+- **Time**: costo de Open Crypt, de seguir a la próxima y de volver al Inn (ya pendiente arriba).

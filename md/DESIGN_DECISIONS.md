@@ -53,3 +53,16 @@ Decisiones de diciembre 2026 prevalecen sobre conversaciones anteriores. Godot r
 - **Multiclase**: cada Hero tiene una sola clase, la de su atributo más alto.
 - **Zartoch**: queda uno solo y su habilidad se reemplaza (Coven, propuesta de Claude).
 - **Habilidades sin equivalente**: las que dependen de Move, acciones "Turn", reclutamiento, cartas del Inn o de Decks, CM u otros jugadores quedan con el texto del Excel y sin implementación, con una nota. Se resolverán más adelante.
+
+## 2026-12-18 — flujo de descenso y salida (Rodrigo)
+- **Roca en la puerta de salida**: al empezar la partida la puerta está atascada por una roca y no se puede salir. Se va al volver al Hall después de haber descendido al menos una vez, con un mensaje que avisa que ya se puede salir o seguir descendiendo. Motivo: sin esto se podía crear una partida y salir enseguida, registrando el Hero inicial y su Attachment, y farmear así todo el roster y los mazos.
+- **Terminología**: en el diagrama de Rodrigo, Inn = Hall (la entrada de la cueva), Tomb = la cueva y Crypt = Room. Confirma que la entrada de la cueva es el Hall.
+- **Flujo de una Crypt**: Curses → Traps → Monsters → Treasures → Heal Party o Level Up Hero (uno de los dos) → Preparation Phase (reacomodar equipamiento) → seguir o volver al Inn. Detalle en GAME_RULES (Flujo de descenso).
+- **Threat y Cryptmaster Event**: Threat 0–5, +1 por Crypt terminada; probabilidad T/5 de evento antes de la Crypt siguiente; tras un evento vuelve a 0. Se conserva al volver al Inn. La tirada se hace antes de cada Crypt, incluida la primera de cada descenso (la primera de la partida nunca dispara). Los eventos perjudican a la Party y cambian la dinámica de toda la Room.
+- **Bank Treasure** = canjear el Treasure por XP en el momento (en la Crypt o en el Inn). **Equip Treasure** = equiparlo a un Hero o guardarlo en la Bag.
+- **Draw Card**: dos modos, elegir 1 entre 1–4 cartas sorteadas o robar 1 directamente.
+- **Vuelta al Inn**: cura total y elimina Curses automáticamente, sin XP por las Curses.
+- **Muerte total**: termina la partida; nada queda descubierto (Registered), lo visto queda Seen.
+- **Threat en pantalla**: la barra superior del Inn (entrada de la cueva) y de la Crypt (combate) muestra el Threat actual/5 con un ojo rojo (icono propuesto por Claude).
+- **Sin huida**: no se puede huir de un combate.
+- Todo lo anterior salvo la roca queda **documentado, no implementado**; se consulta antes de implementar cada parte.
