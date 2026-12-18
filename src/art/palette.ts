@@ -43,6 +43,8 @@ export const ATTACHMENT_HUE: Record<string, HueName> = {
   tactic: 'green',
   spell: 'red',
   prayer: 'blue',
+  curse: 'brown',
+  treasure: 'gold',
 };
 
 /** Atributos alineados con la identidad de clase. */

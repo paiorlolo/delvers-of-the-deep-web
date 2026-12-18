@@ -7,7 +7,7 @@ import { ATTACHMENT_HUE, CREAM, HUES, type HueName } from '../art/palette';
 import { CardShell, Pill, Ribbon } from './CardShell';
 import { ATTR_LABEL } from './format';
 
-const TYPE_LABEL = { item: 'Item', tactic: 'Tactic', spell: 'Spell', prayer: 'Prayer' } as const;
+const TYPE_LABEL = { item: 'Item', tactic: 'Tactic', spell: 'Spell', prayer: 'Prayer', curse: 'Curse', treasure: 'Treasure' } as const;
 
 /** Carta completa de un Attachment (blockout de Attachment). */
 export function AttachmentCard({ id }: { id: string }) {

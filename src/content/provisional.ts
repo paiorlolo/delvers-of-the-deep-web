@@ -4,6 +4,7 @@
 import type { AttachmentDef, HeroDef, MonsterDef, PassiveDef, StatBlock } from '../domain/types';
 import { BESTIARY_MONSTERS, BESTIARY_PASSIVES } from './bestiary';
 import { DECK_ATTACHMENTS } from './decks';
+import { CURSE_BY_ID, TREASURE_BY_ID } from './encounters';
 import { ROSTER_HEROES, ROSTER_PASSIVES } from './roster';
 
 const s = (
@@ -149,8 +150,26 @@ export function getPassive(id: string): PassiveDef {
   return def;
 }
 
+/**
+ * Curses y Treasures ocupan slots como un Attachment (GAME_RULES: Exploration): se adaptan una vez
+ * para que el motor los lea igual (pasivas, Triggers y Max HP).
+ */
+const SLOT_EXTRAS = new Map<string, AttachmentDef>([
+  ...[...CURSE_BY_ID.values()].map((c): [string, AttachmentDef] => [c.id, {
+    id: c.id, name: c.name, type: 'curse', icon: c.icon, provisional: c.provisional,
+    text: `Mientras la lleva: ${c.text.split(': ').slice(1).join(': ')} Se quita al volver al Inn.`,
+    ...(c.passives && { passives: c.passives }),
+    ...(c.maxHp && { maxHp: c.maxHp }),
+  }]),
+  ...[...TREASURE_BY_ID.values()].map((t): [string, AttachmentDef] => [t.id, {
+    id: t.id, name: t.name, type: 'treasure', icon: t.icon, provisional: t.provisional, text: t.text,
+    ...(t.passives && { passives: t.passives }),
+    ...(t.triggers && { triggers: t.triggers }),
+  }]),
+]);
+
 export function getAttachment(id: string): AttachmentDef {
-  const def = ATTACHMENT_BY_ID.get(id);
+  const def = ATTACHMENT_BY_ID.get(id) ?? SLOT_EXTRAS.get(id);
   if (!def) throw new Error(`Attachment desconocido: ${id}`);
   return def;
 }

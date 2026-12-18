@@ -978,3 +978,54 @@ html, body, #root {
 
 /* Cartas de Trap, Curse y Treasure (2026-12-18) */
 .ecard__foot { margin-top: 10px; padding-top: 6px; border-top: 2px solid var(--ink); }
+
+/* ---------- Crypt con Encounters aleatorios (2026-12-18) ---------- */
+.crypt-party .card.is-selected { transform: translateX(22px); }
+.crypt-party .card.is-target { cursor: pointer; }
+.crypt-party .card.is-target:not(.is-selected):hover { transform: translateX(10px); }
+.crypt-track {
+  position: absolute;
+  left: 470px;
+  right: 420px;
+  top: 118px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+}
+.crypt-chip {
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 6px 12px 8px;
+  background: var(--mass);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 3px var(--chip), 5px 5px 0 var(--offset);
+  color: var(--muted);
+}
+.crypt-chip__kind { font-family: var(--font-title); font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--chip); }
+.crypt-chip__body { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.crypt-chip__name { font-family: var(--font-body); font-size: 18px; color: var(--cream); }
+.crypt-chip.is-done { opacity: 0.45; }
+.crypt-chip.is-now { background: var(--paper); transform: translateY(-4px); }
+.crypt-chip.is-now .crypt-chip__name { color: var(--ink); }
+.crypt-stage {
+  position: absolute;
+  left: 470px;
+  right: 420px;
+  top: 250px;
+  bottom: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.crypt-card { zoom: 1.55; }
+.crypt-monsters { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; max-width: 1000px; }
+.crypt-side { top: 250px; width: 360px; }
+.crypt-panel { display: flex; flex-direction: column; gap: 12px; }
+.crypt-panel .btn { align-self: flex-start; }
+.crypt-btns { display: flex; flex-direction: column; gap: 14px; }
+.crypt-checks { margin: 0; padding-left: 20px; font-family: var(--font-body); font-size: 20px; }

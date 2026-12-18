@@ -80,7 +80,7 @@ Prototipo de la propuesta de Rodrigo. Ninguna está resuelta; el prototipo usa l
 - **¿Reemplaza a la secuencia lineal de Rooms?** Y si es así, ¿Heal Party / Level Up dejan de ser una elección después de cada Crypt (diagrama) y pasan a ser solo lugares del mapa?
 - **Volver al Inn**: ¿solo desde un lugar de Regreso al Inn (prototipo) o también desde la Preparation Phase de cualquier Crypt (diagrama)?
 - **Volver a descender**: ¿la Party sigue desde donde volvió al Inn (prototipo) o empieza un mapa nuevo desde arriba? ¿Qué pasa con Depth?
-- ~~**Depth vs fila del mapa**: ¿la cantidad de Encounters de una Crypt crece con la fila?~~ (resuelto 2026-12-18: sí, rango que sube al bajar). Abiertas: cada cuántas filas sube el rango (hoy 3), si tiene techo, y la composición (qué Encounters son Curses, Traps, Monsters o Treasures; hoy todos Monsters). ¿Se muestra solo el total o también el tipo?
+- ~~**Depth vs fila del mapa**: ¿la cantidad de Encounters de una Crypt crece con la fila?~~ (resuelto 2026-12-18: sí, rango que sube al bajar). Abiertas: cada cuántas filas sube el rango (hoy 3) y si tiene techo. ~~Composición~~ (resuelto 2026-12-18: al azar; ver Crypts con Encounters aleatorios). ¿Se muestra en el mapa solo el total o también el tipo?
 - **Pasadizos**: frecuencia (hoy 30 % de las filas desde la fila 3) y si el atajo tiene algún costo o riesgo.
 - **Información visible**: ¿se ve antes de entrar qué Encounters tiene una Crypt? ¿El Cryptmaster Event se anuncia en el mapa?
 - **Mezcla de lugares**: frecuencia de cada tipo (hoy ~55 % Crypts y 15 % de cada descanso), si dos descansos pueden ir seguidos (hoy no) y desde qué fila aparece el Inn (hoy 3).
@@ -96,3 +96,12 @@ Contenido provisional (CONTENT_DESIGN). Ninguna está resuelta; el contenido usa
 - **Penalidades de Trap**: se usaron daño, Modifier negativo hasta volver al Inn, perder Time y perder XP. ¿Perder XP puede dejar la Party en negativo? ¿Perder Time puede llevarlo a 0 (fracaso)?
 - **Curses**: efectos solo de Stats y Max HP. ¿Quién elige qué Hero recibe la Curse (jugador o azar)? ¿Hay otra forma de quitarla, que sí dé su XP? ("no ganan su xp eliminándolas de esta forma" sugiere que sí.)
 - **Valores**: TN, XP y efectos son una primera pasada sin balance.
+
+## Crypts con Encounters aleatorios (2026-12-18)
+Rodrigo pidió que cada Encounter de una Crypt sea al azar Monster, Trap, Curse o Treasure, resuelto en orden, y que el Threat suba 1 por Crypt. Lo implementado usa estas interpretaciones de trabajo (GAME_RULES: Crypt con Encounters aleatorios). Ninguna está confirmada.
+- **Pesos del sorteo**: hoy 25 % cada tipo. ¿Más Monsters que el resto? ¿Puede haber Crypts sin Monsters?
+- **Qué se ve antes**: hoy la tira muestra el tipo de cada Encounter desde que se entra y el contenido se revela al llegar a él.
+- **Curse**: elige el jugador quién la recibe; se asigna aunque el Hero no tenga slots libres; ¿cuenta para el tope de 10 Attachments? (hoy sí cuenta en el contador, pero no impide recibirla).
+- **Trap**: "hasta N" participantes; sin elegibles fracasa sola; perder Time no baja de 1 (evita el fracaso por Time, pendiente); habilidades de combate (p. ej. esquivar la muerte) no actúan en Traps.
+- **Treasure**: ocupa slot y cuenta para el tope de 10; desde la Bag no tiene efecto. Bank en el Inn todavía no está implementado.
+- **Threat**: sigue con tope 5 y sin Cryptmaster Roll, así que no baja.
