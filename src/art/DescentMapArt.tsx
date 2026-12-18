@@ -14,11 +14,11 @@ export const MAP_W = 1100;
 export const STAIRS_H = 340;
 export const ROW_H = 190;
 /** Separación horizontal entre nodos vecinos de una fila. */
-export const COL_W = 210;
+export const COL_W = 300;
 export const NODE_R = 48;
 
 /** Centro de un nodo sin el corrimiento visual: sirve para centrar la cámara. */
-export const laneX = (n: { i: number; row: number }) => MAP_W / 2 + (n.i - n.row / 2) * COL_W;
+export const laneX = (n: { i: number; row: number }) => MAP_W / 2 + (n.i - 1) * COL_W;
 
 /** Centro de un nodo en el mundo del mapa (la escalera está centrada en MAP_W / 2). */
 export const nodeXY = (n: { i: number; row: number; jitter: [number, number] }): Pt => [

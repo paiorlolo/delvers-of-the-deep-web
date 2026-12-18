@@ -39,7 +39,7 @@ Documentado a partir del diagrama de Rodrigo; **todavía no implementado** (salv
 ## Mapa de descenso (PROTOTIPO, Rodrigo 2026-12-18)
 Propuesta de Rodrigo para ver cómo queda; **no reemplaza todavía** la "Secuencia lineal de Rooms" de Exploration ni el paso Heal Party / Level Up del Flujo de descenso hasta que Rodrigo lo confirme (OPEN_QUESTIONS: Mapa de descenso).
 - Al descender, la Party baja por una escalera desde el Inn y aparece arriba de un mapa que se recorre hacia abajo y **no tiene fin**.
-- **Siempre bifurca**: cada lugar tiene dos salidas hacia abajo. Dos caminos vecinos pueden volver a juntarse.
-- **Al resolver un lugar se abren sus salidas** y se elige una. Lo que queda en otra rama ya no se puede alcanzar.
+- **2 o 3 opciones por paso** (Rodrigo, 2026-12-18: el mapa no debe crecer exponencialmente): tres carriles fijos con 3 lugares por fila. Un lugar de un costado sale a 2 lugares de abajo (su carril y el del medio); el del medio y el pie de la escalera, a los 3. Los caminos se cruzan y se vuelven a juntar.
+- **Al resolver un lugar se abren sus salidas** y se elige una. Como cada paso se corre como mucho un carril, lo que queda lejos del camino elegido ya no se puede alcanzar.
 - **Lugares**: Crypt (Room: Curses → Traps → todos los Monsters juntos → Treasures; en el prototipo solo Monsters), Regreso al Inn, Fuente de curación (Heal Party) y Subir de nivel (Level Up Hero).
 - Interpretaciones de trabajo del prototipo (Claude, a confirmar): ganar una Crypt no cura (el HP se conserva entre Crypts); la Fuente de curación cura todo el HP; Subir de nivel no tiene efecto mientras las reglas de Level estén pendientes; en un Regreso al Inn se elige volver o seguir bajando; al volver a descender, la Party sigue desde el lugar donde volvió al Inn; mover por el mapa no cuesta Time; las dos primeras filas son Crypts, el Inn aparece desde la fila 3, un lugar de descanso siempre lleva a Crypts y cerca de la mitad de los lugares son Crypts.

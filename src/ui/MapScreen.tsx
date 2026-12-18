@@ -7,11 +7,11 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 /** Filas que se dibujan debajo de la Party. */
 const LOOKAHEAD = 6;
-import { COL_W, laneX, MAP_BG, MAP_W, MapCave, MapStairs, NODE_HUE, NODE_R, NodeGlyph, nodeXY, PartyToken, ROW_H, STAIRS_H, trailPath } from '../art/DescentMapArt';
+import { MAP_BG, MAP_W, MapCave, MapStairs, NODE_HUE, NODE_R, NodeGlyph, nodeXY, PartyToken, ROW_H, STAIRS_H, trailPath } from '../art/DescentMapArt';
 import { CLASS_HUE, HUES } from '../art/palette';
 import { HEROES } from '../content/provisional';
 import type { Bitacora } from '../domain/bitacora';
-import { currentNode, findNode, isReachable, mapDepth, nodeAt, openExits, type DescentMap, type MapNode, type MapNodeKind } from '../domain/descentMap';
+import { currentNode, findNode, isReachable, LANES, mapDepth, nodeAt, openExits, type DescentMap, type MapNode, type MapNodeKind } from '../domain/descentMap';
 import { ENCOUNTER_SIZE, partyUnits, type SessionState } from '../domain/session';
 import { SessionStats } from './SessionStats';
 import { Stage } from './Stage';
@@ -27,7 +27,7 @@ interface Props {
 }
 
 const KIND_INFO: Record<MapNodeKind, { title: string; text: string }> = {
-  start: { title: 'Pie de la escalera', text: 'Por acá se baja desde el Inn. Elegí uno de los dos caminos.' },
+  start: { title: 'Pie de la escalera', text: 'Por acá se baja desde el Inn. Elegí uno de los tres caminos.' },
   crypt: {
     title: 'Crypt',
     text: `Una habitación: se enfrentan en orden Curses, Traps, todos los Monsters juntos y al final Treasures. En el prototipo solo hay Monsters: ${ENCOUNTER_SIZE} que todavía no enfrentaste.`,
@@ -77,20 +77,13 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
   const stateOf = (n: MapNode): NodeState =>
     n.id === map.current ? 'current' : open.has(n.id) ? 'open' : walked.has(n.id) ? 'visited' : isReachable(map, n.id) ? 'ahead' : 'closed';
 
-  // Cámara: sigue a la Party en horizontal; solo se dibujan los nodos cercanos.
-  const camX = laneX(here);
+  // Tres carriles fijos: se dibujan todas las filas hasta LOOKAHEAD debajo de la Party.
   const lastRow = here.row + LOOKAHEAD;
   const nodes = useMemo(() => {
-    const out: MapNode[] = [];
-    const half = MAP_W / 2 + COL_W;
-    for (let r = 0; r <= lastRow; r++) {
-      for (let i = 0; i <= r; i++) {
-        const x = MAP_W / 2 + (i - r / 2) * COL_W;
-        if (Math.abs(x - camX) <= half) out.push(nodeAt(map.seed, r, i));
-      }
-    }
+    const out: MapNode[] = [nodeAt(map.seed, 0, 1)];
+    for (let r = 1; r <= lastRow; r++) for (let i = 0; i < LANES; i++) out.push(nodeAt(map.seed, r, i));
     return out;
-  }, [map.seed, lastRow, camX]);
+  }, [map.seed, lastRow]);
   const height = STAIRS_H + lastRow * ROW_H + ROW_H / 2;
   const shown = hover ? findNode(map, hover) : null;
   const restPending = !map.resolved && here.kind !== 'crypt' && here.kind !== 'start';
@@ -113,7 +106,7 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
         <svg width={MAP_W} height={height} viewBox={`0 0 ${MAP_W} ${height}`} className="map-svg">
           <rect width={MAP_W} height={height} fill={MAP_BG} />
           <MapCave rows={lastRow + 2} />
-          <g className="map-pan" style={{ transform: `translateX(${MAP_W / 2 - camX}px)` }}>
+          <g>
           <MapStairs />
           {/* Senderos */}
           {nodes
@@ -178,7 +171,7 @@ export function MapScreen({ session, bitacora, onEnter, onRest }: Props) {
               <em>{STATE_TEXT[stateOf(shown)]}</em>
             </>
           ) : map.resolved ? (
-            <span>Elegí una de las dos salidas que brillan para seguir bajando.</span>
+            <span>Elegí una de las salidas que brillan para seguir bajando.</span>
           ) : (
             <span>Resolvé este lugar para abrir las salidas.</span>
           )}
