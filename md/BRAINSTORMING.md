@@ -69,3 +69,16 @@ Formato: cada idea tiene la propuesta de Rodrigo tal cual y, aparte, notas y opc
 - Escalera posible de información por tier, de menor a mayor: bronce "¿hay Monsters?"; plata "qué tipos de Encounter hay, sin cantidades"; oro "cantidad de cada tipo en la habitación siguiente"; platino "cantidades en varias habitaciones hacia abajo". Encaja con la idea 1 (el mapa ya muestra el total de Encounters).
 - Hoy los Treasures de prueba (`src/content/encounters.ts`) dan bonos de Stats a un Hero, igual que un Item. Si se aprueba, habría que rehacerlos con efectos de Party o de exploración.
 - A definir: ¿el efecto funciona mientras el Treasure está equipado, en la Bag o en ambos? ¿Revelar el contenido obliga a sortear los Encounters de esas Crypts al revelarlos (hoy se sortean al entrar)? Equipado vs canjear por XP sigue siendo la elección (GAME_RULES: Loot Treasures).
+
+---
+
+## 6. Cryptmaster Event "Gravedad invertida" (2026-12-19)
+
+**Idea de Rodrigo**: un Cryptmaster Event que sería algo como gravedad invertida (aunque temáticamente no tiene mucho sentido). Lo que hace es resolver los Encounters de la Crypt al revés: Treasures primero, después Monsters, y así.
+
+**Notas de Claude**:
+- Hoy el orden es Curses → Traps → Monsters → Treasures (`ENCOUNTER_ORDER` en `src/domain/crypt.ts`). Invertido queda Treasures → Monsters → Traps → Curses.
+- Qué cambia en el juego: los Treasures llegan antes del combate, así que se pueden equipar y usar contra los Monsters de esa misma Crypt. A cambio, las Curses y Traps llegan al final, con la Party ya golpeada por el combate. Puede ser un evento bueno o malo según la Crypt, lo que lo hace interesante.
+- Nombre en inglés, como el resto de los eventos: "Upside Down", "Reversed Gravity" o "Topsy-Turvy". Para que tenga más sentido temático se podría presentar como que el Cryptmaster "da vuelta la cripta" o "invierte el orden de las salas".
+- Encaja con lo que ya existe: los eventos se aplican a la Crypt siguiente (GAME_RULES: Threat y Cryptmaster Roll), y el CryptScreen ya resuelve por una lista de orden, así que implementarlo sería invertir esa lista para esa Crypt.
+- A definir: ¿afecta solo a la Crypt siguiente (como los demás eventos) o a varias? ¿Se muestra el orden invertido en el mapa o al entrar?
