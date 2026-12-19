@@ -57,3 +57,15 @@ Formato: cada idea tiene la propuesta de Rodrigo tal cual y, aparte, notas y opc
 - **Traps y Curses**: dificultad = Target Number frente a los éxitos esperados de una Party típica en ese atributo; XP según la probabilidad de fallar y la severidad de la penalidad.
 - Cómo calibrarla: simular combates y Checks en tests (el motor ya resuelve Checks con probabilidades) para ajustar los costos hasta que entidades del mismo tier ganen o pierdan parecido contra una Party de referencia. Se podría sumar una herramienta en la Bitácora o un script que, dada una entidad, diga su tier, su XP sugerido y si está por encima o por debajo del presupuesto.
 - A definir: ¿cuál es la Party de referencia contra la que se mide (cantidad de Heroes, Level, Attachments)? ¿El tier depende solo del presupuesto o también de la profundidad donde aparece? ¿El XP es exacto según la fórmula o se redondea a una escala fija (1, 2, 3, 5…)?
+
+---
+
+## 5. Rol de cada tipo: Items para el Hero, Treasures (reliquias) para la Party y la Crypt (2026-12-19)
+
+**Idea de Rodrigo**: en general, los Items suman a los Stats o dan algún efecto pasivo para los ataques y demás, o para la supervivencia de la Party. Las reliquias o Treasures, en cambio, suelen afectar a toda la Party o a la jugabilidad dentro de la Crypt. Por ejemplo, un Treasure muy fuerte (oro o platino) podría permitir ver el contenido de las habitaciones siguientes: que una tiene 2 Traps, 1 Curse y 3 Monsters. Otros de menor categoría podrían permitir ver por lo menos si una habitación tiene Monsters o no.
+
+**Notas de Claude**:
+- Sirve de guía para la fórmula de la idea 4: el presupuesto de un Item se gasta en Stats y pasivas de un Hero; el de un Treasure, en efectos de Party o de exploración, que necesitan su propia tabla de costos (por ejemplo, información del mapa).
+- Escalera posible de información por tier, de menor a mayor: bronce "¿hay Monsters?"; plata "qué tipos de Encounter hay, sin cantidades"; oro "cantidad de cada tipo en la habitación siguiente"; platino "cantidades en varias habitaciones hacia abajo". Encaja con la idea 1 (el mapa ya muestra el total de Encounters).
+- Hoy los Treasures de prueba (`src/content/encounters.ts`) dan bonos de Stats a un Hero, igual que un Item. Si se aprueba, habría que rehacerlos con efectos de Party o de exploración.
+- A definir: ¿el efecto funciona mientras el Treasure está equipado, en la Bag o en ambos? ¿Revelar el contenido obliga a sortear los Encounters de esas Crypts al revelarlos (hoy se sortean al entrar)? Equipado vs canjear por XP sigue siendo la elección (GAME_RULES: Loot Treasures).
