@@ -42,3 +42,18 @@ Formato: cada idea tiene la propuesta de Rodrigo tal cual y, aparte, notas y opc
 - **Techo por tier** (combina con la idea 2): oro y platino casi nunca se ven al principio, así que aunque los bronces se completen rápido, la Bitácora completa exige muchas runs profundas.
 - **Anti-repetición corta**: no repetir una entidad que ya salió en las últimas N Crypts de la misma partida.
 - Medir: con una simulación (tests) se puede estimar cuántas runs hacen falta para completar la Bitácora con cada opción y ajustar hasta llegar a un número objetivo.
+
+---
+
+## 4. Fórmula de balance para todo tipo de entidad (2026-12-19)
+
+**Idea de Rodrigo**: hace falta una fórmula que permita balancear cualquier entidad (Monsters, Items y el resto de los Attachments, Traps, Curses, Treasures…): sus Stats, sus efectos, el XP que dan y su dificultad, teniendo en cuenta también su categoría (bronce, plata, oro, platino; idea 2). Sirve para que Rodrigo pueda diseñar entidades propias, que Claude le sugiera efectos y para determinar qué XP debe dar cada una, qué Stats debe tener, cuánta vida tienen los Monsters, etc.
+
+**Notas de Claude**:
+- Propuesta de enfoque: un **presupuesto de poder** (power budget) en una sola unidad común. Cada tier tiene un presupuesto (por ejemplo bronce 1×, plata 2×, oro 3,5×, platino 5×; números a calibrar) y cada parte de la entidad "cuesta" puntos: HP, Expected Hits de cada atributo (N × Accuracy) y cada efecto. El XP que da (o lo que vale canjearla) sale del presupuesto gastado.
+- **Monsters**: una medida simple de peligro es HP × Expected Hits de Attack (cuánto aguanta por cuánto pega). En el bestiario de prueba, el XP actual ya sigue esa tendencia a ojo: los de 1 XP rondan 2–7 puntos (Bog Slime 4 HP × 0,6 = 2,4), los de 3 XP rondan 9–14 (Cave Troll 8 × 1,65 = 13,2). Hay excepciones (Giant Spider 12,4 da 2 XP; Wraith 6,6 da 2 XP por su pasiva), que la fórmula ayudaría a detectar.
+- **Efectos y pasivas**: tabla de costo por pieza del motor, expresada en la misma unidad. Ejemplos: +1 N ≈ Expected Hits de un intento a la Accuracy del atributo; +5 % Accuracy ≈ N × 0,05; un dado de color ≈ su precisión; curar 1 HP por ronda ≈ 1 HP × rondas esperadas de combate; los efectos condicionales cuestan una fracción según qué tan seguido se cumplen.
+- **Attachments y Treasures**: mismo presupuesto, pero del lado del jugador (más tier = más poder). Un Treasure equipado podría valer en XP al canjearlo lo mismo que su presupuesto, para que equiparlo o canjearlo sea una elección pareja.
+- **Traps y Curses**: dificultad = Target Number frente a los éxitos esperados de una Party típica en ese atributo; XP según la probabilidad de fallar y la severidad de la penalidad.
+- Cómo calibrarla: simular combates y Checks en tests (el motor ya resuelve Checks con probabilidades) para ajustar los costos hasta que entidades del mismo tier ganen o pierdan parecido contra una Party de referencia. Se podría sumar una herramienta en la Bitácora o un script que, dada una entidad, diga su tier, su XP sugerido y si está por encima o por debajo del presupuesto.
+- A definir: ¿cuál es la Party de referencia contra la que se mide (cantidad de Heroes, Level, Attachments)? ¿El tier depende solo del presupuesto o también de la profundidad donde aparece? ¿El XP es exacto según la fórmula o se redondea a una escala fija (1, 2, 3, 5…)?
