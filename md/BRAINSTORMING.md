@@ -82,3 +82,46 @@ Formato: cada idea tiene la propuesta de Rodrigo tal cual y, aparte, notas y opc
 - Nombre en inglés, como el resto de los eventos: "Upside Down", "Reversed Gravity" o "Topsy-Turvy". Para que tenga más sentido temático se podría presentar como que el Cryptmaster "da vuelta la cripta" o "invierte el orden de las salas".
 - Encaja con lo que ya existe: los eventos se aplican a la Crypt siguiente (GAME_RULES: Threat y Cryptmaster Roll), y el CryptScreen ya resuelve por una lista de orden, así que implementarlo sería invertir esa lista para esa Crypt.
 - A definir: ¿afecta solo a la Crypt siguiente (como los demás eventos) o a varias? ¿Se muestra el orden invertido en el mapa o al entrar?
+
+---
+
+## 7. Traps futuras de Rodrigo (2026-12-19)
+
+**Idea de Rodrigo** (al implementarlas son contenido de Rodrigo, **no** llevan el distintivo "creado por Claude"; ver content-origin):
+- **Alarm Trap**: Check contra N; por cada fallido aparecen N Monsters (si la Crypt no tenía Monsters, se agregan).
+- **Acid Beam**: Check contra N; si se falla, cada involucrado pierde un Attachment equipado.
+- **Pitfall**: Check contra N; si se falla, la Party sale de la habitación sin resolver los Encounters que faltan y avanza a la habitación siguiente en una dirección al azar.
+- **Portal desorientador**: Check contra N; si se falla, la Party sale de la habitación sin resolver los Encounters que faltan y aparece en otra habitación al azar de la misma fila.
+- **Regreso bloqueado**: Check contra N; si se falla, los Regresos al Inn de los próximos 4 lugares se anulan y pasan a ser habitaciones comunes.
+- **Agua envenenada**: Check contra N; si se falla, las Fuentes de curación de los próximos 4 lugares, en vez de curar, quitan 1 HP a cada Hero.
+- **Confusion Trap**: si se falla, cada involucrado hace un ataque básico contra un Hero al azar de su propia Party.
+
+**Notas de Claude**:
+- "Check contra N" lo leo como el formato de Trap actual: atributo, participantes y Target Number. Falta elegir el atributo de cada una. "Por cada fallido" en Alarm Trap: ¿por cada éxito que faltó para llegar al Target Number, o por cada participante que no sacó ningún éxito?
+- Pitfall y Portal necesitan definir: ¿los Encounters sin resolver se pierden (incluidos los Treasures)? ¿La Crypt cuenta como terminada para el Threat? "Dirección al azar" en Pitfall: ¿una de las salidas de esa Crypt elegida al azar en vez de por el jugador?
+- "Próximos 4 lugares" en Regreso bloqueado y Agua envenenada: ¿4 filas hacia abajo o los 4 lugares alcanzables más cercanos? Como el mapa ya está generado, se podría marcar visualmente esos lugares (Inn tachado, fuente verde).
+- Acid Beam: ¿el Attachment que se pierde lo elige el jugador o es al azar? ¿Las Curses cuentan?
+- Confusion Trap se parece al evento Traitor (Hero ataca a Hero); se puede reusar esa pieza del motor.
+
+---
+
+## 8. Cryptmaster Events futuros de Rodrigo (2026-12-19)
+
+**Idea de Rodrigo** (contenido de Rodrigo, sin distintivo de Claude):
+- **Rewind**: antes de acceder a los Treasures de una habitación, después de matar a los Monsters, la habitación se vuelve a resolver desde el principio: de nuevo Traps, Curses y Monsters.
+- **Expansor**: la siguiente habitación tiene +N de tamaño (+N Encounters).
+
+**Notas de Claude**:
+- Rewind: ¿los Encounters repetidos son los mismos (misma Trap, mismos Monsters revividos) o se sortean de nuevo? ¿Dan XP otra vez? Combina mal con Gravedad invertida (idea 6) si caen juntos; como el Threat vuelve a 0 al dispararse un evento, no deberían coincidir.
+- Expansor: ¿N fijo (por ejemplo +2) o sorteado? El número del mapa debería actualizarse para que el jugador lo vea antes de entrar.
+
+---
+
+## 9. Heroes y Monsters pueden cambiar de bando (2026-12-19)
+
+**Idea de Rodrigo**: tanto Heroes como Monsters pueden cambiar de bando. El motor tiene que permitir que en el bando de los Monsters haya Heroes (manejados por la IA) y que en la Party haya Monsters (capturados, invocados, etc.) manejados por el jugador.
+
+**Notas de Claude**:
+- Ya hay un caso parcial: Raise from the Dead levanta a un Hero muerto como Monster, pero lo convierte en un Monster nuevo (pasiva No-muerto). La idea pide algo más general: que el bando sea una propiedad de la unidad, separada de si es Hero o Monster.
+- Implica, a definir: un Monster en la Party ¿usa Attachments, ocupa lugar en el tope de 5, recibe XP o Level, se cura en el Inn? ¿Al matar a un Hero enemigo se gana XP? ¿Un Hero que se pasa al otro bando vuelve al terminar la Crypt? Las pasivas que dicen "Heroes" o "Monsters" ¿se refieren al tipo o al bando?
+- Es un cambio de arquitectura en el combate (hoy `combat.ts` separa Heroes y Monsters por tipo), así que conviene decidirlo antes de sumar más contenido que dependa de eso.
